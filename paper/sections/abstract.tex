@@ -4,8 +4,10 @@
 %   2+ pieces, anchor excluded, meshes as stored. Replace them with the
 %   protocol-matched values (2--20 pieces, GARF's anchor convention) once
 %   those runs exist.
-% TODO(hardware): fill \gpu and \vram in main.tex (the released run's GPU and
-%   its peak training memory).
+% TODO(hardware): fill \vram in main.tex with the released run's peak training
+%   memory (\gpu is set: one RTX PRO 6000, a 96 GB card). The low-memory claim
+%   rests on that number, not on the card; if the peak fits a consumer card
+%   (24--32 GB), say so here.
 % TODO(time): "under 90 GPU-hours" is estimated from the logged epochs
 %   (0--261: 68.0 h) plus the median epoch time of the last 50 (893 s) up to
 %   epoch 339 (~87 h). Confirm from the run's full history.
