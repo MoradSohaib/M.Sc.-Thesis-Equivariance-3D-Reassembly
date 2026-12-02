@@ -6,8 +6,9 @@
 %   those runs exist.
 % Hardware: GARF trains on 4 x H100 80GB ("H100 HBM3") for 2 + 3 days, i.e.
 %   480 GPU-hours and 320 GB in all; this run used one RTX PRO 6000 (96 GB).
-%   "Over 5x fewer GPU-hours" holds for any time under 96 h (best epoch ~87 h,
-%   the full 360-epoch schedule ~92 h). SE(n)-FM's 3D model also uses
+%   "Over 5x fewer GPU-hours" holds for any time under 96 h (~87 h to epoch
+%   339, the reported checkpoint; ~92 h for all 360 epochs). SE(n)-FM's 3D
+%   model also uses
 %   4 x H100 80GB (3 days, its Table 12) and SARe 4 x A100.
 % TODO(time): "under 90 GPU-hours" is estimated from the logged epochs
 %   (0--261: 68.0 h) plus the median epoch time of the last 50 (893 s) up to
