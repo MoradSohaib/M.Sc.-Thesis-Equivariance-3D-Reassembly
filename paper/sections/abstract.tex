@@ -1,4 +1,4 @@
-% Abstract (~230 words).
+% Abstract (250 words).
 %
 % TODO(numbers): the Breaking Bad figures are epoch 339 on every pattern of
 %   2+ pieces, anchor excluded, meshes as stored. Replace them with the
@@ -6,37 +6,40 @@
 %   those runs exist.
 % Hardware: GARF trains on 4 x H100 80GB ("H100 HBM3") for 2 + 3 days, i.e.
 %   480 GPU-hours and 320 GB in all; this run used one RTX PRO 6000 (96 GB).
-%   "Over 5x fewer GPU-hours" holds for any time under 96 h (~87 h to epoch
-%   339, the reported checkpoint; ~92 h for all 360 epochs). SE(n)-FM's 3D
-%   model also uses 4 x H100 80GB (3 days, its Table 12), and SARe 4 x A100.
-% TODO(time): "under 90 GPU-hours" is estimated from the logged epochs
-%   (0--261: 68.0 h) plus the median epoch time of the last 50 (893 s) up to
-%   epoch 339 (~87 h). Confirm from the run's full history.
+%   SE(n)-FM's 3D model also uses 4 x H100 80GB (3 days, its Table 12), and
+%   SARe 4 x A100.
+% Memory claim: split projections (per-edge concatenation never formed:
+%   2,661 -> 1,500 MB per intra layer, measured) and one matrix per query
+%   token instead of per pair in the cross layers (dossier Sec. 7).
+% TODO(time): "under four days" and "over 5x fewer GPU-hours" both need the
+%   run to take under 96 h. Estimated from the logged epochs (0--261: 68.0 h)
+%   plus the median time of the last 50 (893 s each): ~87 h to epoch 339, the
+%   reported checkpoint, and ~92 h for all 360 epochs. Confirm from the run's
+%   full history.
 \begin{abstract}
 Reassembling a broken object means recovering the rigid pose of every
-fragment. Leading methods generate these poses with large flow-matching or
-diffusion models at datacenter cost: GARF trains a 56M-parameter model on
-four H100 GPUs for five days. We instead build the problem's rotational
-symmetry into the network and learn only \emph{what matches}. An exactly
-$\mathrm{SO}(3)$-equivariant Vector-Neuron graph network, run on each
-fragment's own mesh, gives every vertex a pose-invariant descriptor trained
-to agree across the two sides of a break. A fracture head selects the break
-surface, and cross-fragment attention lets pieces exchange shape but, by
-construction, never pose. All poses then follow from classical geometry:
-mutual nearest neighbours, RANSAC with Kabsch fits, rotations chained along a
-spanning tree from the largest fragment, and least-squares placement. With
-memory-aware layers that never materialise per-edge concatenations or
-per-pair matrices, the model has 3.18M parameters, $18\times$ fewer than
-GARF, and trains in under 90 hours on a single \gpu{}: one GPU instead of
-four, 96\,GB of GPU memory instead of 320\,GB, and over $5\times$ fewer
-GPU-hours. Trained only on simulated fractures of Breaking Bad's everyday
-objects, it reaches a part accuracy of 91.1\% on held-out everyday objects,
-82.8\% on the unseen artifact subset, 83.9\% on simulated bone fractures and
-71.3\% on the real scans of Fantastic Breaks (96.0\% given the true break).
-On independently scanned real fractures accuracy falls to 18.5--32.0\%, and
-a layer-by-layer analysis traces the gap to the data: what decides transfer
-is whether a break's two sides are the same surface, not whether the
-fracture is real.
+fragment. Leading methods generate these poses with large flow-matching
+models at datacenter cost: GARF trains a 56M-parameter model on four H100
+GPUs for five days. We instead build rotational symmetry into the network and
+learn only \emph{what matches}. An exactly $\mathrm{SO}(3)$-equivariant
+Vector-Neuron graph network, run on each fragment's own mesh, gives every
+vertex a pose-invariant descriptor trained to agree across a break's two
+sides. A fracture head selects the break surface, and cross-fragment
+attention lets pieces exchange shape but, by construction, never pose. All
+poses then follow from classical geometry: RANSAC over mutual
+nearest-neighbour matches, rotations chained along a spanning tree, and
+least-squares placement. The model has 3.18M parameters, $18\times$ fewer
+than GARF, and its layers save memory by never materialising per-edge
+concatenations or per-pair matrices. It trains in under four days on one
+\gpu{} rather than four H100s, with 96\,GB of GPU memory instead of
+320\,GB and over $5\times$ fewer GPU-hours. Trained only on simulated
+fractures of Breaking Bad's everyday objects, it reaches 91.1\% part
+accuracy on held-out everyday objects, 82.8\% on the unseen artifact subset,
+83.9\% on simulated bone fractures and 71.3\% on the real scans of Fantastic
+Breaks (96.0\% given the true break). On independently scanned real
+fractures accuracy falls to 18.5--32.0\%, and a layer-by-layer analysis
+traces the gap to the data: what decides transfer is whether a break's two
+sides are the same surface, not whether the fracture is real.
 
 \keywords{3D fracture reassembly, $\mathrm{SO}(3)$ equivariance, Vector
 Neurons, efficient training, geometric registration}
