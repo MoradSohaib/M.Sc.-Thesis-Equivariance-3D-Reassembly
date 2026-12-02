@@ -1,0 +1,43 @@
+% Abstract (~245 words).
+%
+% TODO(numbers): the Breaking Bad figures are epoch 339 on every pattern of
+%   2+ pieces, anchor excluded, meshes as stored. Replace them with the
+%   protocol-matched values (2--20 pieces, GARF's anchor convention) once
+%   those runs exist.
+% TODO(hardware): fill \gpu and \vram in main.tex (the released run's GPU and
+%   its peak training memory).
+% TODO(time): "under 90 GPU-hours" is estimated from the logged epochs
+%   (0--261: 68.0 h) plus the median epoch time of the last 50 (893 s) up to
+%   epoch 339 (~87 h). Confirm from the run's full history.
+\begin{abstract}
+Reassembling a broken object means recovering the rigid pose of every
+fragment. Leading methods generate these poses with large flow-matching or
+diffusion models at datacenter cost: GARF trains a 56M-parameter model on
+four H100 GPUs for five days. We instead build the problem's rotational
+symmetry into the network and learn only \emph{what matches}. An exactly
+$\mathrm{SO}(3)$-equivariant Vector-Neuron graph network, run on each
+fragment's own mesh, gives every vertex a pose-invariant descriptor trained
+to agree across the two sides of a break. A fracture head selects the break
+surface, and cross-fragment attention lets pieces exchange shape but, by
+construction, never pose. All poses then follow from classical geometry:
+mutual nearest neighbours, RANSAC with Kabsch fits, rotations chained along a
+spanning tree from the largest fragment, and least-squares placement. With
+memory-aware layers that never materialise per-edge concatenations or
+per-pair matrices, the model has 3.18M parameters, $18\times$ fewer than
+GARF, and trains on a single \gpu{} using \vram{} of memory in under
+90 GPU-hours. Trained only on simulated fractures of Breaking Bad's everyday
+objects, it reaches a part accuracy of 91.1\% on held-out everyday objects,
+82.8\% on the unseen artifact subset, 83.9\% on simulated bone fractures and
+71.3\% on the real scans of Fantastic Breaks (96.0\% given the true break).
+On independently scanned real fractures accuracy falls to 18.5--32.0\%, and
+a layer-by-layer analysis traces the gap to the data: what decides transfer
+is whether a break's two sides are the same surface, not whether the
+fracture is real.
+
+\keywords{3D fracture reassembly, $\mathrm{SO}(3)$ equivariance, Vector
+Neurons, efficient training, geometric registration}
+\end{abstract}
+
+% Once protocol-matched numbers exist, a direct comparison can replace the
+% plain figures above, e.g. "... within X points of GARF on Breaking Bad
+% with 18x fewer parameters and Y x fewer GPU-hours."
