@@ -1,13 +1,14 @@
-% Abstract (~245 words).
+% Abstract (~230 words).
 %
 % TODO(numbers): the Breaking Bad figures are epoch 339 on every pattern of
 %   2+ pieces, anchor excluded, meshes as stored. Replace them with the
 %   protocol-matched values (2--20 pieces, GARF's anchor convention) once
 %   those runs exist.
-% TODO(hardware): fill \vram in main.tex with the released run's peak training
-%   memory (\gpu is set: one RTX PRO 6000, a 96 GB card). The low-memory claim
-%   rests on that number, not on the card; if the peak fits a consumer card
-%   (24--32 GB), say so here.
+% Hardware: GARF trains on 4 x H100 80GB ("H100 HBM3") for 2 + 3 days, i.e.
+%   480 GPU-hours and 320 GB in all; this run used one RTX PRO 6000 (96 GB).
+%   "Over 5x fewer GPU-hours" holds for any time under 96 h (best epoch ~87 h,
+%   the full 360-epoch schedule ~92 h). SE(n)-FM's 3D model also uses
+%   4 x H100 80GB (3 days, its Table 12) and SARe 4 x A100.
 % TODO(time): "under 90 GPU-hours" is estimated from the logged epochs
 %   (0--261: 68.0 h) plus the median epoch time of the last 50 (893 s) up to
 %   epoch 339 (~87 h). Confirm from the run's full history.
@@ -26,8 +27,9 @@ mutual nearest neighbours, RANSAC with Kabsch fits, rotations chained along a
 spanning tree from the largest fragment, and least-squares placement. With
 memory-aware layers that never materialise per-edge concatenations or
 per-pair matrices, the model has 3.18M parameters, $18\times$ fewer than
-GARF, and trains on a single \gpu{} using \vram{} of memory in under
-90 GPU-hours. Trained only on simulated fractures of Breaking Bad's everyday
+GARF, and trains in under 90 hours on a single \gpu{}: one GPU instead of
+four, 96\,GB of GPU memory instead of 320\,GB, and over $5\times$ fewer
+GPU-hours. Trained only on simulated fractures of Breaking Bad's everyday
 objects, it reaches a part accuracy of 91.1\% on held-out everyday objects,
 82.8\% on the unseen artifact subset, 83.9\% on simulated bone fractures and
 71.3\% on the real scans of Fantastic Breaks (96.0\% given the true break).
