@@ -1,0 +1,188 @@
+% Introduction, in the five-move order the reference papers' introductions
+% share: (1) motivation and stakes, (2) evolution of prior paradigms, (3) the
+% gap, (4) method overview in three pillars, with the main findings, and
+% (5) the contributions. Figure 1 is a teaser of reassembled outputs (as in
+% GARF and SfS++); forward references point to the later sections.
+%
+% Sources for the claims (see also the comments in abstract.tex):
+%   30% lithic-refitting success, experts barely better than novices:
+%     Laughlin & Kelly 2010, as cited by GARF. "Thousands of unassembled
+%     fragments" in museum storerooms: RePAIR, as cited by GARF.
+%   GARF ~56M parameters: PTv3 encoder 12.7M + flow-matching transformer
+%     43.5M. Hardware and days: GARF Sec. 4, SE(n)-FM Table 12, SARe
+%     implementation details, GARF-CH Sec. 4.1 (one RTX 3090, 24 GB).
+%   "A fraction of the GPU-hours": ~87 GPU-hours to epoch 339 vs 480 (GARF)
+%     and 288 (SE(n)-FM); not claimed against SARe, which reports no time.
+%   "Matching nearly perfect once the break is known": Fantastic Breaks part
+%     accuracy 0.960 with the true break vs 0.713 with the predicted one.
+%   "Descriptors never become matchable" on real bones: matchability <= 0.04
+%     in every layer vs ~0.6 on simulated breaks; spin images show the same
+%     contrast (dossier Sec. 15).
+\section{Introduction}\label{sec:intro}
+
+\begin{figure}[t]
+  \centering
+  % Rows 1-3 of the dossier's reassembly render (522 x 1084 pt), each cropped
+  % to its content: the render's own row labels (x < 146 pt) and column titles
+  % are cut, and LaTeX sets the column titles instead. Trims: left bottom
+  % right top, in points from each edge.
+  \begin{minipage}{0.8\linewidth}
+    \centering\footnotesize
+    \makebox[0.3333\linewidth]{Input fragments}%
+    \makebox[0.3333\linewidth]{\method{} (ours)}%
+    \makebox[0.3333\linewidth]{Ground truth}\\[3pt]
+    \includegraphics[width=\linewidth,trim=146pt 949pt 3pt 21pt,clip]{render_reassembly}\\[5pt]
+    \includegraphics[width=\linewidth,trim=146pt 807pt 3pt 193pt,clip]{render_reassembly}\\[5pt]
+    \includegraphics[width=\linewidth,trim=146pt 651pt 3pt 351pt,clip]{render_reassembly}
+  \end{minipage}
+  \caption{\method{} reassembles fractured objects from their meshes alone.
+    Trained on a single GPU and only on simulated fractures of Breaking Bad's
+    everyday objects, it recovers the pose of every fragment of a held-out
+    Breaking Bad object (top), a simulated bone fracture from Fractura
+    (middle) and a real scanned break from Fantastic Breaks (bottom), starting
+    from fragments in arbitrary poses. Failure cases are analysed in
+    Sec.~\ref{sec:analysis}.}
+  \label{fig:teaser}
+\end{figure}
+
+% (1) Motivation and real-world stakes
+Reassembling a broken object means recovering, for each of its fragments, the
+rigid motion in $\mathrm{SE}(3)$ that returns it to its place in the intact
+whole. The task arises wherever objects survive only in pieces:
+archaeologists refit pottery, stone tools and bones to study past societies
+and human evolution~\cite{li2025garf,hong2021sherds,laughlin2010refitting},
+conservators restore frescoes and other heritage
+assets~\cite{funkhouser2011fresco,tsesmelis2024repair,balloni2026garfch},
+surgeons plan the reduction of complex bone
+fractures~\cite{furnstahl2012humerus}, and robots assemble structures from
+parts~\cite{ghasemipour2022blocks}. By hand, reassembly is slow and
+unreliable: an experimental study of lithic refitting reported a success rate
+of only 30\%, with experts barely outperforming
+novices~\cite{laughlin2010refitting}, and museum storerooms remain filled with
+thousands of unassembled fragments~\cite{tsesmelis2024repair}. Automatic
+reassembly is therefore valuable, and most useful when it is cheap enough to
+be trained and adapted by the institutions that hold the fragments.
+
+% (2) Evolution of prior paradigms
+Early methods cast reassembly as geometric optimisation: they match
+handcrafted descriptions of fracture surfaces and search for a globally
+consistent
+arrangement~\cite{papaioannou2001virtual,huang2006reassembling,funkhouser2011fresco}.
+Such pipelines need no training data and remain the method of choice where
+strong priors prune false matches, as for axially symmetric
+pots~\cite{hong2021sherds,yoo2025sherds}; elsewhere, thin, eroded or noisy
+breaks make handcrafted cues ambiguous, and the search grows quickly with the
+number of fragments~\cite{yoo2025sherds,lu2025survey}. The Breaking Bad
+dataset~\cite{sellan2022breakingbad}, with physically simulated fractures of
+thousands of objects, moved the field towards learning, and scanned real
+fractures followed in Fantastic Breaks~\cite{lamb2023fantasticbreaks},
+RePAIR~\cite{tsesmelis2024repair} and Fractura~\cite{li2025garf}. Learned
+methods first regressed fragment poses
+directly~\cite{huang2020dgl,chen2022nsm,wu2023leveraging} or segmented and
+matched fracture surfaces before a global
+alignment~\cite{lu2023jigsaw,lee2024pmtr,kim2024fracture}. The state of the
+art is now generative: diffusion~\cite{ho2020ddpm} and flow-matching
+models~\cite{lipman2023flow,liu2023rectified} transport fragment poses or
+surface points from noise to an
+assembly~\cite{scarpellini2024diffassemble,wang2025puzzlefusionpp,sun2025rpf}.
+GARF~\cite{li2025garf} pairs a fracture-aware pretrained point
+encoder~\cite{wu2024ptv3} with a flow-matching transformer and generalises to
+real fractures; $\mathrm{SE}(n)$-invariant flow
+matching~\cite{heck2026senflow} removes the ambiguity of the global frame by
+gauge fixing; SARe~\cite{jia2026sare} supervises fracture regions and contacts
+and refines its output with a verified second pass; and
+\mbox{GARF-CH}~\cite{balloni2026garfch} adapts GARF to architectural heritage by
+low-rank fine-tuning~\cite{hu2022lora}.
+
+% (3) The critical pivot: the gap
+Despite these advances, the strongest methods have become expensive to train.
+GARF trains a model of about 56M parameters on four 80\,GB H100 GPUs for five
+days~\cite{li2025garf}; $\mathrm{SE}(n)$-invariant flow matching uses the same
+hardware for three days~\cite{heck2026senflow}; SARe trains on four A100
+GPUs~\cite{jia2026sare}; and \mbox{GARF-CH} fine-tunes on a single GPU but starts
+from a model pretrained at this scale~\cite{balloni2026garfch}. More
+critically, these models must learn a symmetry that is known in advance.
+Rotating a fragment rotates its pose but does not change which of its surface
+points touch those of its neighbours; yet, apart from the global frame that
+$\mathrm{SE}(n)$-invariant flow matching fixes by construction, their networks
+are not equivariant to the rotation of each fragment, and they learn the
+property from randomly rotated training data, which only approximates the
+symmetry and adds to the cost of
+training~\cite{cohen2016group,bronstein2021geometric,heck2026senflow}. They
+must also learn to generate the poses themselves, although rigid poses follow
+in closed form once corresponding points are
+known~\cite{kabsch1976,umeyama1991}, and robust estimation tolerates the wrong
+ones~\cite{fischler1981ransac}. How much of reassembly, then, still has to be
+learned once its symmetry is built into the network?
+
+% (4) Methodological overview: three pillars
+We answer with \method{}, a reassembly framework whose only learned output is
+a pose-invariant descriptor for each vertex of each fragment; every pose is
+left to geometry (Fig.~\ref{fig:teaser}). It rests on three pillars.
+\emph{Symmetry by construction.} An exactly $\mathrm{SO}(3)$-equivariant graph
+attention network~\cite{velickovic2018gat} built from Vector
+Neurons~\cite{deng2021vn}, in the line of equivariant
+networks~\cite{thomas2018tfn,fuchs2020se3t,satorras2021egnn}, processes each
+fragment's own mesh: rotating a fragment rotates its features and leaves its
+descriptors unchanged, without rotation augmentation (Sec.~\ref{sec:method}).
+\emph{Learning only what matches.} A contrastive
+objective~\cite{oord2018cpc} pulls together the descriptors of points that
+touch across a break, defined by proximity in the assembled object rather
+than by shared vertices, so that it applies even when the two sides of a break
+are sampled independently. A fracture head~\cite{lin2017focal} selects the
+break surface, and cross-fragment attention lets fragments exchange
+information about their shapes; following the condition of Wu
+et~al.~\cite{wu2023leveraging}, it is equivariant to each fragment's own pose and
+invariant to all others', so shape crosses between fragments but pose never
+does. \emph{Poses from geometry.} As in correspondence-based
+registration~\cite{rusu2009fpfh,choy2019fcgf,huang2021predator,qin2022geotransformer},
+mutual nearest neighbours in descriptor space give candidate matches;
+RANSAC~\cite{fischler1981ransac} with Kabsch fits~\cite{kabsch1976} estimates
+pairwise rotations, which are chained along a maximum spanning
+tree~\cite{prim1957}, and a robust least-squares solve~\cite{huber1964} places
+every fragment. Since the network never represents a pose, it can stay small:
+with layers that never materialise per-edge concatenations or per-pair
+matrices, and with gradient checkpointing~\cite{chen2016checkpointing},
+\method{} has 3.18M parameters, about $18\times$ fewer than GARF, and trains
+on a single workstation GPU with a fraction of the GPU-hours of GARF and
+$\mathrm{SE}(n)$-invariant flow matching. Piecewise isotropic
+remeshing~\cite{botsch2004remeshing} and physically motivated perturbations of
+the break during training narrow the gap to scanned fractures
+(Sec.~\ref{sec:sim2real}).
+
+% Main findings, with the oracle runs as the intuition
+We train \method{} only on simulated fractures of Breaking Bad's everyday
+objects and evaluate the same model, without fine-tuning, on held-out everyday
+objects, Breaking Bad's unseen artifacts, Fractura's simulated bone fractures,
+and real scans from Fantastic Breaks and Fractura (Secs.~\ref{sec:setup}
+and~\ref{sec:results}). It places most fragments correctly everywhere except
+on independently scanned real fractures. Oracle runs that supply the true
+break separate its two learned tasks: on Fantastic Breaks, where both sides of
+a break are the same scanned surface, matching is nearly perfect once the
+break is known, so detecting the break is the main source of error. On
+Fractura's independently scanned bones, a layer-by-layer analysis
+(Sec.~\ref{sec:analysis}) shows that the descriptors never become matchable,
+and that a handcrafted descriptor~\cite{johnson1999spin} fails in the same
+way: what decides transfer is whether the two sides of a break are the same
+surface, not whether the fracture is real.
+
+% (5) Contributions
+Our main contributions are as follows:
+\begin{itemize}
+  \item \method{}, a fracture reassembly framework whose learned part is only
+        a pose-invariant per-vertex descriptor, with rotational symmetry built
+        into the architecture and every pose recovered by classical geometry.
+  \item An exactly $\mathrm{SO}(3)$-equivariant graph attention layer on mesh
+        edges and a cross-fragment attention layer that is equivariant to each
+        fragment's own pose and invariant to the others' by construction, with
+        memory-efficient formulations that let the model train on a single
+        GPU.
+  \item A proximity-based contrastive objective for breaks whose two sides do
+        not share vertices, and a training recipe of remeshing and break
+        perturbations for transfer from simulated to scanned fractures.
+  \item An evaluation on synthetic and real fractures from Breaking Bad,
+        Fractura and Fantastic Breaks, with oracle runs that separate break
+        detection from matching, and a layer-by-layer analysis showing that
+        the gap between simulated and real fractures is a property of the
+        data.
+\end{itemize}
