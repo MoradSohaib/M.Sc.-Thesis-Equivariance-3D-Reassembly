@@ -1,26 +1,32 @@
-% Abstract (249 words), in the five-part order the reference abstracts share
+% Abstract (242 words), in the five-part order the reference abstracts share
 % (GARF, GARF-CH, SARe, SE(n)-FM, SfS++): context, gap, contribution, method,
 % evaluation and impact. One paragraph, first person plural, present tense,
-% no citations. The part comments below sit inside the paragraph and do not
-% break it.
+% no citations, no result numbers (those go to the introduction and results).
+% The part comments below sit inside the paragraph and do not break it.
 %
 % TODO(name): "EquiMatch" is a placeholder; \method in main.tex sets it. No
 %   published method of that name turned up in a web search (Dec 2026).
-% TODO(numbers): the Breaking Bad figures are epoch 339 on every pattern of
-%   2+ pieces, anchor excluded, meshes as stored. Replace them with the
-%   protocol-matched values (2--20 pieces, GARF's anchor convention) once
-%   those runs exist.
-% TODO(time): "under four days" and "over 5x fewer GPU-hours" both need the
-%   run to take under 96 h. Estimated from the logged epochs (0--261: 68.0 h)
-%   plus the median time of the last 50 (893 s each): ~87 h to epoch 339, the
-%   reported checkpoint, and ~92 h for all 360 epochs. Confirm from the run's
-%   full history.
-% Sources for the gap: GARF trains on 4 x H100 80GB ("H100 HBM3") for 2 + 3
-%   days (480 GPU-hours, 320 GB in all); SE(n)-FM's 3D model also uses
-%   4 x H100 80GB (3 days, its Table 12), SARe 4 x A100. None of the three
-%   reports a rotation-equivariant encoder (SE(n)-FM's invariance is to the
-%   global frame only), and SE(n)-FM's introduction calls the augmentation
-%   "costly augmentation that only approximates the true symmetry".
+% Sources for the gap:
+%   SfS++: optimisation-based, no learning, axially symmetric pots only.
+%   GARF: 4 x H100 80GB ("H100 HBM3"), 2 days pretraining + 3 days flow
+%     matching (GARF-mini: 0.5 + 3). SE(n)-FM: 4 x H100 80GB, 3 days (its
+%     Table 12). SARe: 4 x A100, 200 epochs, no training time reported; hence
+%     "can last three to five days" (GARF, GARF-mini, SE(n)-FM).
+%   GARF-CH: LoRA fine-tuning of a pretrained GARF; its own runs fit one RTX
+%     3090 (24 GB), so "a fraction of their memory" is against training the
+%     large models themselves (1 x 96 GB here vs 4 x 80 GB, or 4 x A100).
+%   None of GARF, SE(n)-FM or SARe reports a rotation-equivariant encoder
+%     (SE(n)-FM's invariance is to the global frame only); SE(n)-FM calls the
+%     augmentation "costly augmentation that only approximates the true
+%     symmetry" (Sec. 1).
+% Our own training time is NOT claimed shorter: ~87 h (3.6 days) to epoch
+%   339, inside the same three-to-five-day range, but on one GPU instead of
+%   four (about 3-5x fewer GPU-hours than SE(n)-FM and GARF). Report it in
+%   the setup section.
+% Claims behind the results sentences (epoch 339, part accuracy): held-out
+%   everyday 0.911, artifact 0.828, Fractura simulated bones 0.839, Fantastic
+%   Breaks 0.713 ("most fragments"); independently scanned Fractura sets
+%   0.185-0.320 ("accuracy drops").
 % "Memory-efficient": the cross layer builds one matrix per query token, not
 %   per pair, and recomputes its pair gathers (1,109 -> 86 bytes per pair);
 %   dossier Sec. 7.
@@ -30,13 +36,17 @@
 fragment of a broken object, underpins applications from cultural-heritage
 restoration to orthopaedic surgery.
 % (2) Gap
-State-of-the-art methods generate these poses with large flow-matching models
-that learn rotation equivariance from augmented data and train on several
-data-centre GPUs: GARF uses four H100s for five days.
+Optimisation-based pipelines such as SfS++ need no training but are tailored
+to axially symmetric pots, while learning-based methods such as GARF,
+GARF-CH, $\mathrm{SE}(n)$-invariant flow matching and SARe rely on large
+flow-matching models that learn rotation equivariance from augmented data.
+Training such models takes several high-end GPUs with large memory and can
+last three to five days.
 % (3) Contribution
-We propose \method{}, a lightweight framework that builds this equivariance
-into the network, learns only \emph{what matches}, and leaves the poses to
-classical geometry.
+We propose \method{}, a lightweight framework that trains on a single GPU
+with a fraction of their memory: it builds rotation equivariance into the
+network, learns only \emph{what matches}, and leaves the poses to classical
+geometry.
 % (4) Method
 On each fragment's mesh, an exactly $\mathrm{SO}(3)$-equivariant Vector-Neuron
 graph attention network computes pose-invariant vertex descriptors, which we
@@ -44,22 +54,16 @@ train contrastively to agree across a break's two sides. A fracture head
 selects the break surface, and a memory-efficient cross-fragment attention
 layer lets fragments exchange shape but, by construction, never pose.
 % (5) Evaluation and impact
-\method{} has 3.18M parameters, $18\times$ fewer than GARF, and trains in
-under four days on one 96\,GB \gpu{} instead of four 80\,GB H100s, using over
-$5\times$ fewer GPU-hours. Trained only on Breaking Bad's everyday subset, it
-reaches 91.1\% part accuracy on held-out everyday objects, 82.8\% on the
-unseen artifact subset, 83.9\% on Fractura's simulated bone fractures and
-71.3\% on real Fantastic Breaks scans (96.0\% given the true break). On
-independently scanned real fractures, accuracy drops to 18.5--32.0\%; our
-layer-by-layer analysis shows that transfer hinges on whether a break's two
-sides are the same surface, not whether the fracture is real. These results
-suggest that built-in symmetry can substitute for scale, bringing learned
-reassembly within reach of a single workstation~GPU.
+Trained only on simulated fractures of Breaking Bad's everyday objects,
+\method{} correctly places most fragments of held-out everyday objects,
+unseen artifacts, simulated bone fractures and real scans from Fantastic
+Breaks. Accuracy drops
+on independently scanned fractures; our layer-by-layer analysis shows that
+what matters is whether a break's two sides are the same surface, not
+whether the fracture is real. These results suggest that built-in symmetry
+can substitute for model scale, bringing learned reassembly within reach of
+a single workstation.
 
 \keywords{3D fracture reassembly, $\mathrm{SO}(3)$ equivariance, Vector
 Neurons, efficient training, geometric registration}
 \end{abstract}
-
-% Once protocol-matched numbers exist, the evaluation can compare directly,
-% e.g. "... within X points of GARF on Breaking Bad with 18x fewer parameters
-% and Y x fewer GPU-hours."
