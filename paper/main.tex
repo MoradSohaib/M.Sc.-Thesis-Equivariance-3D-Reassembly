@@ -15,6 +15,17 @@
 \graphicspath{{figures/}}
 \hyphenation{RePAIR Fractura EquiMatch}  % names that must not be hyphenated
 
+% Unnumbered bold heading on a line of its own inside a section, as for the
+% three pillars in the introduction. A macro rather than \paragraph, which
+% runs into the text (and is italic in llncs), so the look survives a change
+% of template.
+\makeatletter
+\newcommand{\subhead}[1]{\@startsection{paragraph}{4}{\z@}%
+  {-1.5ex \@plus -0.5ex \@minus -0.2ex}% space above; negative: no indent after
+  {0.5ex \@plus 0.2ex}%                  space below; positive: own line
+  {\normalfont\normalsize\bfseries}*{#1}}
+\makeatother
+
 % Placeholders that still need a value; they print in red until filled.
 \newcommand{\todo}[1]{\textcolor{red}{[#1]}}
 \newcommand{\method}{EquiMatch}       % the method's name (placeholder): change it here only
