@@ -1,4 +1,155 @@
-% Placeholder: to be written. Its label keeps the introduction's forward
-% references resolving.
+% Related work. Six topics, each under a bold heading (\subhead, as for the
+% introduction's pillars), each closing with how this work differs, as the
+% reference papers do (GARF, SARe and SE(n)-FM use headed paragraphs; SfS++
+% and GARF-CH, subsections or plain paragraphs). Citations are dense; no
+% numbers or results, which belong to Secs. 6-8.
+%
+% Sources for the claims about other methods:
+%   SfS / SfS++: SfS++ abstract and Sec. II, incl. its Table I (limitations:
+%     axial symmetry, distinctive or feature-rich fracture surfaces).
+%   Funkhouser et al. 2011 learn a classifier of matching fresco fragments.
+%   DGL, NSM regress poses; Wu et al. 2023: VN features, the own-pose
+%     equivariance / others' invariance condition, still regression (dossier
+%     Sec. 3).
+%   Jigsaw: multi-scale-grouping PointNet++ with self- and cross-attention,
+%     joint segmentation and matching, global alignment (its NeurIPS 2023
+%     supplement). PMTR: Proxy Match Transform, an approximate high-order
+%     feature transform for matching mating surfaces (its abstract). FRASIER
+%     (= Kim et al. 2024): PointNeXt segmentation, GeoTransformer iterative
+%     registration, beam search (SfS++ Sec. II-B).
+%     %   DiffAssemble, PuzzleFusion++, FragmentDiff (adjacency), RPF, TORA, SARe:
+%     SARe's and GARF's related work. Anchors vs augmentation vs gauge
+%     fixing: SE(n)-FM Sec. 2 and its Table 1. Eda (Wang, Xue, Joernsten
+%     2025): equivariant flow matching for multi-piece assembly, no
+%     correspondences (its abstract). GARF uses FlashAttention (Sec. 3);
+%     GARF-CH fine-tunes GARF with LoRA on one RTX 3090.
+%   "Exactly invariant, by construction": training does rotate every
+%     fragment at random, but only to pose the reassembly task; the
+%     descriptors are invariant by construction (dossier Secs. 5, 11, 16).
+%     Learning the rotation from randomly posed data is claimed only for
+%     GARF, SARe and SE(n)-FM (verified); FRASIER's registration network
+%     (GeoTransformer) uses rotation-invariant geometric embeddings, so the
+%     matching paragraph states our difference without that contrast.
+%   VN-Transformer: attention from the rotation-invariant Frobenius inner
+%     product. NequIP: accurate potentials from 100-1000 reference
+%     calculations (data efficiency).
+%   Breaking Bad shares vertices across a break; real bones lose material
+%     and are scanned piece by piece (dossier Secs. 3, 15, 16).
 \section{Related Work}\label{sec:related}
-\todo{To be written.}
+
+\subhead{Geometric reassembly}
+Classical pipelines segment each fragment into intact and fracture surfaces,
+describe the fracture surfaces with handcrafted features such as integral
+invariants~\cite{huang2006reassembling}, and search for an assembly that is
+consistent across all
+fragments~\cite{papaioannou2001virtual,huang2006reassembling,lu2025survey};
+Funkhouser et~al.~\cite{funkhouser2011fresco} learned from such features which
+fresco fragments match. For axially symmetric pots,
+Structure-from-Sherds~\cite{hong2021sherds} registers one sherd at a time, as
+in incremental structure from motion, and SfS++~\cite{yoo2025sherds} adds a
+multigraph beam search that filters false matches and separates mixed
+collections of pots. These methods need no training data but rely on
+distinctive fracture surfaces or on strong priors such as axial
+symmetry~\cite{yoo2025sherds}. Like them, \method{} recovers poses by
+classical registration; unlike them, it learns its descriptors and assumes no
+object category or symmetry.
+
+\subhead{Learned matching and pose regression}
+The first learned methods regressed the pose of each part from learned shape
+features~\cite{huang2020dgl,chen2022nsm}. Wu
+et~al.~\cite{wu2023leveraging} made the part features equivariant with Vector
+Neurons~\cite{deng2021vn} and required the features of each part to be
+equivariant to its own pose and invariant to the poses of the others, but
+still regressed the poses. Matching-based methods instead locate the fracture
+surface and find correspondences across fragments, from which the poses
+follow by alignment: Jigsaw~\cite{lu2023jigsaw} jointly learns fracture
+segmentation and matching on PointNet++ features~\cite{qi2017pointnetpp} with
+attention, PMTR~\cite{lee2024pmtr} matches mating surfaces with an efficient
+high-order feature transform, and FRASIER~\cite{kim2024fracture} combines
+segmentation with learned iterative registration~\cite{qin2022geotransformer}
+and beam search. \method{} follows the matching decomposition, with three
+differences: its descriptors are exactly invariant to the rotation of each
+fragment, by construction; it runs on meshes rather than point clouds; and its
+correspondences are plain mutual nearest neighbours verified by RANSAC rather
+than the output of a learned matching module.
+
+\subhead{Generative reassembly}
+Diffusion models denoise fragment poses, on a graph of
+fragments~\cite{scarpellini2024diffassemble}, with a learned verifier that
+merges fragments auto-agglomeratively~\cite{wang2025puzzlefusionpp}, or with
+fragment adjacency as an auxiliary task~\cite{xu2024fragmentdiff}.
+GARF~\cite{li2025garf} instead generates poses by flow matching on
+$\mathrm{SE}(3)$ after fracture-aware pretraining, while Rectified Point
+Flow~\cite{sun2025rpf} and SARe~\cite{jia2026sare} transport surface points
+into the assembled frame and recover the poses afterwards, SARe with fracture
+and contact supervision; TORA~\cite{lee2026tora} aligns the intermediate
+features of such models with a frozen 3D teacher. Every such model must
+settle the arbitrary global frame of an assembly: most fix anchor fragments or
+rely on
+augmentation~\cite{li2025garf,wang2025puzzlefusionpp,scarpellini2024diffassemble},
+whereas $\mathrm{SE}(n)$-invariant flow matching removes the frame by
+construction~\cite{heck2026senflow}. The rotation of each fragment is a
+further symmetry, which GARF, SARe and $\mathrm{SE}(n)$-invariant flow
+matching learn from randomly posed training data. Eda~\cite{wang2025eda} is an
+exception that builds equivariance into the flow itself, but, like the others,
+it still has to generate the poses. Existing ways to lower the training cost
+act on single stages: GARF speeds up its transformers with memory-efficient
+attention~\cite{li2025garf,dao2024flashattention2}, and \mbox{GARF-CH} adapts
+GARF on one GPU by low-rank fine-tuning~\cite{balloni2026garfch,hu2022lora},
+but neither removes the multi-GPU training of the base model. \method{}
+generates no poses at all, which is what lets it stay small.
+
+\subhead{Equivariant networks}
+Building a symmetry into a network removes the need to learn it from data and
+improves data efficiency~\cite{cohen2016group,bronstein2021geometric,batzner2022nequip}.
+For 3D data, tensor field networks~\cite{thomas2018tfn} and
+SE(3)-Transformers~\cite{fuchs2020se3t} use spherical-harmonic features,
+while EGNN~\cite{satorras2021egnn} and geometric vector
+perceptrons~\cite{jing2021gvp} combine scalar features with vectors. Vector
+Neurons~\cite{deng2021vn} lift each scalar neuron to a 3D vector, so that
+linear layers, nonlinearities, pooling and normalisation commute with
+rotations without spherical harmonics, and
+VN-Transformer~\cite{assaad2023vntransformer} adds attention with
+rotation-invariant scores. We build on Vector Neurons and graph
+attention~\cite{velickovic2018gat,brody2022gatv2}: our layers attend over
+mesh edges with invariant scores and equivariant messages, and our
+cross-fragment layer realises the condition of Wu
+et~al.~\cite{wu2023leveraging} with attention, in memory-efficient forms that
+fit a single GPU (Sec.~\ref{sec:method}).
+
+\subhead{Descriptors and registration}
+Pairwise registration of 3D scans follows the pattern of our second stage:
+describe local geometry, match the descriptors, and estimate a rigid motion
+with RANSAC~\cite{fischler1981ransac} over closed-form
+fits~\cite{kabsch1976,umeyama1991}. Descriptors were first
+handcrafted~\cite{johnson1999spin,rusu2009fpfh} and are now learned from
+ground-truth correspondences with metric or contrastive
+losses~\cite{zeng2017match,choy2019fcgf,xie2020pointcontrast}, with attention
+for pairs of low overlap~\cite{huang2021predator,qin2022geotransformer}, and
+with built-in rotation invariance~\cite{ao2021spinnet} or
+equivariance~\cite{wang2022yoho}. All of them register two scans of the same
+surface. Reassembly instead matches the two complementary sides of a break,
+which coincide only where the break is clean: in Breaking Bad they share
+their vertices, but independently scanned fragments can differ by lost
+material and by sampling. We therefore define matching pairs by proximity in
+the assembled object rather than by shared vertices (Sec.~\ref{sec:method}),
+and Sec.~\ref{sec:analysis} shows how this difference limits transfer to real
+breaks.
+
+\subhead{Fracture data}
+Breaking Bad~\cite{sellan2022breakingbad} simulates brittle fracture of
+thousands of meshes with fracture modes~\cite{sellan2023breakinggood} and is
+the standard benchmark for learned reassembly. Real fractures are scarcer:
+Fantastic Breaks~\cite{lamb2023fantasticbreaks} pairs scans of broken objects
+with scans of their complete counterparts, RePAIR~\cite{tsesmelis2024repair}
+provides eroded fresco fragments, and Fractura~\cite{li2025garf} adds
+simulated bone fractures and real broken ceramics, bones, eggshells and
+lithics scanned piece by piece; \mbox{GARF-CH}~\cite{balloni2026garfch}
+fractures architectural point clouds. GARF bridges simulation and reality
+with large-scale pretraining and low-rank fine-tuning~\cite{li2025garf}, and
+SARe is evaluated without fine-tuning on scanned breaks~\cite{jia2026sare}.
+We train only on Breaking Bad, narrow the gap to scanned meshes with
+remeshing~\cite{botsch2004remeshing} and perturbations of the break
+(Sec.~\ref{sec:sim2real}), and use the two kinds of real data to separate the
+effect of real scanned texture from that of real fracture geometry
+(Sec.~\ref{sec:analysis}).
