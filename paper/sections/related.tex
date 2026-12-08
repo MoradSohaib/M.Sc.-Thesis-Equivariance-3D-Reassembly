@@ -54,13 +54,13 @@ fracture surfaces with handcrafted features such as integral
 invariants~\cite{huang2006reassembling}, and searched for an assembly that is
 consistent across all fragments. Funkhouser et~al.~\cite{funkhouser2011fresco}
 used machine learning on such features to predict which fresco fragments
-match. For axially symmetric
-pots, Structure-from-Sherds~\cite{hong2021sherds} registers one sherd at a
-time, much like incremental structure from motion. SfS++~\cite{yoo2025sherds}
-explores several registration orders with a beam search, which filters false
-matches and reassembles several pots from one mixed collection. These methods
-need no training data, but they rely on distinctive fracture surfaces or on
-strong shape priors such as axial symmetry~\cite{yoo2025sherds}.
+match. For axially symmetric pots, Structure-from-Sherds~\cite{hong2021sherds}
+registers one sherd at a time, much like incremental structure from motion.
+SfS++~\cite{yoo2025sherds} explores several registration orders with a beam
+search, which filters false matches and reassembles several pots from one
+mixed collection. These methods need no training data, but they rely on
+distinctive fracture surfaces or on strong shape priors such as axial
+symmetry~\cite{yoo2025sherds}.
 
 \subhead{Learning-based reassembly}
 The Breaking Bad dataset~\cite{sellan2022breakingbad}, with fractures
@@ -75,9 +75,10 @@ attention. PMTR~\cite{lee2024pmtr} matches mating surfaces with a feature
 transform designed to keep memory and computation low.
 FRASIER~\cite{kim2024fracture} combines a segmentation network with learned
 iterative registration~\cite{qin2022geotransformer} and beam search. Most
-recent methods are generative. DiffAssemble~\cite{scarpellini2024diffassemble} denoises fragment poses with a
-graph diffusion model. PuzzleFusion++~\cite{wang2025puzzlefusionpp} combines
-diffusion with a learned verifier that merges fragments step by step, and
+recent methods are generative. DiffAssemble~\cite{scarpellini2024diffassemble}
+denoises fragment poses with a graph diffusion model.
+PuzzleFusion++~\cite{wang2025puzzlefusionpp} combines diffusion with a learned
+verifier that merges fragments step by step, and
 FragmentDiff~\cite{xu2024fragmentdiff} also predicts which fragments are
 adjacent. GARF~\cite{li2025garf} targets real-world fractures and generates
 the poses by flow matching on $\mathrm{SE}(3)$, after pretraining its encoder
