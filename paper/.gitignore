@@ -8,3 +8,5 @@ build/
 *.log
 *.out
 *.synctex.gz
+figures/overview_paths.svg
+figures/src/__pycache__/
