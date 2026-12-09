@@ -1,0 +1,55 @@
+% Overview of the method (Fig. 2). Drawn in TikZ so that its notation and
+% font match the paper; the dossier's diagram_pipeline.pdf (759 x 250 pt)
+% would shrink to about 4.5 pt text at the column width. Boxes take the
+% width of their one-line labels (at least the column's minimum width); the
+% figure is about 12 cm wide, within this draft's and llncs's text width.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    node distance=1.3mm,
+    box/.style={draw, rounded corners=2pt, align=center, inner sep=2pt,
+                minimum height=4.6mm},
+    net/.style={box, fill=blue!6, draw=blue!45!black, minimum width=27mm},
+    geo/.style={box, fill=orange!8, draw=orange!60!black, minimum width=30mm},
+    io/.style={box, fill=gray!8, draw=gray!60!black},
+    group/.style={draw, rounded corners=3pt, inner sep=1.6mm},
+    arr/.style={-{Latex[length=1.5mm]}, semithick},
+  ]
+  % --- network
+  \node[net] (n1) {VN embedding};
+  \node[net, below=of n1] (n2) {$6\times$ intra layer};
+  \node[net, below=of n2] (n3) {break head, tokens};
+  \node[net, below=of n3] (n4) {fragment context};
+  \node[net, below=of n4] (n5) {$3\times$ (cross, intra)};
+  \node[net, below=of n5] (n6) {invariant readout};
+  \begin{scope}[on background layer]
+    \node[group, draw=blue!45!black, fit=(n1)(n6),
+          label={[font=\scriptsize\bfseries, yshift=-0.6mm]above:Equivariant network}] (net) {};
+  \end{scope}
+  % --- input
+  \node[io, left=4mm of net] (in)
+    {\textbf{Input}\\[1pt] $F$ meshes in\\ unknown poses\\[2pt]
+     vertex: $\mathbf{x}_v,\mathbf{n}_v$\\
+     edge: $\mathbf{n}^{(1)}_e,\mathbf{n}^{(2)}_e,\boldsymbol{\delta}_e$\\
+     fragment: $\log r_f$};
+  % --- geometry
+  \node[geo, anchor=north west] (g1) at ($(net.north east)+(12mm,-3.0mm)$)
+    {candidates: $p_v>0.5$};
+  \node[geo, below=of g1] (g2) {descriptor matches};
+  \node[geo, below=of g2] (g3) {pairwise RANSAC fits};
+  \node[geo, below=of g3] (g4) {chained rotations};
+  \node[geo, below=of g4] (g5) {least-squares placement};
+  \begin{scope}[on background layer]
+    \node[group, draw=orange!60!black, fit=(g1)(g5),
+          label={[font=\scriptsize\bfseries, yshift=-0.6mm]above:Geometry, no learning}] (geo) {};
+  \end{scope}
+  \node[io, right=3mm of geo] (out) {poses\\ $T_f$};
+  % --- arrows
+  \draw[arr] (in) -- (net);
+  \draw[arr] (net.east |- geo) -- node[above] {$\mathbf{z}_v,\,p_v$} (geo.west);
+  \draw[arr] (geo) -- (out);
+  % --- training only
+  \node[io, draw=red!60!black, fill=red!5, dashed, below=3.5mm of net] (loss)
+    {\textbf{Training only:} $\mathcal{L}_{\mathrm{prox}}$ on the matching pairs
+     $\mathcal{P}$, $\mathcal{L}_{\mathrm{seg}}$ on the true break};
+  \draw[arr, dashed, red!60!black] (net) -- (loss);
+\end{tikzpicture}

@@ -1,4 +1,288 @@
-% Placeholder: to be written. Its label keeps the introduction's forward
-% references resolving.
+% Method. How the reference papers write this part: an overview paragraph and
+% an overview figure (GARF Fig. 3, SARe Fig. 2), then numbered subsections,
+% one per component, each with its equations (GARF 3.1-3.4, SE(n)-FM
+% 4.1-4.6; SARe uses named sub-parts). Training details (optimiser,
+% schedule) go to the experimental setup, the sim-to-real recipe and the
+% consistency term to Sec. 5.
+%
+% Everything below was checked against branch V8 (src/reassembly) and the
+% released configuration (config_model_v4.json):
+%   - schedule intra x6, segment, global, (cross, intra) x3; C = 128, H = 4,
+%     D = 8 (intra) and 16 (cross), embedding_dim d = 32; 3,175,905 weights,
+%     72% in the three cross layers (dossier Table "params").
+%   - VN blocks (nn/vn.py): VNLinear without bias, VN-LeakyReLU slope 0.2,
+%     VN-LayerNorm by the RMS of channel lengths, VNInvariant (inner products
+%     with k learned directions plus channel norms), VNScaleGate (softplus
+%     gain from inv_3 and log r_f).
+%   - intra layer (nn/gat.py): q = W_q X_v; k = W_ks X_u + W_kd X_v + W_ke E;
+%     score sum <q, k> / sqrt(3D); segment softmax over the edges into v;
+%     message W_ms X_u + W_me E, gated per head over its C/H channels;
+%     X + act(norm(out(aggregated + self_loop(X)))). Split projections:
+%     2,661 -> 1,500 MB of activations per layer on 81k vertices and 488k
+%     directed edges (dossier Sec. 7).
+%   - head and tokens (nn/context.py): logit MLP(inv_4), threshold 0.5,
+%     teacher forcing 0.5, FALLBACK_TOKENS 8, 2,048 tokens per scene shared
+%     in proportion to candidate counts, farthest-point sampling per fragment.
+%   - global layer: norm(X + W_o act(W_x X + W_g mean_fragment(X))).
+%   - cross layer (nn/cross.py): y = inv_4(X) (640 numbers); q, k, v linear
+%     in y, 4 heads x 16; softmax over tokens of other fragments of the same
+%     scene; G = MLP([context; y]) as 4 matrices of 32 x 32; norm(X + W_p
+%     blockdiag(G) X). Per-pair memory 1,109 -> 86 bytes with recomputed
+%     gathers; ~3.5M ordered pairs for 2,048 tokens over 6 fragments.
+%   - losses (nn/losses.py, config): w_embedding 1, w_segment 1; contrastive
+%     radius 0.015 (largest side 1), band 2, temperature 0.1, at most 1,024
+%     anchors per scene, negatives from the same scene; focal gamma 2 with
+%     class weights 1/(2 pi_f) and 1/(2 (1 - pi_f)), pi_f clipped to
+%     [0.01, 0.99]. The consistency term (w 0.5) is described in Sec. 5.
+%   - stage two (assembly/): candidates p_v > 0.5 (else all vertices), at
+%     most 2,048 by farthest-point sampling; mutual nearest neighbours
+%     (Euclidean); MIN_MATCHES 6; RANSAC 256 triples, INLIER_DISTANCE 0.05 in
+%     largest-fragment radii, two refits; Prim's maximum spanning tree on
+%     inlier counts (>= 6), R_j = R_i R_ij^T; AGREEMENT_DEG 5; Huber IRLS,
+%     5 iterations, scale 0.05.
 \section{Method}\label{sec:method}
-\todo{To be written.}
+
+\method{} has two stages (Fig.~\ref{fig:overview}). An exactly
+$\mathrm{SO}(3)$-equivariant network reads the vertex and edge features of all
+fragments and outputs, for every vertex, the descriptor $\mathbf{z}_v$ and the
+break probability $p_v$ of Sec.~\ref{sec:problem}. A geometric stage without
+learnable parameters then turns matches between descriptors into poses. The
+network stacks four kinds of layers: intra-fragment layers that pass messages
+along mesh edges (Sec.~\ref{sec:intra}), a break head that also selects the
+vertices for cross-fragment attention (Sec.~\ref{sec:head}), a
+fragment-context layer (Sec.~\ref{sec:head}), and cross-fragment layers
+(Sec.~\ref{sec:cross}). Our model applies six intra layers, the break head
+and the context layer, and then three cross layers, each followed by an intra
+layer. With $C=128$ channels, it has 3.18M parameters.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/overview}
+  \caption{Overview of \method{}. An equivariant network maps the vertex and
+    edge features of all fragments to a descriptor $\mathbf{z}_v$ and a break
+    probability $p_v$ per vertex (Secs.~\ref{sec:vn}--\ref{sec:losses}). A
+    geometric stage without learning turns matches between descriptors into
+    poses (Sec.~\ref{sec:geometry}). The losses are used only in training.}
+  \label{fig:overview}
+\end{figure}
+
+\subsection{Equivariant building blocks}\label{sec:vn}
+We build every layer from Vector Neurons~\cite{deng2021vn}. The feature of
+vertex $v$ is a matrix $\mathbf{X}_v\in\mathbb{R}^{C\times3}$ whose $C$ rows
+are 3D vectors, the vectors $\mathbf{h}$ of Eq.~\eqref{eq:symmetry}. A
+rotation $\mathbf{A}$ of the fragment rotates every row, which maps
+$\mathbf{X}_v$ to $\mathbf{X}_v\mathbf{A}^\top$. Three operations preserve
+this behaviour. A linear layer mixes channels, $\mathbf{X}\mapsto\mathbf{W}\mathbf{X}$
+with $\mathbf{W}\in\mathbb{R}^{C'\times C}$ and no bias. The VN-LeakyReLU
+learns one direction per channel, linear in $\mathbf{X}$, and multiplies a
+row's component along its direction by 0.2 when the row and the direction
+point away from each other. The VN-LayerNorm divides all rows by the root mean square of their
+lengths and scales each row by a learned gain. To pass information to
+ordinary layers, $k$ learned directions $\mathbf{U}=\mathbf{W}_u\mathbf{X}\in\mathbb{R}^{k\times3}$
+give the invariant numbers
+\begin{equation}
+  \mathrm{inv}_k(\mathbf{X})=\bigl[\,\bigl(\langle\mathbf{X}_c,\mathbf{U}_i\rangle\bigr)_{c\le C,\,i\le k};\
+  \bigl(\|\mathbf{X}_c\|\bigr)_{c\le C}\,\bigr]\in\mathbb{R}^{Ck+C},
+  \label{eq:inv}
+\end{equation}
+where $\mathbf{X}_c$ and $\mathbf{U}_i$ are rows. They do not change when the
+fragment rotates, because both vectors of each inner product rotate together.
+The first layer maps the two input vectors $\mathbf{x}_v$ and $\mathbf{n}_v$ of
+each vertex to $C$ channels with a linear layer. A gate then multiplies each
+channel by a positive factor computed from $\mathrm{inv}_3$ and $\log r_f$.
+The radius has no direction, so it enters as such a factor rather than as a
+vector channel. We verified numerically that every layer satisfies
+Eq.~\eqref{eq:symmetry} to floating-point precision.
+
+\subsection{Intra-fragment attention}\label{sec:intra}
+An intra layer updates every vertex from its mesh neighbours by dot-product
+attention~\cite{vaswani2017attention,velickovic2018gat}. For a directed edge
+$e=(u\to v)$, we stack its three vectors $\mathbf{n}^{(1)}_e$,
+$\mathbf{n}^{(2)}_e$ and $\boldsymbol{\delta}_e$ as the rows of
+$\mathbf{E}_e\in\mathbb{R}^{3\times3}$. The query of $v$, the key of $e$ and
+the message of $e$ are linear in vector features,
+\begin{equation}
+  \begin{aligned}
+    \mathbf{X}^{\mathrm{q}}_v&=\mathbf{W}_{\mathrm{q}}\mathbf{X}_v,\\
+    \mathbf{X}^{\mathrm{k}}_e&=\mathbf{W}_{\mathrm{ks}}\mathbf{X}_u+\mathbf{W}_{\mathrm{kd}}\mathbf{X}_v
+      +\mathbf{W}_{\mathrm{ke}}\mathbf{E}_e,\\
+    \mathbf{X}^{\mathrm{m}}_e&=\mathbf{W}_{\mathrm{ms}}\mathbf{X}_u+\mathbf{W}_{\mathrm{me}}\mathbf{E}_e,
+  \end{aligned}
+  \label{eq:qkm}
+\end{equation}
+where the query and the key have $HD$ rows, for $H$ heads of $D$ directions,
+and the message has $C$ rows. Head $h$ scores an edge by the inner products of
+its $D$ query and key rows, and a softmax over the edges that end in $v$ gives
+its attention weights,
+\begin{equation}
+  a^h_e=\frac{1}{\sqrt{3D}}\sum_{i=1}^{D}
+  \bigl\langle\mathbf{X}^{\mathrm{q}}_{v,(h,i)},\mathbf{X}^{\mathrm{k}}_{e,(h,i)}\bigr\rangle,
+  \qquad
+  \alpha^h_e=\frac{\exp a^h_e}{\sum_{e'\to v}\exp a^h_{e'}} .
+  \label{eq:intra-att}
+\end{equation}
+Each head weights the $C/H$ message rows it owns, and the result is added to
+the input,
+\begin{equation}
+  \mathbf{X}_v\leftarrow\mathbf{X}_v+\sigma\Bigl(\mathrm{LN}\Bigl(\mathbf{W}_{\mathrm{o}}
+  \Bigl(\textstyle\sum_{e\to v}\boldsymbol{\alpha}_e\odot\mathbf{X}^{\mathrm{m}}_e
+  +\mathbf{W}_{\mathrm{self}}\mathbf{X}_v\Bigr)\Bigr)\Bigr),
+  \label{eq:intra-update}
+\end{equation}
+where $\boldsymbol{\alpha}_e\in\mathbb{R}^{C}$ repeats the weight of each head
+over its rows, $\sigma$ is the VN-LeakyReLU and LN the VN-LayerNorm. The
+scores are invariant and the messages rotate with the fragment, so the layer
+satisfies Eq.~\eqref{eq:symmetry}. The edge vector $\boldsymbol{\delta}_e$
+tells a message in which direction the neighbour lies. Because the
+projections have no bias, $\mathbf{W}[\mathbf{X}_u;\mathbf{X}_v;\mathbf{E}_e]$
+equals the sum of three projections in Eq.~\eqref{eq:qkm}. We apply each
+projection to the vertices and only then copy the results to the edges, which
+are about six times as many, so no concatenated feature is ever formed per
+edge. On a batch of 81k vertices, this reduces the activations of one layer
+from 2.7 to 1.5\,GB. We use $H=4$ heads of $D=8$ directions.
+
+\subsection{Break head, tokens and fragment context}\label{sec:head}
+After the sixth intra layer, the break head reads the invariants of each
+vertex,
+\begin{equation}
+  \ell_v=\mathrm{MLP}\bigl(\mathrm{inv}_4(\mathbf{X}_v)\bigr),\qquad
+  p_v=\frac{1}{1+e^{-\ell_v}} .
+  \label{eq:head}
+\end{equation}
+Vertices with $p_v>0.5$ are candidates for
+cross-fragment attention, which we call tokens. A fragment without candidates
+takes its eight most likely vertices. Each object has a budget of 2,048
+tokens, shared among its fragments in proportion to their candidate counts and
+spread over each fragment by farthest-point sampling~\cite{qi2017pointnetpp}.
+The probabilities are invariant, and the sampling uses only distances within a
+fragment, so the tokens do not depend on the poses. In half of the training
+passes, the tokens come from the true break instead, so that the cross layers
+learn on good tokens while the head is still poor. A fragment-context layer
+then gives every vertex a summary of its own fragment,
+\begin{equation}
+  \mathbf{X}_v\leftarrow\mathrm{LN}\bigl(\mathbf{X}_v+\mathbf{W}_{\mathrm{o}}\,
+  \sigma\bigl(\mathbf{W}_{\mathrm{x}}\mathbf{X}_v+\mathbf{W}_{\mathrm{g}}\bar{\mathbf{X}}_{g(v)}\bigr)\bigr),
+  \label{eq:context}
+\end{equation}
+where $\bar{\mathbf{X}}_f$ is the mean feature of the vertices of fragment $f$.
+
+\subsection{Cross-fragment attention}\label{sec:cross}
+A cross layer lets the tokens of each fragment attend to the tokens of the
+other fragments of the same object. Vector-Neuron attention would score
+$\langle\mathbf{W}\mathbf{X}_t,\mathbf{W}'\mathbf{X}_j\rangle$ for tokens $t$
+and $j$ of two fragments. This score depends on the relative rotation of the
+two fragments and breaks Eq.~\eqref{eq:symmetry}. We therefore exchange only
+invariant numbers. Each token $t$ computes $\mathbf{y}_t=\mathrm{inv}_4(\mathbf{X}_t)$,
+and linear maps of $\mathbf{y}_t$ give its query, key and value
+$\mathbf{q}_t,\mathbf{k}_t,\mathbf{v}_t$, with $H$ heads of 16 numbers each.
+Over the tokens $j$ of the other fragments, head $h$ computes
+\begin{equation}
+  \beta^h_{tj}=\frac{\exp\bigl(\langle\mathbf{q}^h_t,\mathbf{k}^h_j\rangle/4\bigr)}
+  {\sum_{j'}\exp\bigl(\langle\mathbf{q}^h_t,\mathbf{k}^h_{j'}\rangle/4\bigr)},\qquad
+  \mathbf{c}^h_t=\sum_{j}\beta^h_{tj}\,\mathbf{v}^h_j .
+  \label{eq:cross-att}
+\end{equation}
+An MLP turns the context $\mathbf{c}_t$ and $\mathbf{y}_t$ into one matrix
+$\mathbf{G}^h_t\in\mathbb{R}^{(C/H)\times(C/H)}$ per head, which mixes the
+token's own rows,
+\begin{equation}
+  \mathbf{X}_t\leftarrow\mathrm{LN}\bigl(\mathbf{X}_t+\mathbf{W}_{\mathrm{p}}\,
+  \mathrm{blockdiag}\bigl(\mathbf{G}^1_t,\dots,\mathbf{G}^H_t\bigr)\,\mathbf{X}_t\bigr).
+  \label{eq:cross-update}
+\end{equation}
+The other fragments enter only through invariant numbers, so they cannot
+contribute a direction. The update multiplies the token's own rows by an
+invariant matrix, so it rotates with the token's fragment. The layer thus
+satisfies Eq.~\eqref{eq:symmetry}: information about shape crosses between
+fragments, information about pose does not. It is an attention form of the
+correlation of Wu et~al.~\cite{wu2023leveraging}. The updated tokens are
+written back to their vertices, and the following intra layer spreads the
+update along the mesh.
+
+Two choices keep the memory low. The attention sums the small invariant values
+$\mathbf{v}_j$ before any matrix is built, so the layer forms one matrix per
+token instead of one per pair of tokens. An object with 2,048 tokens on six
+fragments has about 3.5M such pairs. In addition, the pairwise quantities are
+recomputed in the backward pass instead of being stored, which reduces the
+memory per pair from 1,109 to 86 bytes. We also recompute every layer in the
+backward pass~\cite{chen2016checkpointing}. The three cross layers hold 72\%
+of the parameters.
+
+\subsection{Descriptor and training objectives}\label{sec:losses}
+The descriptor is read out from invariants,
+$\mathbf{z}_v=\mathrm{MLP}(\mathrm{inv}_4(\mathbf{X}_v))\in\mathbb{R}^{d}$ with
+$d=32$. The network is trained with two terms,
+$\mathcal{L}=\mathcal{L}_{\mathrm{prox}}+\mathcal{L}_{\mathrm{seg}}$, to which
+Sec.~\ref{sec:sim2real} adds a consistency term for remeshed objects.
+
+The matching term is an InfoNCE loss~\cite{oord2018cpc} whose positives are the
+matching pairs $\mathcal{P}$ of Eq.~\eqref{eq:pairs}. In each object, we draw up
+to 1,024 anchors $\mathcal{A}$ among the vertices that have a partner in
+$\mathcal{P}$. With $\hat{\mathbf{z}}=\mathbf{z}/\|\mathbf{z}\|$ and temperature
+$\tau=0.1$,
+\begin{equation}
+  \mathcal{L}_{\mathrm{prox}}=-\frac{1}{|\mathcal{A}|}\sum_{i\in\mathcal{A}}
+  \log\frac{\sum_{k\in\mathcal{P}(i)}\exp\bigl(\langle\hat{\mathbf{z}}_i,\hat{\mathbf{z}}_k\rangle/\tau\bigr)}
+  {\sum_{k\in\mathcal{A}\setminus\mathcal{I}(i)}\exp\bigl(\langle\hat{\mathbf{z}}_i,\hat{\mathbf{z}}_k\rangle/\tau\bigr)},
+  \label{eq:prox}
+\end{equation}
+where $\mathcal{P}(i)$ holds the anchors that form a pair with $i$, and the
+average runs over the anchors with at least one such partner. The set
+$\mathcal{I}(i)$ holds $i$ itself and the other anchors within $2\rho$ of $i$
+that are not its partners, which count neither as positives nor as negatives.
+All other anchors of the same object are negatives, since matching compares
+vertices only within an object. We use $\rho=0.015$, in units in which the
+largest side of the object has length 1.
+
+The break term is a focal loss~\cite{lin2017focal} against the true break
+$b_v\in\{0,1\}$. Let $\hat p_v$ be the probability of the true class, $p_v$ if
+$b_v=1$ and $1-p_v$ otherwise, and let $\pi_f$ be the share of break vertices
+in fragment $f$. Then
+\begin{equation}
+  \mathcal{L}_{\mathrm{seg}}=-\frac{1}{F}\sum_{f=1}^{F}\frac{1}{|\mathcal{V}_f|}
+  \sum_{v\in\mathcal{V}_f}w_v\,(1-\hat p_v)^{\gamma}\log\hat p_v,
+  \label{eq:seg}
+\end{equation}
+with $\gamma=2$ and class weights $w_v=1/(2\pi_f)$ for break vertices and
+$w_v=1/(2(1-\pi_f))$ for the others, so that both classes count equally.
+
+\subsection{Poses from geometry}\label{sec:geometry}
+The geometric stage uses only the descriptors, the break probabilities and the
+input coordinates, and has no learnable parameters.
+
+\subhead{Matches}
+The vertices of a fragment with $p_v>0.5$ are its candidates, and a fragment
+without candidates uses all its vertices. Farthest-point sampling keeps at
+most 2,048 candidates per fragment. Two candidates of different fragments match
+when each is the nearest neighbour of the other in descriptor space.
+
+\subhead{Pairwise fits}
+For every pair of fragments $i,j$ with at least six matches,
+RANSAC~\cite{fischler1981ransac} draws 256 triples of matches and fits a rigid
+motion to each with the Kabsch algorithm~\cite{kabsch1976,umeyama1991}. A
+match is an inlier of a motion when the motion brings its two points within
+0.05 of each other, in units of $r_a$. The motion with the most inliers is
+refitted on its inliers twice. This gives a rotation $\mathbf{R}_{ij}$ from the
+frame of $i$ to that of $j$, and a number of inliers.
+
+\subhead{Rotations}
+Starting from the largest fragment $a$ with $\mathbf{R}_a=\mathbf{I}$, Prim's
+algorithm~\cite{prim1957} grows a maximum spanning tree over the pairs with at
+least six inliers, weighted by their numbers of inliers. Rotations are chained
+along the tree, $\mathbf{R}_j=\mathbf{R}_i\mathbf{R}_{ij}^\top$ for a child $j$
+of fragment $i$.
+
+\subhead{Placement}
+A fitted pair is kept when its rotation agrees with the chained rotations
+within $5^\circ$. The translations then minimise
+\begin{equation}
+  \sum_{m}w_m\bigl\|\mathbf{R}_{f_m}\mathbf{p}_m+\mathbf{t}_{f_m}
+  -\mathbf{R}_{f'_m}\mathbf{q}_m-\mathbf{t}_{f'_m}\bigr\|^2,
+  \qquad \mathbf{t}_a=\mathbf{0},
+  \label{eq:placement}
+\end{equation}
+over the inliers $m$ of the kept pairs, where match $m$ joins point
+$\mathbf{p}_m$ of fragment $f_m$ to point $\mathbf{q}_m$ of fragment $f'_m$.
+The weights $w_m$ are updated five times with a Huber function~\cite{huber1964}
+of scale 0.05. A fragment that the tree does not reach keeps the identity
+rotation and is placed from its matches, with the other fragments held fixed.
