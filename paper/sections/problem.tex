@@ -46,7 +46,8 @@ has the unit normals $\mathbf{n}^{(1)}_e,\mathbf{n}^{(2)}_e\in\mathbb{R}^3$ of
 its two adjacent faces, in a fixed order, and the edge vector
 $\boldsymbol{\delta}_e=\mathbf{x}_u-\mathbf{x}_v\in\mathbb{R}^3$. The network
 reads each mesh as a graph with these features on its vertices and edges
-(Sec.~\ref{sec:method}). The fragments are given in unknown poses. Every vertex of fragment $f$ is moved by the same unknown rotation
+(Sec.~\ref{sec:method}). The fragments are given in unknown poses. Every
+vertex of fragment $f$ is moved by the same unknown rotation
 $\mathbf{Q}_f\in\mathrm{SO}(3)$ and translation $\mathbf{s}_f\in\mathbb{R}^3$,
 \begin{equation}
   \mathbf{x}_v=\mathbf{Q}_f\,\mathbf{x}^\star_v+\mathbf{s}_f,
@@ -92,9 +93,9 @@ input poses, so they are only useful if they do not depend on these poses.
 Centring each fragment removes its translation. For rotations, we build the
 following property into the network. Let $\mathbf{A}\in\mathrm{SO}(3)$ be any
 rotation applied to the input of one fragment $f$, so that all of its vertex
-and edge features are rotated by $\mathbf{A}$. Then every
-vector $\mathbf{h}_f\in\mathbb{R}^3$ that the network computes for $f$ rotates
-by the same $\mathbf{A}$, and the vectors of every other fragment $j$ stay
+and edge features are rotated by $\mathbf{A}$. Then every vector
+$\mathbf{h}_f\in\mathbb{R}^3$ that the network computes for $f$ rotates by the
+same $\mathbf{A}$, and the vectors of every other fragment $j$ stay
 unchanged,
 \begin{equation}
   \begin{aligned}
@@ -106,7 +107,7 @@ unchanged,
   \label{eq:symmetry}
 \end{equation}
 where $\mathcal{X}_f$ denotes the vertex and edge features of fragment $f$.
-This is the
-condition of Wu et~al.~\cite{wu2023leveraging}. The descriptors and break
-probabilities are computed from lengths and inner products of these vectors,
-so they do not change at all, whatever the rotations of the fragments.
+This is the condition of Wu et~al.~\cite{wu2023leveraging}. The descriptors
+and break probabilities are computed from lengths and inner products of these
+vectors, so they do not change at all, whatever the rotations of the
+fragments.
