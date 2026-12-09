@@ -61,22 +61,19 @@ layer. With $C=128$ channels, it has 3.18M parameters.
 % prepare_overview_data.py extracts from the dossier's dump of the released model
 % on fractura_real/ceramics/narrow_bottle4. The breaks, tokens, p_v, descriptors,
 % matches (472, 363 RANSAC inliers; 194/102/33 on the tree), true pairs
-% (rho = 0.015) and the reassembly are the model's or the data's; the attention
-% lines (drawn from descriptor similarity), the one-ring in (B) and the vector
-% arrows are schematic. The caption is set small, as in llncs.
+% (rho = 0.015), the pair counts of panel C (95.0M ordered pairs across fragments
+% for 11,911 vertices, 2.9M for the 2,048 tokens) and the reassembly are the
+% model's or the data's; the attention lines (drawn from descriptor similarity),
+% the one-ring in (B) and the vector arrows are schematic. The caption is short
+% so that figure and caption fit one llncs page as well.
 \begin{sidewaysfigure}
   \centering
   \includegraphics[width=\linewidth]{overview}
   \small
-  \caption{Overview of \method{} on a scanned ceramic bottle in four pieces.
-    Top: outputs of the trained model, with illustrative attention lines.
-    Middle: the order of the layers, lettered by panel. (A)~Vector features
-    turn with their fragment, but $p_v$ and $\mathbf{z}_v$ do not change
-    (Sec.~\ref{sec:vn}). (B)~Intra layer (Sec.~\ref{sec:intra}). (C)~Cross
-    layer, which passes only invariant numbers between fragments
-    (Sec.~\ref{sec:cross}). (D)~Training with two losses, none on poses
-    (Sec.~\ref{sec:losses}). (E)~Geometric stage (Sec.~\ref{sec:geometry}).
-    The formulas omit heads and normalisation.}
+  \caption{Overview of \method{} on a scanned bottle in four pieces. Top:
+    outputs of the trained model and the layers between them, with
+    illustrative attention lines. Bottom: panels (A)--(F) explain
+    Secs.~\ref{sec:vn}--\ref{sec:geometry}, with simplified formulas.}
   \label{fig:overview}
 \end{sidewaysfigure}
 

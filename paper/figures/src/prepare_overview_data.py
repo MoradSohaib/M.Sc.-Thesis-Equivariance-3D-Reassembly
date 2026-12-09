@@ -86,7 +86,8 @@ def main(source, target):
     pc = np.clip(2 * (proj - lo) / (hi - lo) - 1, -1, 1)          # components scaled to [-1, 1]
     rgb = 0.12 + 0.82 * (pc + 1) / 2
 
-    out = {"pieces": np.array(count)}
+    out = {"pieces": np.array(count), "vertex_counts": np.diff(vo).astype(np.int64),
+           "candidate_counts": np.array([int(((prob > 0.5) & (piece == k)).sum()) for k in range(count)])}
     areas = np.array([area(v, f) for v, f in zip(verts, faces)])
     for k in range(count):
         target_faces = int(np.clip(FACES_TOTAL * areas[k] / areas.sum(), FACES_MIN, FACES_MAX))
