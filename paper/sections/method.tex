@@ -76,10 +76,11 @@ this behaviour. A linear layer mixes channels, $\mathbf{X}\mapsto\mathbf{W}\math
 with $\mathbf{W}\in\mathbb{R}^{C'\times C}$ and no bias. The VN-LeakyReLU
 learns one direction per channel, linear in $\mathbf{X}$, and multiplies a
 row's component along its direction by 0.2 when the row and the direction
-point away from each other. The VN-LayerNorm divides all rows by the root mean square of their
-lengths and scales each row by a learned gain. To pass information to
-ordinary layers, $k$ learned directions $\mathbf{U}=\mathbf{W}_u\mathbf{X}\in\mathbb{R}^{k\times3}$
-give the invariant numbers
+point away from each other. The VN-LayerNorm divides all rows by the root
+mean square of their lengths and scales each row by a learned gain. To pass
+information to ordinary layers, $k$ learned directions
+$\mathbf{U}=\mathbf{W}_u\mathbf{X}\in\mathbb{R}^{k\times3}$ give the
+invariant numbers
 \begin{equation}
   \mathrm{inv}_k(\mathbf{X})=\bigl[\,\bigl(\langle\mathbf{X}_c,\mathbf{U}_i\rangle\bigr)_{c\le C,\,i\le k};\
   \bigl(\|\mathbf{X}_c\|\bigr)_{c\le C}\,\bigr]\in\mathbb{R}^{Ck+C},
@@ -149,9 +150,9 @@ vertex,
   p_v=\frac{1}{1+e^{-\ell_v}} .
   \label{eq:head}
 \end{equation}
-Vertices with $p_v>0.5$ are candidates for
-cross-fragment attention, which we call tokens. A fragment without candidates
-takes its eight most likely vertices. Each object has a budget of 2,048
+Vertices with $p_v>0.5$ are candidates for cross-fragment attention, which we
+call tokens. A fragment without candidates takes its eight most likely
+vertices. Each object has a budget of 2,048
 tokens, shared among its fragments in proportion to their candidate counts and
 spread over each fragment by farthest-point sampling~\cite{qi2017pointnetpp}.
 The probabilities are invariant, and the sampling uses only distances within a
