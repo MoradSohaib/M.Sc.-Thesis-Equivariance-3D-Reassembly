@@ -55,25 +55,29 @@ fragment-context layer (Sec.~\ref{sec:head}), and cross-fragment layers
 and the context layer, and then three cross layers, each followed by an intra
 layer. With $C=128$ channels, it has 3.18M parameters.
 
-% Fig. 2 is generated: figures/src/build.sh writes figures/overview.svg (editable
-% text) and figures/overview.pdf (text as outlines) from overview_data.npz, which
-% prepare_overview_data.py extracts from the dossier's dump of the released model
-% on fractura_real/ceramics/narrow_bottle4. The breaks, tokens, descriptors,
-% matches (472, 363 RANSAC inliers; 194/102/33 on the tree) and the reassembly
-% are the model's; only the attention lines are drawn from descriptor similarity.
-\begin{figure}[t]
+% Fig. 2 takes a full page. It is generated: figures/src/build.sh writes
+% figures/overview.svg (editable text) and figures/overview.pdf (text as
+% outlines) from overview_data.npz, which prepare_overview_data.py extracts from
+% the dossier's dump of the released model on fractura_real/ceramics/
+% narrow_bottle4. The breaks, tokens, p_v, descriptors, matches (472, 363 RANSAC
+% inliers; 194/102/33 on the tree), true pairs (rho = 0.015) and the reassembly
+% are the model's or the data's; the attention lines (drawn from descriptor
+% similarity), the one-ring in (B) and the vector arrows are schematic. The
+% caption is set small, as in llncs, and the height cap keeps figure and
+% caption on one page in the provisional article class (llncs needs no cap).
+\begin{figure}[p]
   \centering
-  \includegraphics[width=\linewidth]{overview}
+  \includegraphics[width=\linewidth,height=0.79\textheight,keepaspectratio]{overview}
+  \small
   \caption{Overview of \method{} on a scanned ceramic bottle in four pieces.
-    Top: the network predicts the break ($p_v>0.5$, yellow) and selects tokens
-    on it (red), which attend to the tokens of the other fragments. Every
-    vertex receives a descriptor $\mathbf{z}_v$ (colour). The geometric stage
-    matches the descriptors (green) and computes the poses. Middle: the order
-    of the layers. Bottom: the intra layer (Sec.~\ref{sec:intra}), the cross
-    layer (Sec.~\ref{sec:cross}), in which only invariant numbers pass between
-    fragments, and the geometric stage (Sec.~\ref{sec:geometry}). The renders
-    show outputs of the trained model, except for the illustrative attention
-    lines. The formulas omit heads and normalisation.}
+    Top: outputs of the trained model, with illustrative attention lines.
+    Middle: the order of the layers, lettered by panel. (A)~Vector features
+    turn with their fragment, but $p_v$ and $\mathbf{z}_v$ do not change
+    (Sec.~\ref{sec:vn}). (B)~Intra layer (Sec.~\ref{sec:intra}). (C)~Cross
+    layer, which passes only invariant numbers between fragments
+    (Sec.~\ref{sec:cross}). (D)~Training with two losses, none on poses
+    (Sec.~\ref{sec:losses}). (E)~Geometric stage (Sec.~\ref{sec:geometry}).
+    The formulas omit heads and normalisation.}
   \label{fig:overview}
 \end{figure}
 

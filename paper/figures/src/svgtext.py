@@ -2,7 +2,8 @@
 
 `rich(x, y, s, ...)` returns an SVG <text> element. In `s`, plain text is set in LM Roman 10, and math between
 dollar signs follows a small subset of TeX: letters are math italic, \\b{..} is bold upright (\\mathbf),
-\\bi{..} bold italic (\\boldsymbol), \\r{..} upright (\\mathrm), \\t{..} text inside math, _ and ^ take one
+\\bi{..} bold italic (\\boldsymbol), \\r{..} upright (\\mathrm), \\c{..} calligraphic (\\mathcal), \\t{..} text
+inside math, _ and ^ take one
 character or a {group}, and \\, \\; \\quad are spaces. Relations, binary operators and punctuation get TeX's
 spacing. Every run is placed with absolute coordinates from the fonts' own advance widths (read with fontTools),
 so the result looks the same in any SVG renderer, and kerning is switched off for that reason.
@@ -81,6 +82,10 @@ def math_char(ch, mode):
         return chr((0x1D41A if mode == "b" else 0x1D482) + i)
     if "A" <= ch <= "Z":
         i = o - ord("A")
+        if mode == "c":
+            holes = {"B": 0x212C, "E": 0x2130, "F": 0x2131, "H": 0x210B, "I": 0x2110, "L": 0x2112, "M": 0x2133,
+                     "R": 0x211B}
+            return chr(holes.get(ch, 0x1D49C + i))
         return chr({"it": 0x1D434, "b": 0x1D400, "bi": 0x1D468}[mode] + i)
     if "0" <= ch <= "9":
         return chr(0x1D7CE + o - ord("0")) if mode in ("b", "bi") else ch
@@ -140,7 +145,7 @@ def parse(s, i=0, mode="it", stop=None):
                 atoms.append({"kind": "text", "text": s[j + 1:end], "cls": "ord"})
                 i = end + 1
                 continue
-            group, i = parse(s, j + 1, {"b": "b", "bi": "bi", "r": "r"}[name], "}")
+            group, i = parse(s, j + 1, {"b": "b", "bi": "bi", "r": "r", "c": "c"}[name], "}")
             atoms.append({"kind": "group", "atoms": group, "cls": "ord"})
             continue
         if ch == "{":

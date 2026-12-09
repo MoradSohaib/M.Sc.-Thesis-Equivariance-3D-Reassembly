@@ -25,6 +25,7 @@ NEAREST = 4               # original vertices averaged per simplified face
 MIN_MATCHES = 6
 INLIER_DISTANCE = 0.05
 RANSAC_ITERATIONS = 256
+RHO = 0.015               # radius of the true matching pairs (training positives)
 
 
 def nearest(queries, points, k):
@@ -104,6 +105,7 @@ def main(source, target):
     # Tokens of the released model (as selected at inference).
     idx = np.flatnonzero(token)
     out.update(token_xyz=d["vertices"][idx].astype(np.float32), token_piece=piece[idx].astype(np.int32),
+               token_prob=prob[idx].astype(np.float32),
                token_rgb=rgb[idx].astype(np.float32), token_pc=pc[idx].astype(np.float32),
                token_z=z[idx].astype(np.float16))
 
@@ -159,6 +161,20 @@ def main(source, target):
                match_pc_a=pc[m_a].astype(np.float32), match_pc_b=pc[m_b].astype(np.float32),
                match_inlier=inlier, pairs=np.array(pairs, np.int32), tree=np.array(tree, np.int32),
                root=np.array(root), radii=radii.astype(np.float32))
+
+    # True matching pairs P, the positives of the matching loss: vertices of different fragments within RHO of
+    # each other in the assembled pose (units in which the object's largest side is 1, as in the dump).
+    ta, tb = [], []
+    for i in range(count):
+        for j in range(i + 1, count):
+            near_j = nearest(verts[i], verts[j], 1)[:, 0]
+            close = np.linalg.norm(verts[i] - verts[j][near_j], axis=1) <= RHO
+            ta += [vo[i] + np.flatnonzero(close)]
+            tb += [vo[j] + near_j[close]]
+    ta, tb = np.concatenate(ta), np.concatenate(tb)
+    print(f"true pairs within rho: {len(ta)}")
+    out.update(true_a=d["vertices"][ta].astype(np.float32), true_b=d["vertices"][tb].astype(np.float32),
+               true_piece_a=piece[ta].astype(np.int32), true_piece_b=piece[tb].astype(np.int32))
 
     # Predicted poses: predicted = R_pred A (v - c) + placement = M v + o, per piece.
     m = np.einsum("kij,kjl->kil", d["R_pred"].astype(np.float64), rot_in)

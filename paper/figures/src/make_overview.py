@@ -1,9 +1,10 @@
-"""The overview figure of EquiMatch (Fig. 2) as SVG, from overview_data.npz (prepare_overview_data.py).
+"""The overview figure of EquiMatch (Fig. 2, a full page) as SVG, from overview_data.npz (prepare_overview_data.py).
 
 Top row: real outputs of the released model on a scanned ceramic bottle in four pieces (fractura_real,
 narrow_bottle4): the input, the predicted break with the tokens, the descriptors with their matches, and the
 reassembly. The attention lines are illustrative (drawn from descriptor similarity); everything else is real.
-Middle: the order of the layers. Bottom: how an intra layer, a cross layer and the geometric stage work.
+Then the order of the layers, and five panels: (A) vector features and why the network is equivariant, (B) an
+intra layer, (C) a cross layer, (D) the training losses, (E) the geometric stage in four steps.
 
 usage: python make_overview.py [out.svg]      (default: ../overview.svg)
 Writes the SVG with real text (to edit), and next to it <name>_paths.svg with the text as outlines, which
@@ -21,21 +22,25 @@ from svgtext import outline, rich, width
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = np.load(os.path.join(HERE, "overview_data.npz"))
-W, H = 360.0, 250.0
+W, H = 360.0, 440.0
 
 INK, MUTED = "#1a1a1a", "#666666"
 GREY, WIRE = rgb_of("#dedede"), "#828282"
 YELLOW, RED, GREEN = "#f2bf27", "#d42a3c", "#1f9a4c"
 BLUE, ORANGE, PURPLE = "#2160c4", "#e07b00", "#7a3db8"
-TINT = {"intra": ("#edf3fc", BLUE), "cross": ("#fdeff1", RED), "geo": ("#ebf7ef", GREEN),
-        "head": ("#fdf5d8", "#b8890b"), "plain": ("#f3f3f3", "#8f8f8f")}
-SMALL, TEXT, TITLE, MATH = 6.2, 6.6, 7.2, 6.9          # font sizes in pt
+SLATE, BROWN = "#4b5563", "#8a5a00"
+TINT = {"vec": ("#f2f3f5", SLATE), "intra": ("#edf3fc", BLUE), "cross": ("#fdeff1", RED),
+        "train": ("#fbf5e8", BROWN), "geo": ("#ebf7ef", GREEN), "head": ("#fdf5d8", "#b8890b"),
+        "plain": ("#f3f3f3", "#8f8f8f")}
+SMALL, TEXT, TITLE, MATH = 6.4, 6.8, 7.6, 7.0          # font sizes in pt
 
 PIECES = int(D["pieces"])
 V = [D[f"v{k}"].astype(float) for k in range(PIECES)]
 F = [D[f"f{k}"] for k in range(PIECES)]
 BREAK = [D[f"face_prob{k}"] > 0.5 for k in range(PIECES)]
+TRUE_BREAK = [D[f"face_truth{k}"] > 0.5 for k in range(PIECES)]
 TOK_XYZ, TOK_PIECE = D["token_xyz"].astype(float), D["token_piece"]
+GHOST = rgb_of("#ebebeb")
 
 
 def quat(index, seed=1):
@@ -51,14 +56,20 @@ def quat(index, seed=1):
 
 def descriptor_color(pc):
     """A colour for descriptor principal components: hue from the first two, so similar z, similar colour."""
-    pc = np.atleast_2d(pc)
     out = []
-    for a, b, c in pc:
+    for a, b, c in np.atleast_2d(pc):
         hue = (np.arctan2(b, a) / (2 * np.pi)) % 1.0
         sat = float(np.clip(0.45 + 0.55 * np.hypot(a, b), 0, 0.95))
         val = float(np.clip(0.80 + 0.12 * c, 0, 1))
         out.append(colorsys.hsv_to_rgb(hue, sat, val))
     return np.array(out)
+
+
+def fit(s, size, room, least=5.9):
+    """The largest font size up to `size` at which `s` fits in `room` pt."""
+    while width(s, size) > room and size > least:
+        size -= 0.1
+    return size
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -109,49 +120,99 @@ def curved_arrow(x1, y1, x2, y2, bend, color, w=0.5, length=2.2, half=0.95, opac
             f'stroke-width="{w}" stroke-linecap="round"{op}/>' + head(x2, y2, tx, ty, color, length, half, opacity))
 
 
-def chip(x, y, values, cell=2.1, vertical=False, color=ORANGE):
-    """A small vector of invariant numbers: cells shaded by value, centred at (x, y)."""
+def chip(x, y, values, cell=2.1, color=ORANGE):
+    """A small vector of invariant numbers: a row of cells shaded by value, centred at (x, y)."""
     n = len(values)
-    w, h = (cell, cell * n) if vertical else (cell * n, cell)
+    w, h = cell * n, cell
     out = [rect(x - w / 2 - 0.25, y - h / 2 - 0.25, w + 0.5, h + 0.5, "#ffffff", color, 0.35, 0.4)]
     base = rgb_of(color)
     for i, v in enumerate(values):
-        c = hexcolor(1 - (1 - base) * (0.25 + 0.75 * v))
-        cx, cy = (x - w / 2, y - h / 2 + i * cell) if vertical else (x - w / 2 + i * cell, y - h / 2)
-        out.append(rect(cx, cy, cell, cell, c, "#ffffff", 0.2))
+        out.append(rect(x - w / 2 + i * cell, y - h / 2, cell, cell, hexcolor(1 - (1 - base) * (0.2 + 0.8 * v)),
+                        "#ffffff", 0.2))
     return "".join(out)
 
 
 def matrix(x, y, n=4, cell=2.0, color=ORANGE, seed=0):
     """A small n x n matrix of invariant numbers, centred at (x, y)."""
-    rng = np.random.default_rng(seed)
-    return chip_grid(x, y, rng.uniform(0.05, 1.0, (n, n)), cell, color)
-
-
-def chip_grid(x, y, values, cell, color):
-    n, m = values.shape
-    out = [rect(x - m * cell / 2 - 0.3, y - n * cell / 2 - 0.3, m * cell + 0.6, n * cell + 0.6, "#ffffff", color,
+    values = np.random.default_rng(seed).uniform(0.05, 1.0, (n, n))
+    out = [rect(x - n * cell / 2 - 0.3, y - n * cell / 2 - 0.3, n * cell + 0.6, n * cell + 0.6, "#ffffff", color,
                 0.4, 0.4)]
     base = rgb_of(color)
     for i in range(n):
-        for j in range(m):
-            c = hexcolor(1 - (1 - base) * (0.2 + 0.8 * values[i, j]))
-            out.append(rect(x - m * cell / 2 + j * cell, y - n * cell / 2 + i * cell, cell, cell, c, "#ffffff", 0.2))
+        for j in range(n):
+            out.append(rect(x - n * cell / 2 + j * cell, y - n * cell / 2 + i * cell, cell, cell,
+                            hexcolor(1 - (1 - base) * (0.2 + 0.8 * values[i, j])), "#ffffff", 0.2))
     return "".join(out)
 
 
-def bundle(x, y, dirs, length, color=BLUE, w=0.5, opacity=1.0):
+def bundle(x, y, dirs, length, color=BLUE, w=0.5):
     """Arrows from (x, y) along the 2D directions dirs (rows), scaled by length."""
-    return "".join(arrow(x, y, x + d[0] * length, y + d[1] * length, color, w, 1.7, 0.75, opacity) for d in dirs)
+    return "".join(arrow(x, y, x + d[0] * length, y + d[1] * length, color, w, 1.7, 0.75) for d in dirs)
+
+
+def screen_dirs(vectors, rot):
+    """3D vectors seen by a camera rotation, as unit 2D directions in SVG coordinates (y down)."""
+    d = (np.asarray(vectors, float) @ rot.T)[:, :2] * np.array([1, -1])
+    return d / np.linalg.norm(d, axis=1, keepdims=True)
+
+
+def badge(cx, cy, letter, color, r=4.1):
+    return (dot(cx, cy, r, color, "none", 0) +
+            rich(cx, cy + 2.15, letter, size=5.9, anchor="middle", fill="#ffffff", weight="bold"))
+
+
+def panel(x, y, w, h, kind, letter, title, sub):
+    """A framed panel with a lettered title."""
+    fill, stroke = TINT[kind]
+    return [rect(x, y, w, h, fill, stroke, 0.6, 3.0), badge(x + 8.6, y + 8.6, letter, stroke),
+            rich(x + 15.6, y + 11.2, title, size=TITLE, weight="bold", fill=stroke),
+            rich(x + 15.6 + width(title, TITLE, "bold") + 3.5, y + 11.2, sub, size=SMALL, fill=MUTED)]
+
+
+def step(x, y, n, text, color):
+    """A numbered step label: a filled circle with the number, then the text."""
+    return (dot(x + 3.0, y - 2.3, 3.1, color, "none", 0) +
+            rich(x + 3.0, y - 0.05, str(n), size=5.7, anchor="middle", fill="#ffffff", weight="bold") +
+            rich(x + 8.4, y, text, size=TEXT, weight="bold", fill=INK))
+
+
+def fitted_view(rot, points, box, max_scale=1e9):
+    """A view with rotation rot that fits the points into box = (x0, y0, x1, y1), centred."""
+    cam = np.asarray(points, float) @ rot.T
+    lo, hi = cam[:, :2].min(0), cam[:, :2].max(0)
+    scale = min((box[2] - box[0]) / (hi[0] - lo[0]), (box[3] - box[1]) / (hi[1] - lo[1]), max_scale)
+    mid = (lo + hi) / 2
+    centre = mid[0] * rot[0] + mid[1] * rot[1]               # the point that lands in the middle of the box
+    return View(rot, scale, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, centre)
+
+
+def visible(view, k, points, tol=0.02, verts=None):
+    return ZBuffer(view, V[k] if verts is None else verts, F[k]).visible(view, points, tol)
+
+
+def visible_tokens(view, k, count):
+    idx = np.flatnonzero(TOK_PIECE == k)
+    vis = idx[visible(view, k, TOK_XYZ[idx])]
+    return vis[farthest(TOK_XYZ[vis], count)] if len(vis) else vis
+
+
+def mesh(view, k, rgb, wire=WIRE, wire_width=0.13, ambient=0.5, verts=None):
+    return painter(polygons(view, V[k] if verts is None else verts, F[k], rgb, wire=wire, wire_width=wire_width,
+                            ambient=ambient))
+
+
+def break_colors(k, base=GREY, brk=YELLOW, truth=False):
+    mask = TRUE_BREAK[k] if truth else BREAK[k]
+    return np.where(mask[:, None], rgb_of(brk)[None], np.asarray(base, float)[None])
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # Top row: the same scattered pieces, then the reassembly
 # ---------------------------------------------------------------------------------------------------------------
-CELL_W, CELL_GAP, CELL_TOP, CELL_H = 78.0, 16.0, 19.0, 66.0
-SCALE = 46.0                                        # pt per unit (the object's largest side is 1)
-LAYOUT = {1: (quat(6), (20.0, 27.0)), 3: (quat(6), (60.0, 19.0)), 0: (quat(13), (61.0, 52.0)),
-          2: (quat(1), (11.0, 57.0))}
+CELL_W, CELL_GAP, CELL_TOP, CELL_H = 78.0, 16.0, 21.0, 72.0
+SCALE = 48.0                                        # pt per unit (the object's largest side is 1)
+LAYOUT = {1: (quat(6), (20.0, 30.0)), 3: (quat(6), (60.0, 21.0)), 0: (quat(13), (61.0, 56.0)),
+          2: (quat(1), (11.0, 61.0))}
 
 
 def cell_x(i):
@@ -163,13 +224,6 @@ def piece_view(k, i):
     return View(rot, SCALE, cell_x(i) + cx, CELL_TOP + cy, V[k].mean(0))
 
 
-def visible_tokens(view, k, count):
-    idx = np.flatnonzero(TOK_PIECE == k)
-    zb = ZBuffer(view, V[k], F[k])
-    vis = idx[zb.visible(view, TOK_XYZ[idx], tol=0.02)]
-    return vis[farthest(TOK_XYZ[vis], count)] if len(vis) else vis
-
-
 def storyboard():
     out = []
     titles = [("Input fragments", "meshes in unknown poses"),
@@ -178,35 +232,28 @@ def storyboard():
               ("Reassembly", r"poses $T_f$ from geometry")]
     for i, (title, sub) in enumerate(titles):
         x = cell_x(i) + CELL_W / 2
-        out.append(rich(x, 7.5, title, size=TITLE, anchor="middle", weight="bold"))
-        out.append(rich(x, 15.0, sub, size=SMALL, anchor="middle", fill=MUTED))
+        out.append(rich(x, 8.0, title, size=TITLE, anchor="middle", weight="bold"))
+        out.append(rich(x, 16.5, sub, size=SMALL, anchor="middle", fill=MUTED))
     for i in range(3):
-        x0 = cell_x(i) + CELL_W + 4.0
-        y0 = CELL_TOP + CELL_H / 2
-        out.append(f'<path d="M{x0:.2f},{y0 - 3.2:.2f} l{CELL_GAP - 8:.2f},3.2 l{-(CELL_GAP - 8):.2f},3.2 z" '
+        x0, y0 = cell_x(i) + CELL_W + 4.0, CELL_TOP + CELL_H / 2
+        out.append(f'<path d="M{x0:.2f},{y0 - 3.4:.2f} l{CELL_GAP - 8:.2f},3.4 l{-(CELL_GAP - 8):.2f},3.4 z" '
                    f'fill="#bdbdbd"/>')
-    # 1: the input
+    for k in range(PIECES):                                  # 1: the input
+        out += mesh(piece_view(k, 0), k, GREY)
+    views = {k: piece_view(k, 1) for k in range(PIECES)}     # 2: predicted break, tokens, attention
     for k in range(PIECES):
-        out += painter(polygons(piece_view(k, 0), V[k], F[k], GREY, wire=WIRE))
-    # 2: predicted break (p_v > 0.5) and tokens, with illustrative attention lines
-    views = {k: piece_view(k, 1) for k in range(PIECES)}
-    for k in range(PIECES):
-        rgb = np.where(BREAK[k][:, None], rgb_of(YELLOW)[None], GREY[None])
-        out += painter(polygons(views[k], V[k], F[k], rgb, wire=WIRE))
+        out += mesh(views[k], k, break_colors(k))
     shown = {k: visible_tokens(views[k], k, n) for k, n in zip(range(PIECES), (7, 15, 6, 11))}
     out += attention_lines(views, shown)
     for k in range(PIECES):
         for t in shown[k]:
-            x, y = views[k].xy(TOK_XYZ[t])
-            out.append(dot(x, y, 0.85, RED, sw=0.25))
-    # 3: descriptor colours on the break, and matches with RANSAC inliers
-    views = {k: piece_view(k, 2) for k in range(PIECES)}
+            out.append(dot(*views[k].xy(TOK_XYZ[t]), 0.9, RED, sw=0.25))
+    views = {k: piece_view(k, 2) for k in range(PIECES)}     # 3: descriptors on the break, matches
     for k in range(PIECES):
         rgb = np.where(BREAK[k][:, None], descriptor_color(D[f"face_pc{k}"]), GREY[None])
-        out += painter(polygons(views[k], V[k], F[k], rgb, wire=WIRE))
+        out += mesh(views[k], k, rgb)
     out += match_lines(views)
-    # 4: the reassembly
-    out += reassembly(cell_x(3) + CELL_W / 2, CELL_TOP + CELL_H / 2)
+    out += reassembly(cell_x(3) + CELL_W / 2, CELL_TOP + CELL_H / 2, 64.0)      # 4: the reassembly
     return out
 
 
@@ -228,101 +275,144 @@ def attention_lines(views, shown):
     return out
 
 
-def match_lines(views):
+def match_lines(views, per_pair=3):
     a, b = D["match_a"].astype(float), D["match_b"].astype(float)
     pa, pb, inl = D["match_piece_a"], D["match_piece_b"], D["match_inlier"]
     ca, cb = descriptor_color(D["match_pc_a"]), descriptor_color(D["match_pc_b"])
-    zbs = {k: ZBuffer(views[k], V[k], F[k]) for k in range(PIECES)}
     out, dots = [], []
     for i, j in D["tree"]:
         i, j = int(min(i, j)), int(max(i, j))
         sel = np.flatnonzero((pa == i) & (pb == j) & inl)
-        vis = sel[zbs[i].visible(views[i], a[sel], 0.02) & zbs[j].visible(views[j], b[sel], 0.02)]
-        for m in vis[farthest(a[vis], 3)] if len(vis) else []:
-            x0, y0 = views[i].xy(a[m])
-            x1, y1 = views[j].xy(b[m])
+        vis = sel[visible(views[i], i, a[sel]) & visible(views[j], j, b[sel])]
+        for m in vis[farthest(a[vis], per_pair)] if len(vis) else []:
+            (x0, y0), (x1, y1) = views[i].xy(a[m]), views[j].xy(b[m])
             out.append(line(x0, y0, x1, y1, GREEN, w=0.42, extra=' stroke-opacity="0.85"'))
-            dots += [dot(x0, y0, 0.95, hexcolor(ca[m]), "#333333", 0.25), dot(x1, y1, 0.95, hexcolor(cb[m]), "#333333", 0.25)]
+            dots += [dot(x0, y0, 0.95, hexcolor(ca[m]), "#333333", 0.25),
+                     dot(x1, y1, 0.95, hexcolor(cb[m]), "#333333", 0.25)]
     return out + dots
 
 
-def assembled_vertices(k):
-    """Piece k in its predicted pose; the whole assembly moved so that the anchor sits as in the truth."""
+def assembled_vertices(k, points=None):
+    """Piece k (or points of it) in its predicted pose, the assembly moved so that the anchor sits as in the truth."""
     m, o = D["pose_m"].astype(float), D["pose_o"].astype(float)
     a = int(D["root"])
-    return (V[k] @ m[k].T + o[k] - o[a]) @ m[a]
+    p = V[k] if points is None else points
+    return (p @ m[k].T + o[k] - o[a]) @ m[a]
 
 
-def reassembly(cx, cy):
-    allv = np.concatenate([assembled_vertices(k) for k in range(PIECES)])
-    view = View(euler(25, 12, 0), 60.0, cx, cy, (allv.max(0) + allv.min(0)) / 2)
-    items = []
+def reassembly(cx, cy, scale, wire=WIRE, explode=0.0, arrows=False, yaw=25.0, box=None, roll=0.0):
+    """The predicted assembly; with explode > 0 the pieces are pushed out from the anchor, and arrows point back.
+    With box = (x0, y0, x1, y1) the view is fitted into it instead of using cx, cy and scale."""
+    parts = [assembled_vertices(k) for k in range(PIECES)]
+    root = int(D["root"])
+    shifts = []
     for k in range(PIECES):
-        items += polygons(view, assembled_vertices(k), F[k], GREY, wire=WIRE, wire_width=0.12)
-    return painter(items)
+        d = parts[k].mean(0) - parts[root].mean(0)
+        shifts.append(explode * d / np.linalg.norm(d) if explode and k != root else np.zeros(3))
+    rot = euler(yaw, 12, roll)
+    moved = np.concatenate([p + s for p, s in zip(parts, shifts)])
+    if box is None:
+        view = View(rot, scale, cx, cy, (moved.max(0) + moved.min(0)) / 2)
+    else:
+        view = fitted_view(rot, moved, box)
+    items, extra = [], []
+    for k in range(PIECES):
+        rgb = rgb_of("#cfe9d8") if arrows and k == root else GREY
+        items += polygons(view, parts[k] + shifts[k], F[k], rgb, wire=wire, wire_width=0.12, ambient=0.55)
+        if arrows and k != root:
+            (x0, y0), (x1, y1) = view.xy(parts[k].mean(0) + 1.1 * shifts[k]), view.xy(parts[k].mean(0) + 0.2 * shifts[k])
+            extra.append(arrow(x0, y0, x1, y1, GREEN, 0.75, 2.3, 1.05))
+    if arrows:
+        x, y = view.xy(parts[root].mean(0))
+        extra.append(rich(x, y + 2.4, r"$a$", size=TEXT, anchor="middle", fill=GREEN))
+    return painter(items) + extra
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Middle: the layers in order, with zoom wedges to the boxes below
+# The layers in order; the letters point to the panels below
 # ---------------------------------------------------------------------------------------------------------------
-STRIP_Y, STRIP_H = 91.0, 11.0
-BOX_Y, BOX_H, BOX_GAP = 112.0, 123.0, 6.0
-BOX_WS = (108.0, 118.0, 122.0)
-
-
-def box_x(i):
-    return sum(BOX_WS[:i]) + i * BOX_GAP
+STRIP_Y, STRIP_H = 99.0, 11.5
+ROW_Y = (118.0, 234.0, 350.0)
+ROW_H = (110.0, 110.0, 80.0)
+HALF = (W - 6.0) / 2
 
 
 def architecture():
-    blocks = [("VN embedding", "plain"), ("6× intra", "intra"), ("break head", "head"), ("context", "plain"),
-              ("3× (cross, intra)", "cross"), ("readout", "plain"), ("geometry, no learning", "geo")]
-    widths = [width(t, SMALL) + 8.0 for t, _ in blocks]
+    blocks = [("VN embedding", "plain", "A"), ("6× intra", "intra", "B"), ("break head", "head", None),
+              ("context", "plain", None), ("3× (cross, intra)", "cross", "C"), ("readout", "plain", "D"),
+              ("geometry, no learning", "geo", "E")]
+    letter_kind = {"A": "vec", "B": "intra", "C": "cross", "D": "train", "E": "geo"}
+    widths = [width(t, SMALL) + 8.0 + (9.5 if b else 0.0) for t, _, b in blocks]
     gap = (W - sum(widths)) / (len(blocks) - 1)
-    out, x, where = [], 0.0, {}
-    for (text, kind), w in zip(blocks, widths):
+    out, x = [], 0.0
+    for (text, kind, letter), w in zip(blocks, widths):
         fill, stroke = TINT[kind]
         out.append(rect(x, STRIP_Y, w, STRIP_H, fill, stroke, 0.55, 2.0))
-        out.append(rich(x + w / 2, STRIP_Y + 7.6, text, size=SMALL, anchor="middle"))
-        where[kind] = (x, x + w)
+        tx = x + 4.0
+        if letter:
+            out.append(badge(x + 7.6, STRIP_Y + STRIP_H / 2, letter, TINT[letter_kind[letter]][1], 3.5))
+            tx += 9.5
+        out.append(rich(tx, STRIP_Y + 7.9, text, size=SMALL))
         if x + w < W - 1:
             out.append(arrow(x + w + 1.2, STRIP_Y + STRIP_H / 2, x + w + gap - 1.2, STRIP_Y + STRIP_H / 2, "#9a9a9a",
                              0.5, 1.8, 0.8))
         x += w + gap
-    wedges = []
-    for kind, i in (("intra", 0), ("cross", 1), ("geo", 2)):
-        x0, x1 = where[kind]
-        fill, stroke = TINT[kind]
-        wedges.append(f'<polygon points="{x0:.2f},{STRIP_Y + STRIP_H:.2f} {x1:.2f},{STRIP_Y + STRIP_H:.2f} '
-                      f'{box_x(i) + BOX_WS[i]:.2f},{BOX_Y:.2f} {box_x(i):.2f},{BOX_Y:.2f}" fill="{fill}" '
-                      f'stroke="none"/>')
-    return wedges + out
-
-
-def mech_box(i, kind, title, sub):
-    fill, stroke = TINT[kind]
-    x = box_x(i)
-    return [rect(x, BOX_Y, BOX_WS[i], BOX_H, fill, stroke, 0.6, 3.0),
-            rich(x + 5.0, BOX_Y + 9.5, title, size=TITLE, weight="bold", fill=stroke),
-            rich(x + 5.0 + width(title, TITLE, "bold") + 3.0, BOX_Y + 9.5, sub, size=SMALL, fill=MUTED)]
-
-
-def fit(s, size, room, least=5.9):
-    """The largest font size up to `size` at which `s` fits in `room` pt."""
-    while width(s, size) > room and size > least:
-        size -= 0.1
-    return size
-
-
-def step(x, y, n, text, color):
-    """A numbered step label: a filled circle with the number, then the text."""
-    return (dot(x + 2.9, y - 2.2, 3.0, color, "none", 0) +
-            rich(x + 2.9, y - 0.05, str(n), size=5.6, anchor="middle", fill="#ffffff", weight="bold") +
-            rich(x + 8.0, y, text, size=TEXT, fill=INK))
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Box 1: an intra layer on the one-ring of a vertex
+# A: vector features, and why the network is equivariant
+# ---------------------------------------------------------------------------------------------------------------
+def panel_vectors(x0, y0, w, h):
+    out = panel(x0, y0, w, h, "vec", "A", "Vector features", "turn with their fragment")
+    k = 0
+    rot = LAYOUT[k][0]
+    turn = rotation([0.35, 1.0, 0.2], 80)                    # the rotation A applied to the fragment
+    c = V[k].mean(0)
+    v1 = View(rot, 68.0, x0 + 42.0, y0 + 42.0, c)
+    v2 = View(rot @ turn, 68.0, x0 + 135.0, y0 + 42.0, c)
+    for view in (v1, v2):
+        out += mesh(view, k, break_colors(k))
+    # a confident token on the break, seen in both copies, with its vector feature
+    idx = np.flatnonzero(TOK_PIECE == k)
+    ok = idx[visible(v1, k, TOK_XYZ[idx]) & visible(v2, k, TOK_XYZ[idx])]
+    xy1 = v1.xy(TOK_XYZ[ok])
+    prob = D["token_prob"][ok]
+    score = np.abs(xy1[:, 0] - (x0 + 50.0)) + np.abs(xy1[:, 1] - (y0 + 33.0)) + 40.0 * (1.0 - prob)
+    t = ok[int(np.argmin(score))]
+    feats = np.array([[0.05, 1.0, 0.25], [-0.9, 0.45, 0.3], [0.75, 0.55, -0.35]]) @ rot   # rows of X (object frame)
+    for view in (v1, v2):
+        x, y = view.xy(TOK_XYZ[t])
+        out.append(bundle(x, y, screen_dirs(feats, view.rot), 11.5, BLUE, 0.65))
+        out.append(dot(x, y, 1.3, RED, "#ffffff", 0.3))
+    (ax, ay), (bx2, by2) = v1.xy(TOK_XYZ[t]), v2.xy(TOK_XYZ[t])
+    out.append(rich(ax - 4.0, ay - 9.5, r"$\b{X}_v$", size=TEXT, anchor="end", fill=BLUE))
+    out.append(rich(bx2 + 9.5, by2 - 6.5, r"$\b{X}_v\b{A}^{⊤}$", size=TEXT, fill=BLUE))
+    # the rotation between the copies
+    out.append(curved_arrow(x0 + 70.0, y0 + 28.0, x0 + 108.0, y0 + 28.0, -0.3, SLATE, 0.7, 2.4, 1.1))
+    out.append(rich(x0 + 89.0, y0 + 21.0, r"rotate by $\b{A}$", size=SMALL, anchor="middle", fill=SLATE))
+    # what does not change: the descriptor and the break probability
+    z = D["token_z"].astype(float)
+    lo, hi = np.percentile(z[:, :8], 5, axis=0), np.percentile(z[:, :8], 95, axis=0)
+    vals = np.clip((z[t, :8] - lo) / (hi - lo), 0, 1)
+    p = float(D["token_prob"][t])
+    for cx in (x0 + 42.0, x0 + 135.0):
+        out.append(chip(cx + 2.0, y0 + 68.0, vals, cell=2.1))
+        out.append(rich(cx - 7.5, y0 + 70.3, r"$\b{z}_v$", size=SMALL, anchor="end", fill=ORANGE))
+        out.append(rich(cx, y0 + 79.0, rf"$p_v={p:.2f}$", size=SMALL, anchor="middle", fill=ORANGE))
+    out.append(rich(x0 + 89.0, y0 + 71.5, "=", size=10.0, anchor="middle", fill=ORANGE))
+    out.append(rich(x0 + 89.0, y0 + 79.0, "unchanged", size=SMALL, anchor="middle", fill=ORANGE))
+    y = y0 + 89.0
+    lines = [(r"Layers: $\b{X}↦\b{W}\b{X}$ (no bias), VN-LeakyReLU, VN-LayerNorm", INK),
+             (r"$\r{inv}(\b{X})=[⟨\b{X}_c,\b{U}_i⟩,‖\b{X}_c‖]$ with $\b{U}=\b{W}_u\b{X}$ ignores $\b{A}$", INK),
+             (r"First layer: $\b{x}_v,\b{n}_v$ to $C$ channels, a gain from $\log r_f$", MUTED)]
+    for n, (line_text, color) in enumerate(lines):
+        out.append(rich(x0 + 6, y + 9.2 * n, line_text, size=fit(line_text, SMALL, w - 12), fill=color))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# B: an intra layer on the one-ring of a vertex
 # ---------------------------------------------------------------------------------------------------------------
 def one_ring():
     rng = np.random.default_rng(4)
@@ -342,11 +432,10 @@ def one_ring():
     return np.column_stack([pts, z]), np.array(inner), np.array(outer)
 
 
-def intra_box():
-    out = mech_box(0, "intra", "Intra layer", "along mesh edges")
-    bx, by, bw = box_x(0), BOX_Y, BOX_WS[0]
+def panel_intra(x0, y0, w, h):
+    out = panel(x0, y0, w, h, "intra", "B", "Intra layer", "attention along mesh edges")
     verts, inner, outer = one_ring()
-    view = View(rotation([1, 0, 0], -52) @ rotation([0, 0, 1], -12), 24.0, bx + 45.0, by + 59.5, np.zeros(3))
+    view = View(rotation([1, 0, 0], -52) @ rotation([0, 0, 1], -12), 27.0, x0 + 52.0, y0 + 50.0, np.zeros(3))
     u = 1                                        # the neighbour u of the edge e = (u -> v)
     e_faces = [n for n, f in enumerate(inner) if u in f]
     items = polygons(view, verts, outer, np.minimum(GREY * 1.03, 1), wire="#adadad", wire_width=0.18, ambient=0.62)
@@ -358,77 +447,75 @@ def intra_box():
     vx, vy = xy[0]
     ux, uy = xy[u]
     out.append(line(vx, vy, ux, uy, PURPLE, 0.9))
-    # attention: curved arrows from each neighbour into v, as wide as their weight
-    alpha = np.array([0.20, 0.10, 0.07, 0.33, 0.06, 0.24])
+    alpha = np.array([0.20, 0.10, 0.07, 0.33, 0.06, 0.24])           # attention weights, one per edge into v
     for i in range(6):
         x1, y1 = xy[1 + i]
         dx, dy = vx - x1, vy - y1
         n = np.hypot(dx, dy)
         out.append(curved_arrow(x1 + dx / n * 2.0, y1 + dy / n * 2.0, vx - dx / n * 3.4, vy - dy / n * 3.4, 0.17, RED,
-                                w=0.3 + 2.4 * alpha[i], length=2.1, half=0.85 + 1.1 * alpha[i], opacity=0.85))
+                                w=0.3 + 2.6 * alpha[i], length=2.2, half=0.9 + 1.1 * alpha[i], opacity=0.85))
     x1, y1 = xy[1 + int(np.argmax(alpha))]
     dx, dy = vx - x1, vy - y1
-    out.append(rich((x1 + vx) / 2 - dy * 0.3, (y1 + vy) / 2 + dx * 0.3 + 2.4, r"$α_e$", size=TEXT, anchor="middle",
+    out.append(rich((x1 + vx) / 2 - dy * 0.3, (y1 + vy) / 2 + dx * 0.3 + 2.6, r"$α_e$", size=TEXT, anchor="middle",
                     fill=RED))
-    # vector features: rows of X at v and at u (each a 3D vector)
     dv = np.array([[-0.95, -0.32], [-0.5, -0.87], [0.08, -1.0]])
     du = np.array([[0.95, -0.3], [0.62, -0.78], [0.99, 0.15]])
-    out.append(bundle(vx, vy, dv / np.linalg.norm(dv, axis=1, keepdims=True), 10.0, BLUE, 0.6))
-    out.append(bundle(ux, uy, du / np.linalg.norm(du, axis=1, keepdims=True), 6.5, BLUE, 0.5))
-    out.append(dot(vx, vy, 1.35, INK, "#ffffff", 0.35))
+    out.append(bundle(vx, vy, dv / np.linalg.norm(dv, axis=1, keepdims=True), 11.0, BLUE, 0.6))
+    out.append(bundle(ux, uy, du / np.linalg.norm(du, axis=1, keepdims=True), 7.0, BLUE, 0.5))
+    out.append(dot(vx, vy, 1.4, INK, "#ffffff", 0.35))
     for i in range(6):
-        out.append(dot(*xy[1 + i], 0.85, "#4a4a4a", "#ffffff", 0.3))
-    out.append(rich(vx - 2.0, vy + 7.0, r"$v$", size=TEXT, anchor="end"))
-    out.append(rich(ux + 0.5, uy + 7.0, r"$u$", size=TEXT))
-    out.append(rich(vx - 10.5, vy - 9.0, r"$\b{X}_v∈ℝ^{C×3}$", size=SMALL, anchor="end", fill=BLUE))
+        out.append(dot(*xy[1 + i], 0.9, "#4a4a4a", "#ffffff", 0.3))
+    out.append(rich(vx - 2.0, vy + 7.4, r"$v$", size=TEXT, anchor="end"))
+    out.append(rich(ux + 0.5, uy + 7.4, r"$u$", size=TEXT))
+    out.append(rich(vx - 11.0, vy - 9.5, r"$\b{X}_v∈ℝ^{C×3}$", size=SMALL, anchor="end", fill=BLUE))
     # the edge features of e, in a callout: the normals of its two faces and the edge vector from v to u
-    cx0, cy0, cw, ch = bx + bw - 48.0, by + 14.0, 43.0, 36.0
+    cx0, cy0, cw, ch = x0 + w - 58.0, y0 + 16.0, 52.0, 44.0
     mx, my = (vx + ux) / 2, (vy + uy) / 2
     out.append(line(mx, my, cx0 + 8.0, cy0 + ch, PURPLE, 0.4, ' stroke-dasharray="1.2,0.8"'))
     out.append(rect(cx0, cy0, cw, ch, "#ffffff", PURPLE, 0.45, 2.0))
-    ex, ey0, ey1 = cx0 + 21.5, cy0 + 25.5, cy0 + 8.5           # the edge, from v (bottom) to u (top)
-    left, right = (cx0 + 10.0, cy0 + 19.0), (cx0 + 33.0, cy0 + 15.0)
-    out.append(f'<polygon points="{ex:.2f},{ey0:.2f} {ex:.2f},{ey1:.2f} {left[0]:.2f},{left[1]:.2f}" fill="#e4d8f6" '
-               f'stroke="#8a8a8a" stroke-width="0.3"/>')
-    out.append(f'<polygon points="{ex:.2f},{ey0:.2f} {ex:.2f},{ey1:.2f} {right[0]:.2f},{right[1]:.2f}" fill="#d9caf0" '
-               f'stroke="#8a8a8a" stroke-width="0.3"/>')
-    out.append(arrow(ex, ey0, ex, ey1 + 0.4, PURPLE, 0.75, 2.2, 0.95))
+    ex, ey0, ey1 = cx0 + 26.0, cy0 + 30.5, cy0 + 10.5            # the edge, from v (bottom) to u (top)
+    left, right = (cx0 + 12.0, cy0 + 23.0), (cx0 + 40.0, cy0 + 18.0)
+    for apex, fill in ((left, "#e4d8f6"), (right, "#d9caf0")):
+        out.append(f'<polygon points="{ex:.2f},{ey0:.2f} {ex:.2f},{ey1:.2f} {apex[0]:.2f},{apex[1]:.2f}" '
+                   f'fill="{fill}" stroke="#8a8a8a" stroke-width="0.3"/>')
+    out.append(arrow(ex, ey0, ex, ey1 + 0.4, PURPLE, 0.8, 2.3, 1.0))
+    out.append(dot(ex, ey0, 0.9, INK, "#ffffff", 0.25))
+    out.append(dot(ex, ey1, 0.75, "#4a4a4a", "#ffffff", 0.25))
+    out.append(rich(ex - 1.5, ey0 + 5.6, r"$v$", size=5.6, anchor="end"))
+    out.append(rich(ex - 1.5, ey1 - 1.0, r"$u$", size=5.6, anchor="end"))
     for (px, py), (qx, qy), label, anchor in (
-            (((ex + ex + left[0]) / 3, (ey0 + ey1 + left[1]) / 3), (-5.0, -7.0), r"$\b{n}^{(1)}_e$", "end"),
-            (((ex + ex + right[0]) / 3, (ey0 + ey1 + right[1]) / 3), (5.0, -7.0), r"$\b{n}^{(2)}_e$", "start")):
-        out.append(dot(px, py, 0.55, PURPLE, "none", 0))
-        out.append(arrow(px, py, px + qx, py + qy, PURPLE, 0.55, 1.8, 0.8))
-        out.append(rich(px + qx + (-0.8 if anchor == "end" else 0.8), py + qy + 1.0, label, size=5.6, anchor=anchor,
-                        fill=PURPLE))
-    out.append(rich(ex + 1.3, (ey0 + ey1) / 2 + 5.4, r"$\bi{δ}_e$", size=5.8, fill=PURPLE))
-    out.append(rich(cx0 + cw / 2, cy0 + ch - 2.6, r"$\b{E}_e=[\b{n}^{(1)}_e,\b{n}^{(2)}_e,\bi{δ}_e]$", size=5.0,
+            (((2 * ex + left[0]) / 3, (ey0 + ey1 + left[1]) / 3), (-5.5, -8.0), r"$\b{n}^{(1)}_e$", "end"),
+            (((2 * ex + right[0]) / 3, (ey0 + ey1 + right[1]) / 3), (5.5, -8.0), r"$\b{n}^{(2)}_e$", "start")):
+        out.append(dot(px, py, 0.6, PURPLE, "none", 0))
+        out.append(arrow(px, py, px + qx, py + qy, PURPLE, 0.6, 1.9, 0.85))
+        out.append(rich(px + qx + (-0.6 if anchor == "end" else 0.6), py + qy + 1.2, label, size=SMALL,
+                        anchor=anchor, fill=PURPLE))
+    out.append(rich(ex + 1.5, (ey0 + ey1) / 2 + 6.0, r"$\bi{δ}_e$", size=SMALL, fill=PURPLE))
+    out.append(rich(cx0 + cw / 2, cy0 + ch - 2.8, r"$\b{E}_e=[\b{n}^{(1)}_e,\b{n}^{(2)}_e,\bi{δ}_e]$", size=5.6,
                     anchor="middle", fill=PURPLE))
-    # formulas
-    y = by + 99.0
-    out.append(rich(bx + 6, y, r"$α_e=\r{softmax}_{e→v}⟨\b{X}^{q}_v,\b{X}^{k}_e⟩$", size=MATH))
-    out.append(rich(bx + 6, y + 10.0, r"$\b{X}_v←\b{X}_v+∑_{e→v}α_e\,\b{X}^{m}_e$", size=MATH))
-    s = r"message $\b{X}^{m}_e$: linear in $\b{X}_u$ and $\b{E}_e$"
-    out.append(rich(bx + 6, y + 19.5, s, size=fit(s, SMALL, bw - 12), fill=MUTED))
+    y = y0 + 86.0
+    lines = [(r"$α_e=\r{softmax}_{e→v}⟨\b{X}^{q}_v,\b{X}^{k}_e⟩$,  $\b{X}^{m}_e=\b{W}_{\r{ms}}\b{X}_u+\b{W}_{\r{me}}\b{E}_e$",
+              INK, MATH),
+             (r"$\b{X}_v←\b{X}_v+∑_{e→v}α_e\,\b{X}^{m}_e$", INK, MATH),
+             ("Less memory: project per vertex, then copy to the edges", MUTED, SMALL)]
+    for n, (s, color, size) in enumerate(lines):
+        out.append(rich(x0 + 6, y + 9.6 * n, s, size=fit(s, size, w - 12), fill=color))
     return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Box 2: a cross layer between two pieces that touch
+# C: a cross layer between two pieces that touch
 # ---------------------------------------------------------------------------------------------------------------
-def cross_box():
-    out = mech_box(1, "cross", "Cross layer", "between fragments")
-    bx, by, bw = box_x(1), BOX_Y, BOX_WS[1]
+def panel_cross(x0, y0, w, h):
+    out = panel(x0, y0, w, h, "cross", "C", "Cross layer", "attention between fragments, on tokens")
     left, right = 3, 1
-    views = {left: View(quat(6) @ rotation([0, 0, 1], 30), 40.0, bx + 28.0, by + 50.0, V[left].mean(0)),
-             right: View(quat(12), 34.0, bx + 91.0, by + 48.0, V[right].mean(0))}
-    ghost, ghost_break = rgb_of("#ebebeb"), rgb_of("#f6e2a0")
+    views = {left: View(quat(6) @ rotation([0, 0, 1], 30), 46.0, x0 + 38.0, y0 + 47.0, V[left].mean(0)),
+             right: View(quat(12), 40.0, x0 + 137.0, y0 + 45.0, V[right].mean(0))}
     for k, view in views.items():
-        rgb = np.where(BREAK[k][:, None], ghost_break[None], ghost[None])
-        out += painter(polygons(view, V[k], F[k], rgb, wire=None, wire_width=0.15, ambient=0.75))
-    # token t on the left piece, facing right; three tokens j on the right piece, the first its true partner
+        out += mesh(view, k, break_colors(k, GHOST, "#f6e2a0"), wire=None, wire_width=0.15, ambient=0.75)
     tl = visible_tokens(views[left], left, 40)
     xs = views[left].xy(TOK_XYZ[tl])
-    t = tl[int(np.argmax(xs[:, 0] - 0.3 * np.abs(xs[:, 1] - (by + 50))))]
+    t = tl[int(np.argmax(xs[:, 0] - 0.3 * np.abs(xs[:, 1] - (y0 + 47))))]
     tr = visible_tokens(views[right], right, 60)
     partner = tr[int(np.argmin(np.linalg.norm(TOK_XYZ[tr] - TOK_XYZ[t], axis=1)))]
     rest = tr[farthest(TOK_XYZ[tr], 12)]
@@ -439,81 +526,162 @@ def cross_box():
     chips = []
     for n, j in enumerate(others):
         jxy = views[right].xy(TOK_XYZ[j])
-        out.append(line(*jxy, *txy, RED, w=0.4 + 1.8 * beta[n], extra=' stroke-opacity="0.8"'))
+        out.append(line(*jxy, *txy, RED, w=0.4 + 1.9 * beta[n], extra=' stroke-opacity="0.8"'))
         mx, my = 0.45 * jxy[0] + 0.55 * txy[0], 0.45 * jxy[1] + 0.55 * txy[1]
         chips.append((mx, my))
-        out.append(chip(mx, my, rng.uniform(0.1, 1.0, 4), cell=1.9))
+        out.append(chip(mx, my, rng.uniform(0.1, 1.0, 4), cell=2.0))
     top = min(chips, key=lambda c: c[1])
-    out.append(rich(top[0], top[1] - 3.4, r"$\b{k}_j,\b{v}_j$", size=SMALL, anchor="middle", fill=ORANGE))
-    # vector features: each bundle turns with its own piece, and none of them crosses
+    out.append(rich(top[0] + 1.0, top[1] - 3.6, r"$\b{k}_j,\b{v}_j$", size=SMALL, anchor="middle", fill=ORANGE))
+    out.append(rich((txy[0] + views[right].xy(TOK_XYZ[others[0]])[0]) / 2, txy[1] + 8.6, r"$β_{tj}$", size=SMALL,
+                    anchor="middle", fill=RED))
     base = np.array([[0.3, 0.9, 0.2], [-0.8, 0.4, 0.3], [0.5, -0.1, 0.85]])
     for k, j_list in ((left, [t]), (right, others)):
         for j in j_list:
-            d2 = (base @ views[k].rot.T)[:, :2] * np.array([1, -1])
             x, y = views[k].xy(TOK_XYZ[j])
-            out.append(bundle(x, y, d2 / np.linalg.norm(d2, axis=1, keepdims=True), 7.5 if k == left else 6.0,
-                              BLUE, 0.55 if k == left else 0.45))
+            out.append(bundle(x, y, screen_dirs(base, views[k].rot), 8.0 if k == left else 6.5, BLUE,
+                              0.55 if k == left else 0.45))
     for k, j_list in ((left, [t]), (right, others)):
         for j in j_list:
-            out.append(dot(*views[k].xy(TOK_XYZ[j]), 1.1, RED, "#ffffff", 0.3))
-    out.append(rich(txy[0] - 3.0, txy[1] + 8.0, r"$t$", size=TEXT, anchor="end"))
+            out.append(dot(*views[k].xy(TOK_XYZ[j]), 1.15, RED, "#ffffff", 0.3))
+    out.append(rich(txy[0] - 3.0, txy[1] + 8.4, r"$t$", size=TEXT, anchor="end"))
     jx, jy = views[right].xy(TOK_XYZ[others[0]])
-    out.append(rich(jx + 1.5, jy + 7.5, r"$j$", size=TEXT))
-    out.append(rich(bx + 28.0, by + 76.0, r"fragment $f$", size=SMALL, anchor="middle", fill=MUTED))
-    out.append(rich(bx + 91.0, by + 76.0, r"fragment $f'$", size=SMALL, anchor="middle", fill=MUTED))
-    # the token turns what arrives into a matrix that mixes its own vectors
-    gx, gy = txy[0] - 12.0, by + 23.5
-    out.append(matrix(gx, gy, 4, 2.0, ORANGE, seed=5))
-    out.append(rich(gx + 5.5, gy + 2.2, r"$\b{G}_t=\r{MLP}(\b{c}_t,\b{y}_t)$", size=SMALL, fill=ORANGE))
-    out.append(curved_arrow(gx, gy + 5.0, txy[0] - 2.5, txy[1] - 5.5, 0.18, ORANGE, 0.5, 1.8, 0.8))
-    # formulas
-    y = by + 87.0
-    s = r"$β_{tj}=\r{softmax}_j⟨\b{q}_t,\b{k}_j⟩,\;\b{c}_t=∑_jβ_{tj}\b{v}_j$"
-    out.append(rich(bx + 6, y, s, size=fit(s, MATH, bw - 12)))
-    out.append(rich(bx + 6, y + 9.8, r"$\b{X}_t←\b{X}_t+\b{W}_{\r{p}}\b{G}_t\b{X}_t$", size=MATH))
-    out.append(rich(bx + 6, y + 19.0, r"with $\b{q},\b{k},\b{v}$ linear in $\b{y}=\r{inv}(\b{X})$", size=SMALL,
-                    fill=MUTED))
-    out.append(rich(bx + 6, y + 28.0, "Shape crosses, pose does not.", size=SMALL, style="italic", fill=RED))
+    out.append(rich(jx + 1.5, jy + 8.0, r"$j$", size=TEXT))
+    out.append(rich(x0 + 38.0, y0 + 77.0, r"fragment $f$", size=SMALL, anchor="middle", fill=MUTED))
+    out.append(rich(x0 + 137.0, y0 + 77.0, r"fragment $f'$", size=SMALL, anchor="middle", fill=MUTED))
+    gx, gy = txy[0] - 13.0, y0 + 24.5
+    out.append(matrix(gx, gy, 4, 2.1, ORANGE, seed=5))
+    out.append(rich(gx + 6.0, gy + 2.3, r"$\b{G}_t=\r{MLP}(\b{c}_t,\b{y}_t)$", size=SMALL, fill=ORANGE))
+    out.append(curved_arrow(gx, gy + 5.2, txy[0] - 2.5, txy[1] - 6.0, 0.18, ORANGE, 0.55, 1.9, 0.85))
+    y = y0 + 86.0
+    lines = [(r"$β_{tj}=\r{softmax}_j⟨\b{q}_t,\b{k}_j⟩,\quad\b{c}_t=∑_jβ_{tj}\b{v}_j$", INK, MATH),
+             (r"$\b{X}_t←\b{X}_t+\b{W}_{\r{p}}\b{G}_t\b{X}_t$:  shape crosses, pose does not", INK, MATH),
+             (r"$\b{q},\b{k},\b{v}$ linear in $\b{y}=\r{inv}(\b{X})$; one $\b{G}_t$ per token, not per pair",
+              MUTED, SMALL)]
+    for n, (s, color, size) in enumerate(lines):
+        out.append(rich(x0 + 6, y + 9.6 * n, s, size=fit(s, size, w - 12), fill=color))
     return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Box 3: the geometric stage
+# D: training
 # ---------------------------------------------------------------------------------------------------------------
-def geometry_box():
-    out = mech_box(2, "geo", "Poses from geometry", "no learning")
-    bx, by, bw = box_x(2), BOX_Y, BOX_WS[2]
-    tx = bx + 58.0                                   # where the text column starts
-    room = bx + bw - 5.0 - tx
-    # 1: a pairwise fit, on the real matches of the pieces 3 and 1 (inliers green, outliers dashed)
-    out.append(step(bx + 5, by + 22.0, 1, "Pairwise fits", GREEN))
+def panel_training(x0, y0, w, h):
+    out = panel(x0, y0, w, h, "train", "D", "Training", "two losses, none on poses")
+    i, j = 0, 1                                              # the bottom piece and the body, as assembled
+    ci, cj = V[i].mean(0), V[j].mean(0)
+    sep = 0.14 * (cj - ci) / np.linalg.norm(cj - ci)
+    rot = euler(205, 24, 0)
+    view = fitted_view(rot, np.concatenate([V[i] - sep, V[j] + sep]), (x0 + 46.0, y0 + 17.0, x0 + 108.0, y0 + 80.0))
+    a, b = D["true_a"].astype(float), D["true_b"].astype(float)
+    sel = np.flatnonzero((D["true_piece_a"] == i) & (D["true_piece_b"] == j))
+    ok = sel[visible(view, i, a[sel] - sep, verts=V[i] - sep) & visible(view, j, b[sel] + sep, verts=V[j] + sep)]
+    items = []
+    for k, shift in ((i, -sep), (j, sep)):
+        items += polygons(view, V[k] + shift, F[k], break_colors(k, truth=True), wire=WIRE, wire_width=0.12)
+    out += painter(items)
+    for m in ok[farthest(a[ok], 11)] if len(ok) else []:
+        (xa, ya), (xb, yb) = view.xy(a[m] - sep), view.xy(b[m] + sep)
+        out.append(line(xa, ya, xb, yb, GREEN, 0.6))
+        out.append(dot(xa, ya, 0.8, GREEN, "#ffffff", 0.2))
+        out.append(dot(xb, yb, 0.8, GREEN, "#ffffff", 0.2))
+    out.append(rich(x0 + 7.0, y0 + 58.0, r"true pairs $\c{P}$:", size=SMALL, fill=GREEN))
+    out.append(rich(x0 + 7.0, y0 + 66.5, r"within $ρ$ when", size=SMALL, fill=GREEN))
+    out.append(rich(x0 + 7.0, y0 + 75.0, "assembled", size=SMALL, fill=GREEN))
+    # descriptor space: normalised descriptors on a circle; pairs pulled together, other anchors pushed away
+    cx, cy, r = x0 + 140.0, y0 + 45.0, 21.0
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#ffffff" stroke="#9a9a9a" stroke-width="0.5"/>')
+
+    def on_circle(deg, rad=r):
+        return cx + rad * np.cos(np.radians(deg)), cy - rad * np.sin(np.radians(deg))
+
+    def arc_arrow(deg0, deg1, color, rad):
+        n = 12
+        pts = [on_circle(deg0 + (deg1 - deg0) * q / n, rad) for q in range(n + 1)]
+        path = "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in pts[:-1])
+        (xa, ya), (xb, yb) = pts[-2], pts[-1]
+        return (f'<path d="{path}" fill="none" stroke="{color}" stroke-width="0.6" stroke-linecap="round"/>' +
+                head(xb, yb, xb - xa, yb - ya, color, 1.8, 0.8))
+
+    anchor = 40.0
+    for deg in (70.0, 88.0):                                 # partners in P(i): pulled towards i
+        out.append(arc_arrow(deg - 3.0, deg - 15.0, GREEN, r + 3.2))
+        out.append(dot(*on_circle(deg), 1.3, GREEN, "#ffffff", 0.3))
+    for deg in (160.0, 235.0, 300.0):                       # other anchors: pushed away from i
+        step_deg = 14.0 if deg < 220.0 else -14.0
+        out.append(arc_arrow(deg + 0.5 * step_deg, deg + 1.5 * step_deg, "#8a8a8a", r + 3.2))
+        out.append(dot(*on_circle(deg), 1.15, "#8a8a8a", "#ffffff", 0.3))
+    ax, ay = on_circle(anchor)
+    out.append(dot(ax, ay, 1.7, BROWN, "#ffffff", 0.35))
+    out.append(rich(ax + 3.4, ay + 2.0, r"$i$", size=TEXT, fill=BROWN))
+    px, py = on_circle(90.0, r + 6.0)
+    out.append(rich(px, py - 1.0, r"$\c{P}(i)$", size=SMALL, anchor="middle", fill=GREEN))
+    out.append(rich(cx, cy + 2.2, r"$\b{z}/‖\b{z}‖$", size=SMALL, anchor="middle", fill=MUTED))
+    out.append(rich(cx, cy + r + 10.5, "pull pairs, push others", size=SMALL, anchor="middle", fill=MUTED))
+    y = y0 + 89.0
+    lines = [r"$\c{L}_{\r{prox}}$: InfoNCE, positives in $\c{P}$, other anchors negative",
+             r"$\c{L}_{\r{seg}}$: focal loss of $p_v$ against the true break $b_v$ (yellow)",
+             r"$\c{L}=\c{L}_{\r{prox}}+\c{L}_{\r{seg}}$; the network never outputs a pose"]
+    for n, line_text in enumerate(lines):
+        out.append(rich(x0 + 6, y + 9.2 * n, line_text, size=fit(line_text, SMALL if n == 2 else MATH, w - 12),
+                        fill=MUTED if n == 2 else INK))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# E: the geometric stage in four steps
+# ---------------------------------------------------------------------------------------------------------------
+def panel_geometry(x0, y0, w, h):
+    out = panel(x0, y0, w, h, "geo", "E", "Poses from geometry",
+                "no learning: only the descriptors, the break probabilities and the input coordinates")
+    cols = [(x0 + 6.0, 74.0), (x0 + 86.0, 74.0), (x0 + 166.0, 76.0), (x0 + 248.0, 106.0)]
     a, b = D["match_a"].astype(float), D["match_b"].astype(float)
     pa, pb, inl = D["match_piece_a"], D["match_piece_b"], D["match_inlier"]
-    va = View(LAYOUT[3][0], 21.0, bx + 16.0, by + 39.0, V[3].mean(0))
-    vb = View(LAYOUT[1][0], 21.0, bx + 41.0, by + 38.0, V[1].mean(0))
-    for view, k in ((va, 3), (vb, 1)):
-        rgb = np.where(BREAK[k][:, None], rgb_of("#f6e2a0")[None], rgb_of("#e6e6e6")[None])
-        out += painter(polygons(view, V[k], F[k], rgb, wire=None, ambient=0.7))
-    sel = np.flatnonzero((pa == 1) & (pb == 3))
-    zb_a, zb_b = ZBuffer(va, V[3], F[3]), ZBuffer(vb, V[1], F[1])
-    vis = sel[zb_a.visible(va, b[sel], 0.03) & zb_b.visible(vb, a[sel], 0.03)]
-    good = vis[inl[vis]]
-    bad = vis[~inl[vis]]
-    for m in good[farthest(b[good], 5)]:
-        out.append(line(*va.xy(b[m]), *vb.xy(a[m]), GREEN, 0.45))
-    for m in bad[farthest(b[bad], 2)] if len(bad) else []:
-        out.append(line(*va.xy(b[m]), *vb.xy(a[m]), "#8c8c8c", 0.45, ' stroke-dasharray="1.1,0.9"'))
-    out.append(rich(tx, by + 31.0, "RANSAC, Kabsch:", size=SMALL, fill=MUTED))
-    s = r"$\min∑‖\b{R}\b{p}+\b{t}−\b{q}‖^2$"
-    out.append(rich(tx, by + 40.5, s, size=fit(s, MATH, room)))
-    out.append(rich(tx, by + 49.5, r"gives $\b{R}_{ij}$, inliers", size=SMALL, fill=MUTED))
-    # 2: rotations, chained from the anchor along the maximum spanning tree of inlier counts
-    out.append(step(bx + 5, by + 62.0, 2, "Rotations", GREEN))
+    ca, cb = descriptor_color(D["match_pc_a"]), descriptor_color(D["match_pc_b"])
+    ty1, ty2 = y0 + 65.5, y0 + 75.0
     root = int(D["root"])
+    sel = np.flatnonzero((pa == 1) & (pb == 3))
+    # 1: matches between candidates, by descriptor
+    x, cw = cols[0]
+    out.append(step(x, y0 + 24.0, 1, "Matches", GREEN))
+    va = View(LAYOUT[3][0], 28.0, x + 17.0, y0 + 42.5, V[3].mean(0))
+    vb = View(LAYOUT[1][0], 28.0, x + 56.0, y0 + 41.5, V[1].mean(0))
+    out += mesh(va, 3, break_colors(3, GHOST, "#f6e2a0"), wire=None, ambient=0.7)
+    out += mesh(vb, 1, break_colors(1, GHOST, "#f6e2a0"), wire=None, ambient=0.7)
+    vis = sel[visible(va, 3, b[sel], 0.03) & visible(vb, 1, a[sel], 0.03)]
+    dots = []
+    for m in vis[farthest(b[vis], 6)]:
+        (x1, y1), (x2, y2) = va.xy(b[m]), vb.xy(a[m])
+        out.append(line(x1, y1, x2, y2, GREEN, 0.4, ' stroke-opacity="0.85"'))
+        dots += [dot(x1, y1, 0.85, hexcolor(cb[m]), "#333333", 0.2), dot(x2, y2, 0.85, hexcolor(ca[m]), "#333333", 0.2)]
+    out += dots
+    out.append(rich(x, ty1, r"candidates $p_v>0.5$,", size=SMALL, fill=MUTED))
+    out.append(rich(x, ty2, r"mutual nearest in $\b{z}$", size=SMALL, fill=MUTED))
+    # 2: a rigid fit per pair, RANSAC against the wrong matches; on its inliers the two pieces meet
+    x, cw = cols[1]
+    out.append(step(x, y0 + 24.0, 2, "Pairwise fits", GREEN))
+    parts = {k: assembled_vertices(k) for k in (1, 3)}
+    both = np.concatenate([parts[1], parts[3]])
+    pv = fitted_view(euler(115, 10, -90), both, (x + 4.0, y0 + 28.0, x + 70.0, y0 + 58.0))
+    items = []
+    for k, rgb in ((1, GREY), (3, rgb_of("#e9dcc6"))):              # two tints, so the seam shows
+        items += polygons(pv, parts[k], F[k], rgb, wire=WIRE, wire_width=0.1, ambient=0.55)
+    out += painter(items)
+    good = sel[inl[sel]]
+    pts = assembled_vertices(1, a[good])                                   # the inliers, on the assembled pair
+    keep = visible(pv, 1, pts, 0.03, verts=parts[1])
+    for p in pts[keep][farthest(pts[keep], 10)] if keep.any() else []:
+        out.append(dot(*pv.xy(p), 0.85, GREEN, "#ffffff", 0.2))
+    s = r"RANSAC, then Kabsch:"
+    out.append(rich(x, ty1, s, size=fit(s, SMALL, cw), fill=MUTED))
+    s = r"$\min∑‖\b{R}\b{p}+\b{t}−\b{q}‖^2→\b{R}_{ij}$"
+    out.append(rich(x, ty2, s, size=fit(s, MATH, cw)))
+    # 3: rotations chained from the anchor along the maximum spanning tree of inlier counts
+    x, cw = cols[2]
+    out.append(step(x, y0 + 24.0, 3, "Rotations", GREEN))
     kids = [int(j) if int(i) == root else int(i) for i, j in D["tree"]]
-    pos = {root: (bx + 12.0, by + 78.5)}
+    pos = {root: (x + 12.0, y0 + 43.0)}
     for n, k in enumerate(kids):
-        pos[k] = (bx + 40.0, by + 68.5 + 10.0 * n)
+        pos[k] = (x + 42.0, y0 + 32.0 + 10.8 * n)
     pairs = {(int(i), int(j)): int(n) for i, j, _, n in D["pairs"]}
     tree = {(int(min(i, j)), int(max(i, j))) for i, j in D["tree"]}
     for (i, j), n in pairs.items():
@@ -521,31 +689,35 @@ def geometry_box():
             continue
         on = (i, j) in tree
         if j == root:
-            i, j = j, i                                  # draw tree edges from the root outwards
-        (x0, y0), (x1, y1) = pos[i], pos[j]
+            i, j = j, i
+        (x1, y1), (x2, y2) = pos[i], pos[j]
         if on:
-            out.append(line(x0, y0, x1, y1, GREEN, 0.9))
-            lx = x1 - 9.0
-            ly = y0 + (y1 - y0) * (lx - x0) / (x1 - x0)
-            out.append(rich(lx, ly - 1.6, str(n), size=5.3, anchor="middle", fill=GREEN))
+            out.append(line(x1, y1, x2, y2, GREEN, 0.95))
+            lx = x2 - 9.5
+            ly = y1 + (y2 - y1) * (lx - x1) / (x2 - x1)
+            out.append(rich(lx, ly - 1.6, str(n), size=5.4, anchor="middle", fill=GREEN))
         else:
-            out.append(f'<path d="M{x0 + 4.4:.2f},{y0:.2f} C{x0 + 10:.2f},{y0:.2f} {x1 + 10:.2f},{y1:.2f} {x1 + 4.4:.2f},{y1:.2f}" '
-                       f'fill="none" stroke="#9a9a9a" stroke-width="0.45" stroke-dasharray="1.1,0.9"/>')
-            out.append(rich(x1 + 12.2, (y0 + y1) / 2 + 1.8, str(n), size=5.3, anchor="middle", fill=MUTED))
-    for k, (x, y) in pos.items():
-        out.append(dot(x, y, 4.4, "#ffffff", GREEN if k == root else "#9a9a9a", 0.8 if k == root else 0.45))
-        out += painter(polygons(View(LAYOUT[k][0], 12.5, x, y, V[k].mean(0)), V[k], F[k], GREY, wire=None,
-                                ambient=0.55))
+            out.append(f'<path d="M{x1 + 4.6:.2f},{y1:.2f} C{x1 + 10.5:.2f},{y1:.2f} {x2 + 10.5:.2f},{y2:.2f} '
+                       f'{x2 + 4.6:.2f},{y2:.2f}" fill="none" stroke="#9a9a9a" stroke-width="0.45" '
+                       f'stroke-dasharray="1.1,0.9"/>')
+            out.append(rich(x2 + 12.8, (y1 + y2) / 2 + 1.9, str(n), size=5.4, anchor="middle", fill=MUTED))
+    for k, (px, py) in pos.items():
+        out.append(dot(px, py, 4.6, "#ffffff", GREEN if k == root else "#9a9a9a", 0.8 if k == root else 0.45))
+        out += mesh(View(LAYOUT[k][0], 13.0, px, py, V[k].mean(0)), k, GREY, wire=None, ambient=0.55)
     rx, ry = pos[root]
-    out.append(rich(rx, ry + 10.5, r"$a$", size=TEXT, anchor="middle", fill=GREEN))
-    out.append(rich(tx, by + 71.0, "max. spanning tree:", size=SMALL, fill=MUTED))
+    out.append(rich(rx, ry + 11.2, r"$a$", size=TEXT, anchor="middle", fill=GREEN))
+    out.append(rich(x, ty1, "max. spanning tree:", size=SMALL, fill=MUTED))
     s = r"$\b{R}_a=\b{I},\ \b{R}_j=\b{R}_i\b{R}_{ij}^{⊤}$"
-    out.append(rich(tx, by + 80.5, s, size=fit(s, MATH, room)))
-    out.append(rich(tx, by + 89.5, r"from the anchor $a$", size=SMALL, fill=MUTED))
-    # 3: placement by least squares over the inliers, with the anchor fixed
-    out.append(step(bx + 5, by + 103.0, 3, r"Placement, $\b{t}_a=\b{0}$", GREEN))
-    s = r"$\min_{\b{t}}∑_m w_m‖\b{R}_f\b{p}_m+\b{t}_f−\b{R}_{f'}\b{q}_m−\b{t}_{f'}‖^2$"
-    out.append(rich(bx + 6, by + 115.5, s, size=fit(s, MATH, bw - 12)))
+    out.append(rich(x, ty2, s, size=fit(s, MATH, cw)))
+    # 4: translations by least squares over the inliers, the anchor fixed
+    x, cw = cols[3]
+    out.append(step(x, y0 + 24.0, 4, "Placement", GREEN))
+    out += reassembly(0, 0, 0, wire=None, explode=0.15, arrows=True, box=(x + 8.0, y0 + 28.0, x + 98.0, y0 + 58.0),
+                      roll=-90.0, yaw=35.0)
+    s = r"least squares, Huber weights $w_m$, $\b{t}_a=\b{0}$:"
+    out.append(rich(x, ty1, s, size=fit(s, SMALL, cw), fill=MUTED))
+    s = r"$\min∑_m w_m‖\b{R}_f\b{p}_m+\b{t}_f−\b{R}_{f'}\b{q}_m−\b{t}_{f'}‖^2$"
+    out.append(rich(x, ty2, s, size=fit(s, MATH, cw)))
     return out
 
 
@@ -554,38 +726,48 @@ def geometry_box():
 # ---------------------------------------------------------------------------------------------------------------
 def legend():
     y = H - 4.0
+
     def sw_break(x):
-        return rect(x, y - 4.3, 7.0, 4.6, YELLOW, "#b8890b", 0.3, 0.6), 9.0
+        return rect(x, y - 4.4, 7.0, 4.7, YELLOW, "#b8890b", 0.3, 0.6), 9.0
+
     def sw_token(x):
-        return dot(x + 1.6, y - 1.9, 1.2, RED, "#ffffff", 0.3), 4.6
+        return dot(x + 1.6, y - 2.0, 1.25, RED, "#ffffff", 0.3), 4.8
+
     def sw_att(x):
-        return line(x, y - 1.9, x + 8.0, y - 1.9, RED, 0.6), 10.0
+        return line(x, y - 2.0, x + 8.0, y - 2.0, RED, 0.65), 10.0
+
     def sw_match(x):
-        return (line(x + 0.8, y - 1.9, x + 8.2, y - 1.9, GREEN, 0.6) + dot(x + 0.8, y - 1.9, 0.9, GREEN, "#ffffff", 0.25) +
-                dot(x + 8.2, y - 1.9, 0.9, GREEN, "#ffffff", 0.25)), 10.8
+        return (line(x + 0.8, y - 2.0, x + 8.2, y - 2.0, GREEN, 0.6) + dot(x + 0.8, y - 2.0, 0.9, GREEN, "#ffffff", 0.25) +
+                dot(x + 8.2, y - 2.0, 0.9, GREEN, "#ffffff", 0.25)), 10.8
+
     def sw_vec(x):
-        return arrow(x, y - 0.3, x + 7.5, y - 3.8, BLUE, 0.6, 1.8, 0.8), 9.5
+        return arrow(x, y - 0.3, x + 7.5, y - 3.9, BLUE, 0.65, 1.9, 0.85), 9.5
+
     def sw_inv(x):
-        return chip(x + 4.0, y - 1.9, [0.3, 0.9, 0.5, 0.7], cell=1.9), 9.5
+        return chip(x + 4.0, y - 2.0, [0.3, 0.9, 0.5, 0.7], cell=1.9), 9.5
+
     def sw_edge(x):
-        return arrow(x, y - 0.3, x + 7.5, y - 3.8, PURPLE, 0.6, 1.8, 0.8), 9.5
-    entries = [(sw_break, r"break, $p_v>0.5$"), (sw_token, "token"), (sw_att, "attention"), (sw_match, "match"),
-               (sw_vec, "vector feature"), (sw_inv, "invariant numbers"),
-               (sw_edge, "edge feature")]
+        return arrow(x, y - 0.3, x + 7.5, y - 3.9, PURPLE, 0.65, 1.9, 0.85), 9.5
+
+    entries = [(sw_break, "break"), (sw_token, "token"), (sw_att, "attention"), (sw_match, "match or true pair"),
+               (sw_vec, "vector feature"), (sw_inv, "invariant numbers"), (sw_edge, "edge feature")]
     gap = 7.5
     total = sum(f(0)[1] + width(t, SMALL) for f, t in entries) + gap * (len(entries) - 1)
+    assert total <= W, total
     x = (W - total) / 2
     items = []
     for f, text in entries:
         svg, w = f(x)
         items += [svg, rich(x + w, y, text, size=SMALL, fill=INK)]
         x += w + width(text, SMALL) + gap
-    print(f"legend width {total:.1f} of {W}")
     return items
 
 
 def main(path):
-    body = storyboard() + architecture() + intra_box() + cross_box() + geometry_box() + legend()
+    body = (storyboard() + architecture() +
+            panel_vectors(0.0, ROW_Y[0], HALF, ROW_H[0]) + panel_intra(HALF + 6.0, ROW_Y[0], HALF, ROW_H[0]) +
+            panel_cross(0.0, ROW_Y[1], HALF, ROW_H[1]) + panel_training(HALF + 6.0, ROW_Y[1], HALF, ROW_H[1]) +
+            panel_geometry(0.0, ROW_Y[2], W, ROW_H[2]) + legend())
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}pt" height="{H}pt" viewBox="0 0 {W} {H}" '
            f'style="font-kerning:none;font-variant-ligatures:none">\n' + "\n".join(body) + "\n</svg>\n")
     with open(path, "w") as f:
