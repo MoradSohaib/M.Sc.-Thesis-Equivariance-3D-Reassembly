@@ -8,9 +8,14 @@
 %   - GARF defines its notation inside the method, GARF-CH has
 %     "Preliminaries" (GARF and LoRA), SfS++ an "overview and notations" part.
 %   Unlike related work, these parts do describe the paper's own formulation.
-%   Input features (vertex and edge features, log-radius) are a design choice
-%   of the network and go to the start of Sec. 4, as GARF and SARe describe
-%   their inputs in their methods.
+%   The inputs are defined here (vertex: position, area-weighted unit normal;
+%   directed edge: the two adjacent unit face normals, x_u - x_v; fragment:
+%   log r_f in world units, before scaling). How the network uses them, and
+%   the rule that orders the two face normals, go to Sec. 4.
+%   Checked against V8: features.py (_fragment_geometry: n1, n2, delta =
+%   p_source - p_destination; log_scale = log(radius), world units),
+%   mesh/orientation.py (canonical order, both directions of every edge),
+%   mesh/topology.py (vertex_normals: area-weighted, unit length).
 %   Here: three short parts under bold headings, three numbered equations.
 %
 % Notation (kept for the rest of the paper): column vectors, x -> R x + t.
@@ -33,11 +38,15 @@
 
 \subhead{Task}
 An object is broken into $F\ge 2$ fragments. Each fragment $f$ is a triangle
-mesh with vertex set $\mathcal{V}_f$ and edge set $\mathcal{E}_f$, and each
-vertex $v$ has a position $\mathbf{x}_v\in\mathbb{R}^3$ and a unit normal
-$\mathbf{n}_v$. The network reads each mesh as a graph, with features on its
-vertices and edges (Sec.~\ref{sec:method}). The fragments are given in unknown
-poses. Every vertex of fragment $f$ is moved by the same unknown rotation
+mesh with vertex set $\mathcal{V}_f$ and edge set $\mathcal{E}_f$, in which
+every mesh edge appears once in each direction. Each vertex $v$ has a position
+$\mathbf{x}_v\in\mathbb{R}^3$ and a unit normal $\mathbf{n}_v\in\mathbb{R}^3$,
+the area-weighted mean of the normals of its faces. Each edge $e=(u\to v)$
+has the unit normals $\mathbf{n}^{(1)}_e,\mathbf{n}^{(2)}_e\in\mathbb{R}^3$ of
+its two adjacent faces, in a fixed order, and the edge vector
+$\boldsymbol{\delta}_e=\mathbf{x}_u-\mathbf{x}_v\in\mathbb{R}^3$. The network
+reads each mesh as a graph with these features on its vertices and edges
+(Sec.~\ref{sec:method}). The fragments are given in unknown poses. Every vertex of fragment $f$ is moved by the same unknown rotation
 $\mathbf{Q}_f\in\mathrm{SO}(3)$ and translation $\mathbf{s}_f\in\mathbb{R}^3$,
 \begin{equation}
   \mathbf{x}_v=\mathbf{Q}_f\,\mathbf{x}^\star_v+\mathbf{s}_f,
@@ -55,7 +64,8 @@ to it~\cite{li2025garf,wang2025puzzlefusionpp}. Here the size of fragment $f$
 is its radius $r_f$, the largest distance of a vertex from its centroid. We
 centre each fragment on its own centroid and divide the coordinates of all
 fragments by the same number, $r_a$, so that the two sides of a break keep the
-same size.
+same size. The network also receives one number per fragment, $\log r_f$,
+computed before this division.
 
 \subhead{What is learned}
 We do not ask the network for poses. For every vertex $v$, it outputs a
@@ -81,8 +91,8 @@ Descriptors are compared between fragments that are still in their unknown
 input poses, so they are only useful if they do not depend on these poses.
 Centring each fragment removes its translation. For rotations, we build the
 following property into the network. Let $\mathbf{A}\in\mathrm{SO}(3)$ be any
-rotation applied to the input of one fragment $f$, so that every vertex
-position $\mathbf{x}_v$ of $f$ becomes $\mathbf{A}\mathbf{x}_v$. Then every
+rotation applied to the input of one fragment $f$, so that all of its vertex
+and edge features are rotated by $\mathbf{A}$. Then every
 vector $\mathbf{h}_f\in\mathbb{R}^3$ that the network computes for $f$ rotates
 by the same $\mathbf{A}$, and the vectors of every other fragment $j$ stay
 unchanged,
@@ -95,7 +105,8 @@ unchanged,
   \end{aligned}
   \label{eq:symmetry}
 \end{equation}
-where $\mathcal{X}_f$ denotes the vertex positions of fragment $f$. This is the
+where $\mathcal{X}_f$ denotes the vertex and edge features of fragment $f$.
+This is the
 condition of Wu et~al.~\cite{wu2023leveraging}. The descriptors and break
 probabilities are computed from lengths and inner products of these vectors,
 so they do not change at all, whatever the rotations of the fragments.
