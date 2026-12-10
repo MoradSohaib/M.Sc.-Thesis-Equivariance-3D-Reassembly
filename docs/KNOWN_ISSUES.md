@@ -200,6 +200,19 @@ wherever the wall is thinner than the remesh edge.
 Counting labelled vertices alone hides this, because the labels spread to the rim vertices. So the measure here is the
 break faces, which need all three corners on the break.
 
+**Fractura's real scans**, measured with `docs/measure_breaks_fractura.py` on all 27 objects (94 fragments), mark no
+break at all: neither the ceramics nor the eggshells, and the bones only mark debris. Their breaks therefore had to be
+estimated from the assembled pose (V8's `estimated_breaks`), and the estimate comes out patchy. The share of break
+surface kept is then not comparable with Breaking Bad's exact breaks: ceramics 0.30, eggshells 0.39, bones 0.75.
+
+The wall thickness, however, is measured directly:
+
+- eggshells: 0.006–0.010 at the break (median 0.0086), below the conversion edge of 0.015;
+- ceramics: 0.017–0.066 (median 0.026);
+- bones: 0.016–0.33 (median 0.13).
+
+Only the eggshells are thinner than the edge, and they are the set that fails even with the true break.
+
 ### Why this fits the results
 
 - Thin Breaking Bad objects (Spoon, Ring, Plate, Mirror, WineGlass) lose the most in the remeshed and perturbed
@@ -208,7 +221,8 @@ break faces, which need all three corners on the break.
 - Measured on the real objects (above), all of them except Ring have walls of about 0.010 at the break, below the
   remesh edge, and keep only part of their break surface. Ring's tube is thick (0.099), so its losses need another
   explanation, for example its symmetry.
-- Fractura's real eggshells (wall about 0.009) are converted at edge 0.0162 and fail even with the true break.
+- Fractura's real eggshells (walls of 0.006–0.010 at the break, measured above) are converted at an edge of
+  0.015–0.0162 and fail even with the true break.
 - The dossier already named this as a hypothesis ("thinner than the remesh edge"). The slab test supports it, but it is
   synthetic: a flat slab, not a real thin object.
 
