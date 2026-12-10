@@ -71,6 +71,19 @@ invalid in 8 of 12 draws at a wall of 0.004, 6 of 12 at 0.006, 1 of 12 at 0.009,
 `docs/check_thin_walls.py`). On the website's shell (wall about 0.036 at the break), only 0.1–0.3% of the break
 vertices are hit per draw, too few on their own to explain poor results on thin objects.
 
+### Measured on the real Breaking Bad data
+
+Run with `docs/measure_breaks_breaking_bad.py` on the full dataset. It took 116 scenes: six objects per category from
+the official train (96) and val (20) lists, one fracture pattern of 2–20 pieces each, remeshed at edge 0.015, and two
+draws of the five perturbations at the released settings per scene.
+
+- **Half the draws end invalid:** 50% have at least one turned face or new self-crossing pair. Per draw, new
+  self-crossing pairs have a median of 0, a 90th percentile of 23 and a maximum of 335. Turned faces have a median of
+  0, a 90th percentile of 8 and a maximum of 22. In the worst draw, 4% of a scene's faces are involved.
+- **The remesher alone** made self-crossings in 39% of the scenes, before anything moved.
+- **Every category but Cookie is affected,** with 25–75% of draws invalid. It is not limited to thin objects: thick
+  categories such as PillBottle (75%) and WineBottle (50%) are hit too.
+
 ### Causes
 
 1. **`_unturned` sees too little.** It only stops a face's normal from turning by more than 90° within one step,
@@ -159,11 +172,42 @@ takes the label of its nearest stored vertex, and few of them land on the break,
 segment and no break geometry to describe and match. The invalid surfaces of item 1 appear in the same regime and add
 to the damage.
 
+### Measured on real objects
+
+Run with `docs/measure_breaks_breaking_bad.py`, on the same 116 real Breaking Bad scenes as item 1. The wall
+thickness at the break is measured with rays through the wall. "Break surface kept" is the break's share of the faces
+after remeshing at 0.015, divided by its share of the area before; 1 means kept in proportion.
+
+| wall at the break | fragments | break surface kept (median) | fragments with fewer than 3 break faces |
+|---|---|---|---|
+| below 0.008 | 9 | 0.58 | 22% |
+| 0.008–0.012 | 140 | 0.27 | 19% |
+| 0.012–0.018 | 48 | 0.48 | 15% |
+| 0.018–0.024 | 106 | 0.96 | 4% |
+| 0.024–0.050 | 116 | 0.87 | 3% |
+| above 0.050 | 314 | 0.95 | 0% |
+
+- **The thin categories have walls of about 0.010 at the break,** below the remesh edge: Mirror, Plate, Vase and
+  WineGlass (0.010), Spoon and Teapot (0.012).
+- **They keep 0.34–0.65 of their break surface,** except Teapot (0.87). 41% of Spoon's fragments keep fewer than 3
+  break faces.
+- **Categories with walls of 0.018 or more keep 0.83–1.12.**
+
+Real objects do not lose their break as completely as the flat slab. Labelled break vertices mostly remain: a median
+of 28 per fragment for walls of 0.006–0.012. But the break *surface* between them shrinks to a quarter or a half
+wherever the wall is thinner than the remesh edge.
+
+Counting labelled vertices alone hides this, because the labels spread to the rim vertices. So the measure here is the
+break faces, which need all three corners on the break.
+
 ### Why this fits the results
 
 - Thin Breaking Bad objects (Spoon, Ring, Plate, Mirror, WineGlass) lose the most in the remeshed and perturbed
   validation. Yet they do well as stored, where the simulation's fine mesh keeps the break strip: WineGlass reaches
   part accuracy 0.928 as stored, against acc@5 0.146 when remeshed.
+- Measured on the real objects (above), all of them except Ring have walls of about 0.010 at the break, below the
+  remesh edge, and keep only part of their break surface. Ring's tube is thick (0.099), so its losses need another
+  explanation, for example its symmetry.
 - Fractura's real eggshells (wall about 0.009) are converted at edge 0.0162 and fail even with the true break.
 - The dossier already named this as a hypothesis ("thinner than the remesh edge"). The slab test supports it, but it is
   synthetic: a flat slab, not a real thin object.
