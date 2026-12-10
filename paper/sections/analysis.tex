@@ -1,4 +1,129 @@
-% Placeholder: to be written. Its label keeps the introduction's forward
-% references resolving.
+% Analysis: why real fractures are hard. Three questions, in the order the
+% evidence builds: are the two sides of a break the same surface (the data),
+% does the network make them matchable (inside the network, with a
+% hand-crafted control), and what the break head and thin walls add.
+%
+% Sources: dossier Sec. 15 (analysis report on model_v2: the same
+% architecture, every scene remeshed, no opening, bend or ripple; groups
+% converted at 0.015; Table "mirror" on the original meshes; Fantastic Breaks'
+% construction measured on 25 objects; ICP re-alignment Table "icp"; hit rate
+% per layer, Fig. "matchability"; attention to the partner region; spin
+% images; head operating points and the texture tests; post-processing that
+% does not help) and Sec. 16. Thin walls on Breaking Bad: measured on the full
+% dataset with docs/measure_breaks_breaking_bad.py (116 scenes, edge 0.015):
+% break surface kept 0.27 (walls 0.008-0.012) vs 0.87-0.96 (walls >= 0.018);
+% eggshell walls 0.006-0.010 with docs/measure_breaks_fractura.py.
 \section{Analysis: Why Real Fractures Are Hard}\label{sec:analysis}
-\todo{To be written.}
+
+The results split the test sets into two groups. \method{} reassembles
+simulated breaks and Fantastic Breaks, and fails on Fractura's independently
+scanned objects. We trace this difference in the data, inside the network and
+in the break head. The analyses of the network and the head use an earlier
+checkpoint of the same architecture, trained with every object remeshed and
+without the opening, bending and ripple. Its absolute numbers differ, but the
+mechanisms are the same.
+
+\begin{table}[t]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Are the two sides of a break the same surface? For points on the
+    true break, the nearest point on the other fragments in the assembled pose:
+    the dot product of the two normals ($-1$: facing exactly), the share facing
+    within $25^\circ$, and the correlation of curvature with the other side's
+    negated curvature (1: exact complement). Hit rate: the share of break
+    vertices whose nearest descriptor on the other fragments lies within
+    $\rho=0.015$ of them (chance below 0.003). Spin images: the same test with
+    spin images, as a multiple of chance.}
+  \label{tab:mirror}
+  \begin{tabular}{@{}l rrr rr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Two sides of a break} & \multicolumn{2}{c}{Matchable} \\
+    \cmidrule(lr){2-4}\cmidrule(l){5-6}
+    Data & normal dot & facing & curvature $r$ & hit rate & spin images \\
+    \midrule
+    Breaking Bad          & $-1.00$ & 0.78 & 0.48 & 0.630 & $12.1\times$ \\
+    Fractura synthetic bones & $-1.00$ & 0.85 & 0.44 & 0.633 & $3.7\times$ \\
+    Fantastic Breaks      & $-0.98$ & 0.55 & 0.13 & 0.116 & $2.1\times$ \\
+    Fractura ceramics     & $-0.95$ & 0.59 & 0.01 & 0.113 & $0.3\times$ \\
+    Fractura pig bones    & $-0.80$ & 0.31 & 0.07 & 0.036 & $1.4\times$ \\
+    Fractura bones        & $-0.78$ & 0.27 & 0.00 & 0.009 & $1.5\times$ \\
+    Fractura eggshells    & $-0.83$ & 0.42 & 0.09 & chance & $0.6\times$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Are the two sides of a break the same surface?}
+On simulated breaks, the two sides are exact complements: their normals face
+each other and their curvatures mirror each other (Table~\ref{tab:mirror}).
+Fantastic Breaks behaves the same way for a different reason. Its restoration
+carries a copy of the broken piece's scanned fracture surface. On 24 of 25
+objects we measured, the two breaks lie within $3\times10^{-5}$ of the object's
+diagonal of each other at the median, 30 times finer than the scan's own edge,
+with normals that face each other almost exactly. Fantastic Breaks therefore
+tests real scanned texture, not independently scanned breaks.
+
+Fractura's real objects were scanned piece by piece, and their two sides
+differ. We re-aligned every pair of fragments that share a break with
+point-to-plane ICP. Ceramics and eggshells behave like a registration error:
+after re-alignment the gap falls eightfold and the normals face each other.
+Bones behave like a difference in shape: the gap only halves, the normals stay
+about $30^\circ$ from facing, and only 15--43\% of a bone's break finds a
+partner within 0.002. Material lost or crushed at the fracture and separate
+scanning change the surface at the scale the network looks at. The re-alignment
+also shows that Fractura's assembled poses carry errors of
+$9$--$13^\circ$ and 0.01--0.03 at the median, which uses part of the margin of
+part accuracy.
+
+\subsection{Does the network make the two sides matchable?}
+We measure, after every layer, the share of break vertices whose nearest
+feature on the other fragments belongs to their partner. On simulated breaks
+this happens in two phases. The six intra-fragment layers make the features
+progressively matchable, from 0.005 to 0.100 on Breaking Bad, which is 80 to
+100 times chance. The cross-fragment layers then amplify this to 0.63 at the
+descriptor. On real bones and eggshells, the first phase never happens: the
+pig bones reach 0.03 by the last intra-fragment layer and stay there,
+Fractura's bones stay below 0.01, and the eggshells stay at chance. The
+cross-fragment layers have nothing to amplify. Their attention agrees: the
+third cross-fragment layer concentrates 12 to 22 times the uniform weight on a
+token's partner region for simulated breaks and ceramics, but only about
+twice for real bones and eggshells, and 1.3 times for bones even when the true
+break supplies the tokens. Fantastic Breaks and ceramics follow the simulated
+pattern at a lower level, which suffices for objects of two pieces.
+
+A descriptor without learning shows the same contrast. Spin
+images~\cite{johnson1999spin} find the partner 12 times more often than chance
+on Breaking Bad, but only 1.4 to 1.5 times on real bones and less than chance on
+eggshells (Table~\ref{tab:mirror}). The failure is in the data, not peculiar to
+the network. Ceramics are the one exception, where the learned descriptor does
+much better than spin images, as it tolerates the registration offset between
+their mirror-image sides. What decides transfer is whether the two sides of a
+break are the same surface, not whether the fracture is real.
+
+\subsection{The break head on scans}
+The break head loses accuracy on scans for three reasons. First, bone is rough
+everywhere: its intact surface is rougher than a simulated break, and the head
+marks 35--43\% of it, spread over the whole bone. The texture is causal.
+Changing only the intact surface moves the false positives, so that a ripple
+of 0.002 raises the false-positive rate from 0.30 to 0.54 on Breaking Bad.
+Second, the break covers only 5--6\% of a Fractura scan, against 28\% on
+Breaking Bad, which caps the precision of any detector with the same error
+rates.
+Third, the break remains linearly visible in the features of every dataset,
+but a read-out trained on simulated breaks transfers less well. Moving the
+threshold, smoothing the predicted mask or removing small islands keeps the
+precision on the pig bones between 0.16 and 0.23, since the false positives
+form large coherent regions. The head's errors on scans thus need training, not
+post-processing.
+
+\subsection{Thin walls}
+Walls thinner than the remesh edge remove the break before the network sees
+it. Fractura's eggshells measure 0.006--0.010 at the break, below the
+conversion edge of 0.015, so a break across the shell becomes a strip one edge
+wide with no surface to describe. They fail with and without the true break.
+The same happens in training data. On 116 Breaking Bad objects remeshed at
+0.015, fragments whose wall at the break is 0.008--0.012 keep 27\% of their
+break surface at the median, against 87--96\% for walls of 0.018 and more. The
+thin categories Spoon, Plate, Mirror and WineGlass measure 0.010--0.012 at the
+break. Three of them are among the weakest categories as stored, and all four
+are among the six categories with the lowest rotation accuracy on remeshed
+objects, WineGlass despite 92.8\% part accuracy as stored.

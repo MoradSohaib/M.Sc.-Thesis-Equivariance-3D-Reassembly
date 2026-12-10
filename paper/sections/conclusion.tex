@@ -1,4 +1,71 @@
-% Placeholder: to be written. Its label keeps the introduction's forward
-% references resolving.
+% Conclusion: summary, limitations, future work. Sources: dossier Secs. 16-18
+% (limitations; future work in expected order of effect; the ablations still
+% missing). The collision-free direction follows the author's suggestion:
+% current methods check neither the final configuration nor the path for
+% interpenetration; dynamic optimal transport (Benamou-Brenier) gives
+% least-energy flows whose particle paths do not cross for the quadratic cost
+% (Villani, Ch. 8); a density bound (congested crowd motion, Maury et al.)
+% forbids overlap and rigid velocities keep fragments rigid; minibatch OT
+% couplings straighten flow-matching paths (Tong et al.). Robot-assisted
+% reduction of joint fractures: Dagnino et al. 2017 (two fragments moved
+% simultaneously, ~1 mm accuracy on cadavers).
 \section{Conclusion}\label{sec:conclusion}
-\todo{To be written.}
+
+We presented \method{}, a fracture reassembly framework whose learned part is
+only a pose-invariant descriptor and a break probability per vertex. An exactly
+$\mathrm{SO}(3)$-equivariant network computes them on fragment meshes, and
+classical geometry recovers every pose. Trained only on simulated fractures of
+everyday objects, on a single GPU, the same model reassembles held-out and
+unseen Breaking Bad objects, simulated bone fractures and Fantastic Breaks, at
+a fraction of the training cost of current generative methods. It fails on
+independently scanned fractures. Our analysis shows that this failure lies in
+the data: the descriptors match whenever the two sides of a break are the same
+surface, real texture included, and so does a hand-crafted descriptor.
+
+\subhead{Limitations}
+We compared with published numbers instead of rerunning other methods under
+one protocol. Our input meshes share vertices across stored Breaking Bad breaks,
+and our Breaking Bad sets pool every number of pieces. All results come from
+one training run, and we did not ablate the cross-fragment layers, the
+consistency term or equivariance itself, for which the same network with plain
+layers and rotation augmentation would be the cleanest test. The real test
+sets are small, and Fractura's assembled poses carry registration errors.
+Finally, \method{} returns a single assembly without uncertainty, and we did
+not test missing or extra fragments.
+
+\subhead{Future work}
+Three directions follow from our analysis. First, training on breaks whose two
+sides differ the way scanned sides do, through material loss, independent
+smoothing and misregistration at amplitudes measured on scans, may make
+independently scanned breaks matchable. The break head would also benefit from
+rough intact surfaces and from the true share of break surface during training.
+Second, remeshing with a target edge that follows the local feature size would
+keep enough samples across thin walls and narrow breaks.
+
+Third, reassembly should become collision-free. Current methods, ours
+included, predict only where each fragment should end up. Nothing prevents two
+fragments from passing through each other on the way, or from overlapping
+slightly at the end. Part accuracy and Chamfer distance penalise neither, and
+the sampling trajectories of flow-matching and diffusion models are not
+physical motions. On a screen this does not matter. A surgical robot that
+reduces a fracture, however, moves real bone fragments~\cite{dagnino2017robot},
+and a planned reduction must bring each fragment to its place along a path
+that never drives it through another fragment.
+
+Optimal transport offers a principled way to add this requirement. In its
+dynamic form~\cite{benamou2000computational}, it moves one distribution of mass
+onto another along a velocity field of least kinetic energy, and for the
+quadratic cost the paths of two mass elements never cross at intermediate
+times~\cite{villani2009optimal}. If each fragment's volume is treated as mass,
+reassembly becomes the transport of the scattered configuration onto the
+assembled one. Two constraints then make this transport a valid plan. A bound
+of one on the transported density, as in models of congested crowd
+motion~\cite{maury2010crowd}, forbids two fragments from occupying the same
+space at any time, and restricting the velocity field of each fragment to a
+rigid motion keeps the fragments rigid. Our descriptors and geometric stage
+would provide the target configuration, which does not depend on where the
+fragments start. The constrained transport would then provide a collision-free
+path to it from the configuration measured in surgery. For generative
+reassembly, optimal-transport couplings already straighten flow-matching
+paths~\cite{tong2024minibatch}, and the same constraints would turn their
+sampling trajectories into motions a robot could follow.
