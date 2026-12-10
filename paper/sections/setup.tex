@@ -1,4 +1,96 @@
-% Placeholder: to be written. Its label keeps the introduction's forward
-% references resolving.
+% Experimental setup, in the order the reference papers use (GARF Sec. 4.1,
+% SARe "Experimental Setting"): datasets, metrics and protocol, competing
+% methods, implementation details.
+%
+% Sources (dossier): Sec. 11 (released run, Table "trainsettings"; ~15 min
+% per epoch, Sec. 7 "Cost"; best.pt by validation acc@5 on remeshed and
+% perturbed scenes of the validation objects), Sec. 12 (protocol, scores,
+% oracle and chance, the differences from published protocols, Table
+% "testsets"), Sec. 13 (conversion of the scans), Sec. 14 (epoch 339: one
+% preparation per set, fixed from the epoch-257 campaign). Baseline numbers:
+% GARF main paper Tables 2-3 and supplement Table III (vanilla Breaking
+% Bad), SARe Tables 1 and 3, SE(n)-FM Table 7; compute: GARF Sec. 4.1 and
+% supp. Table II, SE(n)-FM Table 12, SARe implementation details, GARF-CH
+% Sec. 4.1, SfS++ Sec. V.
+% Training time: about 15 min per epoch, so about 87 h to epoch 339.
 \section{Experimental Setup}\label{sec:setup}
-\todo{To be written.}
+
+\subhead{Datasets}
+We train only on the everyday subset of Breaking Bad~\cite{sellan2022breakingbad},
+in its original release (not the volume-constrained variant), on the official
+training objects and their fracture patterns of 2--20 pieces. We evaluate the
+same model, without fine-tuning, on six test sets:
+\begin{itemize}
+  \item \emph{Breaking Bad everyday}: the 91 held-out objects, with every
+        fracture pattern of two or more pieces, 7,275 assemblies.
+  \item \emph{Breaking Bad artifact}: all 204 artifact objects, which training
+        never sees, 16,276 assemblies.
+  \item \emph{Fractura synthetic bones}~\cite{li2025garf}: 347 simulated bone
+        fractures of 2--20 pieces.
+  \item \emph{Fantastic Breaks}~\cite{lamb2023fantasticbreaks}: 150 real
+        objects, each scanned as a broken piece and its restoration.
+  \item \emph{Fractura real}: 27 independently scanned objects (16 bones,
+        8 ceramics, 3 eggshells) of 2--12 pieces.
+  \item \emph{Fractura pig bones}: 18 independently scanned pig bones of 2--4
+        pieces.
+\end{itemize}
+Each external object is cleaned to one closed surface per fragment, scaled so
+that its largest side has length 1, and remeshed isotropically. We fixed one
+edge length per set from a sweep at an earlier checkpoint: 0.0075 for
+Fantastic Breaks, 0.015 for Fractura real and 0.0125 for the pig bones. The
+synthetic bones are cleaned only, and Breaking Bad is used as stored.
+
+\subhead{Metrics and protocol}
+We follow GARF~\cite{li2025garf} and PuzzleFusion++~\cite{wang2025puzzlefusionpp}.
+Part accuracy (PA) is the share of fragments whose Chamfer distance to their
+true placement is below 0.01, with the Chamfer distance taken as the mean of
+squared nearest-neighbour distances in both directions. We also report the
+root mean square error of rotations, RMSE(R), from Euler angles as GARF does,
+the root mean square error of translations, RMSE(T), and the Chamfer distance
+(CD) between the whole assembly and the ground truth. The largest fragment is
+fixed to its true pose and excluded from the per-fragment averages. Scores are
+averaged per assembly and then over assemblies.
+
+Two further runs separate the learned tasks. With \emph{true breaks}, the
+tokens and the matches of stage two come from the ground-truth break instead
+of the predicted one, which isolates break detection. Fantastic Breaks marks
+the break on the broken piece, and the restoration takes the vertices within
+0.03 of it. Fractura's real bones mark no break, so we estimate it from the
+assembled pose as the facing surfaces within 0.03 of another fragment.
+\emph{Chance} runs the same evaluation with an untrained network.
+
+Our protocol differs from the published ones in four ways. First, we read
+meshes, not point clouds sampled per fragment. On stored Breaking Bad objects
+the two sides of a break share their vertices, which a mesh-based matcher can
+exploit; this does not hold for the scans or for remeshed objects. Second, our
+Breaking Bad sets keep every pattern of two or more pieces, while the
+benchmark keeps 2--20. About 15\% of the original release's patterns have more
+than 20 pieces~\cite{jia2026sare}, and all methods lose accuracy on them.
+Third, translations are recovered by geometry, not regressed. Fourth, the
+assembled poses of Fractura's real objects carry registration errors, so a
+nearly correct reassembly can score as a miss.
+
+\subhead{Competing methods}
+We compare with the published numbers of GARF~\cite{li2025garf},
+SARe~\cite{jia2026sare} and $\mathrm{SE}(n)$-invariant flow
+matching~\cite{heck2026senflow}, together with the earlier methods they report,
+Jigsaw~\cite{lu2023jigsaw}, PuzzleFusion++~\cite{wang2025puzzlefusionpp},
+RPF~\cite{sun2025rpf} and TORA~\cite{lee2026tora}. We did not rerun them.
+\mbox{GARF-CH}~\cite{balloni2026garfch} and SfS++~\cite{yoo2025sherds} report
+results on other data and with other metrics, so we compare with them in
+training cost only.
+
+\subhead{Implementation details}
+The network uses $C=128$ vector channels, four attention heads, descriptors of
+dimension $d=32$ and the layer schedule of Sec.~\ref{sec:method}, with 3.18M
+parameters. We train it with AdamW~\cite{loshchilov2019adamw} at a learning
+rate of $5\times10^{-4}$ and weight decay $10^{-4}$, with a cosine schedule to
+$0.12$ times that rate over 360 epochs, no warm-up, gradient clipping at a norm
+of 1 and full precision. Each optimizer step holds 128 objects, accumulated
+over 32 forward passes of four objects, and an epoch has 20 steps. All layers
+use gradient checkpointing. Training runs on one \gpu{} at about 15 minutes per
+epoch, with a peak memory of \vram. We report the checkpoint of epoch 339,
+reached after about 87 hours. It was selected by rotation accuracy on remeshed
+and perturbed copies of the held-out everyday objects, which Breaking Bad also
+uses for testing, as prior work does. The geometric stage has no
+learnable parameters (Sec.~\ref{sec:geometry}).

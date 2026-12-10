@@ -1,4 +1,175 @@
-% Placeholder: to be written. Its label keeps the introduction's forward
-% references resolving.
+% Results, in the order of the reference papers (GARF Sec. 4.2-4.3, SARe
+% "Quantitative Evaluations"): the main benchmark against published numbers,
+% generalisation to other data and real scans, where the errors come from,
+% and the cost of training.
+%
+% Our numbers: dossier Table "main339" (epoch 339, one preparation per set;
+% PA, RMSE(T), CD, Euler RMSE = GARF's RMSE(R)), Sec. 14 (per category,
+% head precision/recall, oracle, chance at the 0.015 remesh from the epoch-257
+% campaign, the edge sweep on Fantastic Breaks, model_v3's 0.419 on stored
+% scenes), Sec. 11 (validation at epoch 257: acc@5 0.400 and 66% reached on
+% remeshed and perturbed scenes). Published numbers: GARF supp. Table III
+% (vanilla Breaking Bad; Jigsaw, PF++, GARF-mini trained on everyday; artifact
+% unseen), GARF Tables 2-3 (Fantastic Breaks 91.00; Fractura synthetic: GARF
+% 83.41, GARF-mini 76.25), SARe Table 1 (original release, K = 2-20 and 21-50;
+% artifact columns trained on the artifact split) and Table 3 (zero-shot:
+% Fractura GARF 44.26 / SARe 81.44; Fantastic Breaks GARF 88.31 / SARe 98.53),
+% SE(n)-FM Table 7 (volume-constrained: 95.91 / 95.72; Fractura synthetic
+% 85.13). Compute: GARF Sec. 4.1 and supp. Table II (12.7M + 43.5M), SE(n)-FM
+% Table 12, SARe implementation details, GARF-CH Sec. 4.1, SfS++ Sec. V.
 \section{Results}\label{sec:results}
-\todo{To be written.}
+
+\begin{table}[t]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{2.6pt}
+  \caption{Breaking Bad, original release. PA in \%, RE: RMSE(R) in degrees,
+    TE: RMSE(T) $\times10^{-2}$, CD $\times10^{-3}$. Published numbers are
+    copied from the cited papers and follow their protocols (point clouds, the
+    stated piece counts). Ours reads meshes and pools every pattern of two or
+    more pieces (Sec.~\ref{sec:setup}).}
+  \label{tab:bb}
+  \begin{tabular}{@{}l c rrrr rrrr@{}}
+    \toprule
+    & & \multicolumn{4}{c}{Everyday} & \multicolumn{4}{c}{Artifact} \\
+    \cmidrule(lr){3-6}\cmidrule(l){7-10}
+    Method & Pieces & PA$\uparrow$ & RE$\downarrow$ & TE$\downarrow$ & CD$\downarrow$
+           & PA$\uparrow$ & RE$\downarrow$ & TE$\downarrow$ & CD$\downarrow$ \\
+    \midrule
+    \multicolumn{10}{@{}l}{\emph{Reported by GARF~\cite{li2025garf}: trained on everyday, artifact unseen}} \\
+    Jigsaw~\cite{lu2023jigsaw}                  & 2--20 & 57.30 & 42.30 & 10.70 & 13.30 & 45.60 & 52.40 & 22.20 & 14.30 \\
+    PuzzleFusion++~\cite{wang2025puzzlefusionpp} & 2--20 & 70.60 & 38.10 & 8.04 & 6.03 & 49.60 & 52.10 & 13.90 & 14.50 \\
+    GARF-mini~\cite{li2025garf}                  & 2--20 & 92.77 & 10.41 & 1.91 & 0.45 & 89.42 & 11.91 & 2.74 & 1.05 \\
+    \midrule
+    \multicolumn{10}{@{}l}{\emph{Reported by SARe~\cite{jia2026sare}: artifact columns trained on artifact}} \\
+    GARF~\cite{li2025garf}   & 2--20  & 93.22 & 20.01 & 4.17 & 1.10 & 89.22 & 29.87 & 4.09 & 2.79 \\
+                             & 21--50 & 51.80 & 75.52 & 31.97 & 5.99 & 37.23 & 68.84 & 29.41 & 6.30 \\
+    SARe~\cite{jia2026sare}  & 2--20  & 96.75 & 10.11 & 1.24 & 0.33 & 96.10 & 8.19 & 1.30 & 0.62 \\
+                             & 21--50 & 83.05 & 40.05 & 8.27 & 2.26 & 82.65 & 33.52 & 7.48 & 0.59 \\
+    \midrule
+    \method{} (ours)         & 2+     & 91.1 & 11.0 & 2.01 & 2.00 & 82.8 & 16.7 & 4.07 & 4.53 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Breaking Bad}
+Table~\ref{tab:bb} compares \method{} with published results. On the held-out
+everyday objects, \method{} places 91.1\% of the fragments correctly, with a
+rotation error of 11.0$^\circ$ and a translation error of 0.020. This is close
+to GARF-mini, which trains on the same everyday objects, and below SARe on
+assemblies of up to 20 pieces. Our test set also holds the patterns with more
+than 20 pieces, where SARe falls to 83.05\% and GARF to 51.80\%. Fragments are
+either placed almost exactly or not at all: the median rotation error over all
+84,143 scored fragments is 3.6$^\circ$, and 55\% of them are within
+5$^\circ$.
+
+Two caveats apply. Stored Breaking Bad objects share their vertices across
+each break, and a mesh-based matcher can use this. Our training keeps 48
+stored objects per step (Sec.~\ref{sec:sim2real}), and an earlier run of ours
+trained only on remeshed objects reached 41.9\% on the same stored objects.
+Remeshed and perturbed, the held-out objects stay harder: at epoch 257, 40\% of
+their fragments were within 5$^\circ$. Second, $\mathrm{SE}(n)$-invariant flow
+matching reports 95.91\% (everyday) and 95.72\% (artifact) on the
+volume-constrained variant~\cite{heck2026senflow}, a different set of fracture
+patterns, so it is not listed.
+
+On the artifact subset, which training never sees, \method{} keeps 82.8\%.
+Of the methods that also train on everyday objects only, GARF-mini keeps
+89.42\% on artifact assemblies of up to 20 pieces, while Jigsaw and
+PuzzleFusion++ fall below 50\%.
+
+\begin{table}[t]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \caption{The same model on every test set, with predicted and true breaks.
+    Prep.: as stored, cleaned, or the remesh edge. PA in \%, RE in degrees.
+    Chance: an untrained network, predicted / true breaks, at the 0.015
+    remesh.}
+  \label{tab:cross}
+  \begin{tabular}{@{}l r l rr rr c@{}}
+    \toprule
+    & & & \multicolumn{2}{c}{Predicted breaks} & \multicolumn{2}{c}{True breaks} & \\
+    \cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    Test set & Assemblies & Prep. & PA$\uparrow$ & RE$\downarrow$ & PA$\uparrow$ & RE$\downarrow$ & Chance PA \\
+    \midrule
+    Breaking Bad everyday     & 7,275  & stored  & 91.1 & 11.0 & --   & --   & -- \\
+    Breaking Bad artifact     & 16,276 & stored  & 82.8 & 16.7 & --   & --   & -- \\
+    Fractura synthetic bones  & 347    & cleaned & 83.9 & 15.3 & 84.9 & 14.8 & -- \\
+    Fantastic Breaks          & 150    & 0.0075  & 71.3 & 26.5 & 96.0 & 5.4  & 1.3 / 16.0 \\
+    Fractura real             & 27     & 0.015   & 32.0 & 70.5 & 48.4 & 61.6 & 0.0 / 11.1 \\
+    \quad bones              & 16     &         & 21.9 &      & 46.9 &      & \\
+    \quad ceramics           & 8      &         & 64.4 &      & 65.6 &      & \\
+    \quad eggshells          & 3      &         & 0.0  &      & 11.1 &      & \\
+    Fractura pig bones        & 18     & 0.0125  & 18.5 & 74.3 & 68.5 & 43.2 & 5.6 / 14.8 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Other data and real scans}
+Table~\ref{tab:cross} evaluates the same model on data it never saw in
+training. On Fractura's simulated bone fractures, \method{} reaches 83.9\%. GARF
+reports 83.41\% and GARF-mini 76.25\% on Fractura's synthetic test
+split~\cite{li2025garf}, which also holds other materials, so the sets are
+not the same. On Fantastic Breaks, \method{} reaches 71.3\%, below GARF's
+91.00\%~\cite{li2025garf} and SARe's 98.53\%~\cite{jia2026sare}. Given the
+true break, it reaches 96.0\%. On Fractura's independently scanned objects, accuracy drops to
+32.0\% and 18.5\%, and the eggshells fail even with the true break. Published
+work reports no part accuracy for these real subsets alone. SARe reports
+81.44\% on Fractura as a whole, which mixes simulated and real
+fractures~\cite{jia2026sare}. On the small real sets, the standard error over
+assemblies is 7 to 10 points.
+
+\subsection{Where the errors come from}
+The oracle runs separate the two learned tasks. On simulated breaks, the break
+head is nearly exact: on the stored everyday objects its precision is 0.984 and
+its recall 0.992, and true breaks change the synthetic bones by only one point.
+On the Fractura scans, the head still finds about two thirds of the break but
+also marks much rough intact surface, and its precision falls to 0.17--0.20. True breaks then raise
+Fantastic Breaks from 71.3\% to 96.0\% and the pig bones from 18.5\% to
+68.5\%. Break detection is thus the main source of error on scanned data
+whose two sides are the same surface. On Fractura's independently scanned
+objects, even the true break leaves accuracy below 50\%, which
+Sec.~\ref{sec:analysis} traces to descriptors that never become matchable.
+
+Across Breaking Bad's categories, part accuracy ranges from 97.8\% (Teapot) to
+41.5\% (Spoon). The weakest categories are thin or flat and have many pieces:
+Spoon, Ring, Plate and Mirror average 12 to 29 scored pieces per assembly.
+How much thinness and piece count each contribute is not separated here.
+
+The preparation of the scans matters. On Fantastic Breaks, part accuracy rises
+steadily as the remesh edge shrinks from 0.020 to 0.0075, from 48.7\% to
+74.7\% with predicted breaks and from 65.3\% to 96.7\% with true breaks, at an
+earlier checkpoint. Since each set's edge was fixed from this sweep, the
+numbers on the scans are best read as upper estimates for a fixed
+preparation.
+
+\begin{table}[t]
+  \centering\scriptsize
+  \caption{Training cost as reported. GPU-hours: GPUs times training time.
+    $^\dagger$The flow model only, on GARF's pretrained encoder.
+    $^\ddagger$100 epochs of fine-tuning a trained GARF. n/a: not reported.}
+  \label{tab:cost}
+  \setlength{\tabcolsep}{2.6pt}
+  \begin{tabular}{@{}l l l l r@{}}
+    \toprule
+    Method & Parameters & Training hardware & Training time & GPU-hours \\
+    \midrule
+    GARF~\cite{li2025garf}                  & 56.2M & $4\times$ H100 (80\,GB) & 5 days & 480 \\
+    GARF-mini~\cite{li2025garf}             & 56.2M & $4\times$ H100 (80\,GB) & 3.5 days & 336 \\
+    $\mathrm{SE}(n)$-FM~\cite{heck2026senflow} & as GARF & $4\times$ H100 (80\,GB) & 3 days$^\dagger$ & 288$^\dagger$ \\
+    SARe~\cite{jia2026sare}                 & DiT, frozen encoder & $4\times$ A100 & n/a & n/a \\
+    GARF-CH~\cite{balloni2026garfch}        & LoRA on GARF & $1\times$ RTX 3090 (24\,GB) & fine-tuning$^\ddagger$ & n/a \\
+    \method{} (ours)                        & 3.18M & $1\times$ RTX PRO 6000 (96\,GB) & 3.6 days & 87 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Training cost}
+Table~\ref{tab:cost} lists the training cost each method reports. \method{}
+has 3.18M parameters, about $18\times$ fewer than GARF, and trains on a single
+GPU in about 87 GPU-hours. GARF needs 480 GPU-hours on four H100 GPUs, and
+$\mathrm{SE}(n)$-invariant flow matching 288 for its flow model alone, on top
+of GARF's pretrained encoder. SARe trains on four A100 GPUs around a frozen,
+pretrained shape encoder, and GARF-CH fine-tunes a trained GARF on one GPU.
+SfS++ needs no training but solves an optimisation for every object. Our
+training time lies in the same range of days as the others, on one GPU instead
+of four.
