@@ -2,6 +2,41 @@
 
 Problems found while writing the paper, to fix in the code later. They are not mentioned in the paper.
 
+## Design rule for every fix: adaptive safeguards, no hard-coded numbers
+
+The safeguards that fix the issues below must adapt to each mesh. They must not rest on constants picked by looking at
+the few objects measured here: no fixed angle (such as 90°), no fixed number of retries (such as 8 halvings), no fixed
+factor (such as ½ of the wall or ¼ of an edge), and no fixed distance or amplitude in world units. The numbers in this
+note describe the problem; they must not become thresholds in the code.
+
+Two kinds of rule are allowed:
+
+1. **Exact geometric tests, which need no tuning.** A face keeps its orientation (the sign of its normal against the
+   reference mesh, not an angle). Two faces that share no vertex do not intersect. A closed, manifold surface stays
+   closed and manifold.
+2. **Bounds measured on the mesh at hand,** per vertex or per face. They come from:
+   - its edge lengths;
+   - its local feature size: the distance to the nearest part of the surface it does not touch, such as the opposite
+     wall or the other side of a narrow strip;
+   - its curvature;
+   - its distance to the other fragments.
+
+   Where a factor appears, it must follow from the guarantee it gives, not from data. Example: two points that each
+   move less than half the distance between them cannot meet.
+
+What follows from this rule:
+
+- **Moves scale with the local geometry,** so a thin wall or a small triangle automatically gets proportionally
+  smaller moves.
+- **A step is cut back exactly as far as each vertex needs,** not by a fixed number of retries.
+- **The remesh edge follows the local feature size,** through a sizing field, instead of one edge for the whole mesh.
+- **Resource limits are set at run time.** If something must be capped, such as the vertex count for memory, the cap
+  is derived from the memory budget at run time, not written in as a number.
+
+The training settings that decide *how scan-like* the perturbations are (how strong the opening, wear, ripple and
+jitter are) are a separate matter. They express a target, and they can stay settings or be drawn from measured scan
+statistics. The *safety* of every move, however, must come from each mesh's own geometry.
+
 ## 1. The augmentation can leave a fragment's surface invalid
 
 **Status:** open (found 2026-12-10).
@@ -53,26 +88,37 @@ vertices are hit per draw, too few on their own to explain poor results on thin 
 4. **The opening ignores wall thickness.** It moves break vertices inward by up to a few thousandths, and their
    neighbours within 3|s| follow. Where a wall is thinner than that, the break can cross the opposite surface.
 
-### Fix (proposal)
+### Fix (proposal, following the design rule above)
 
-- **One guard for every step.** Replace `_unturned` with a guard such as `_valid_step(v, f, step, reference)`. After a
-  trial step it finds faces turned more than 90° from the *remeshed* mesh (the reference), not just from the step's
-  start. It also finds the faces in self-intersecting pairs, using a candidate search over nearby triangles and a
-  triangle–triangle test, or pymeshlab's per-face self-intersection selection. It halves the step of those faces'
-  corners and repeats, up to 8 halvings, then sets the step to zero. Apply it to all five steps, the bend and the
-  jitter included.
-- **A final check** on the result of the whole chain, against the remeshed mesh. As a last resort, return the remeshed
-  fragment unperturbed and count how often that happens.
-- **Refuse remeshes that self-intersect.** Add a self-intersection count to the refusal test in `try_isotropic`. The
-  fallback (quadric collapse, then the stored mesh) must pass the same check.
-- **Respect thin walls.** Optionally, cap the opening by the local wall thickness, for example
-  s_v ≤ ½ × the distance to the opposite surface along −d_v. Also tie the jitter to the local edge length, for example
-  σ_v ≤ ¼ × the shortest edge at v.
-- **Tests.** A unit test over several Breaking Bad objects, thin shells included, at the largest draws, asserting no
-  turned face and no new self-intersection. Rerun it with the moves ×10 as a stress test of the guard. Log the number
-  of repaired faces per epoch as a training statistic.
+- **Validity by exact tests, against the remeshed mesh.** A perturbed fragment is valid when every face keeps its
+  orientation relative to the remeshed mesh (the sign of the normal's dot product, no angle threshold), and when no two
+  faces that share no vertex intersect. Measuring against the remeshed mesh, not the start of each step, catches turns
+  that add up over steps.
+- **A safe step computed per vertex, not searched with a fixed count.** For each step, compute for every vertex the
+  largest fraction t_v ∈ [0, 1] of its move that keeps the surface valid, then move it by t_v times its step. There are
+  two ways to get t_v:
+  - exactly, by continuous collision detection: the time of first contact along the straight path between each moving
+    vertex or edge and the faces near it, and the time at which an incident face would turn over. Both are roots of
+    low-degree polynomials;
+  - conservatively, from the vertex's local feature size measured on the mesh: a move shorter than half the distance
+    to the nearest face it does not touch cannot cause a contact.
+
+  This needs no angle constant and no limit on halvings: the mesh decides how far each vertex may move. Apply it to all
+  five steps (the bend and the jitter included) and to the chain as a whole.
+- **Moves scaled by the local geometry.** Express the jitter and the ripple of each vertex as a share of its own local
+  size (its edges and its local feature size), not as a fixed σ in world units. Small triangles and thin walls then get
+  proportionally small moves by construction. The overall strength stays a training setting, now a share of the local
+  size. The opening is limited by the measured wall thickness through the same safe fraction, with no separate factor.
+- **A remesher check by exact tests.** Refuse a remesh that adds self-intersections or turned faces. Also refuse one
+  that moves the surface further from the input than the input's own local feature size allows, so a thin wall is
+  never pushed through itself. The fallback (quadric collapse, then the stored mesh) must pass the same tests.
+- **A final check of the whole chain.** As a last resort, return the remeshed fragment unperturbed, and log how often
+  that happens.
+- **Tests that check the tests, not thresholds.** Over several Breaking Bad objects, thin ones included, at the
+  largest draws: assert no turned face and no new self-intersection. Repeat with exaggerated moves (×10): the guard must
+  still hold, by construction. Log the share of vertices whose step was cut back, per epoch.
 - **Real data too.** The remeshed Fantastic Breaks block on the website already has 9 and 713 self-crossing pairs in
-  its two fragments, and degenerate faces. The conversion of scanned data for inference needs the same check and
+  its two fragments, and degenerate faces. The conversion of scanned data for inference needs the same tests and
   repair.
 
 ### Reproduce
@@ -122,14 +168,18 @@ to the damage.
 - The dossier already named this as a hypothesis ("thinner than the remesh edge"). The slab test supports it, but it is
   synthetic: a flat slab, not a real thin object.
 
-### What to try
+### What to try (following the design rule above)
 
-- **Edge from the wall.** Choose each fragment's edge from its thinnest wall near the break, for example
-  edge ≤ ½ × the wall thickness, so the strip keeps at least 2–3 vertices across. Bound it from below to cap the vertex
-  count. Alternatively, remesh adaptively: finer along the break and its rims, at the training edge elsewhere.
-- **Labels by distance to the break surface.** Carry the break label to a remeshed vertex by its distance to the stored
-  break surface, for example within half an edge, instead of copying the nearest stored vertex's label.
-- **Real data too.** Apply the same edge rule to the conversion of real scans.
+- **A sizing field from the geometry, not one fixed edge.** Remesh with a target edge that varies over the surface:
+  the training edge where the shape allows it, and less wherever the local feature size is small (thin walls, narrow
+  break strips, sharp rims). The local feature size is measured on each mesh. How many samples a feature needs comes
+  from a sampling argument, not from data: at least two samples across a feature to resolve it. Adaptive isotropic
+  remeshing with a sizing field exists in PyMeshLab and in CGAL. If the vertex count must be capped for memory, derive
+  the cap from the memory budget at run time.
+- **Labels by geometric membership, not by a distance threshold.** A remeshed vertex is break when the closest point
+  to it on the stored surface lies on a stored break face (an exact projection), instead of copying the nearest stored
+  vertex's label. No "within half an edge" constant is needed.
+- **Real data too.** Apply the same sizing field and label rule to the conversion of real scans.
 - **Test on the trained model** (needs the data and a GPU):
   1. Evaluate the released checkpoint on the thin categories in three conditions: as stored, remeshed at a fine edge
      (for example 0.006), and remeshed at 0.015.
