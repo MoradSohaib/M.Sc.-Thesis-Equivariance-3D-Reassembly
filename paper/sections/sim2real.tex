@@ -1,4 +1,203 @@
-% Placeholder: to be written. Its label keeps the introduction's forward
-% references resolving.
+% Training for scanned fractures: remeshing, the break perturbations, the
+% training mix and the consistency term (Fig. 3).
+%
+% Checked against branch V8 (src/reassembly/data/remesh.py: remesh_scene,
+% isotropic_pieces, open_pieces, smooth_pieces, deform_pieces, noise_pieces,
+% jitter_pieces, _unturned; nn/losses.py; data/sampler) and the released
+% configuration (config_model_v4): remesh_edge 0.012 0.018, 3 iterations,
+% feature angle 180 deg, no distance check; gap 0.003 (GAP_LENGTH 0.026,
+% 32 features, GAP_REACH 3, smoothstep); smooth 1 (step 0.5, SMOOTH_BESIDE
+% 0.5, cap 0.25 median edge); deform 0.0004 (length 0.3, 16 features);
+% noise 0.0003 (length 0.02, 32 features); jitter 0.0005 (break only);
+% _unturned (90 deg, 8 halvings) in open, smooth and noise; labels carried
+% from the stored pieces (nearest vertex), pairs from the remeshed unmoved
+% copy ("closed"); remesh_probability = augment_probability = 0.625, the
+% sampler deals 80 + 48 of 128; validation remeshes and perturbs all;
+% w_consistency 0.5 over <= 1,024 true-break vertices per pass of 4 scenes.
+%
+% Numbers: dossier Secs. 8, 9, 11, 16 and App. E (gap to scans, 0.659 ->
+% 0.047, gap correlation, remesher timings, consistency curve); the figurine
+% and block measurements are from figures/src/prepare_augment_data.py
+% (figurine: 0.5% shared, nearest vertex 0.0051 = 0.33 edge, surfaces
+% 0.0004 apart, median gap 0.0039 and 12% within 0.001 after all steps vs
+% 62% after remeshing, RMS move 0.0030, largest 0.0078).
 \section{Training for Scanned Fractures}\label{sec:sim2real}
-\todo{To be written.}
+
+\begin{sidewaysfigure}
+  \centering
+  \includegraphics[width=\linewidth]{augment}
+  \small
+  \caption{Training augmentations. Top: one fragment of a Breaking Bad
+    figurine, facing its break, as stored, remeshed, after each perturbation
+    alone and after all of them in order, with every amount at its largest
+    draw. Colour shows how far each vertex moved, on each column's own scale.
+    Bottom left: cuts across the break of both fragments, and through the
+    middle of a scanned break from Fantastic Breaks~\cite{lamb2023fantasticbreaks},
+    remeshed in the same way. Bottom right: how the augmentations enter
+    training.}
+  \label{fig:augment}
+\end{sidewaysfigure}
+
+Breaking Bad cuts all fragments of an object from one mesh, so the two sides of
+a break share every vertex and every triangle. Scanned fragments are meshed one
+at a time. On the real fragments of Fractura~\cite{li2025garf} and on Fantastic
+Breaks~\cite{lamb2023fantasticbreaks}, the nearest vertex across a break lies
+0.0055 to 0.011 away at the median, about half an edge. On Fractura's real
+fragments, the two sides also stand 0.011 to 0.029 apart at the median in the
+assembled pose. The surfaces also
+differ through lost material, smoothing and scanner noise. A network trained on
+stored objects can therefore learn the tessellation instead of the shape. An
+earlier model of ours, trained on stored objects with exact twins as positives,
+shows the risk: on 29 synthetic bone scenes, its part accuracy fell from 0.659
+to 0.047 once each fragment was simplified on its own.
+
+We close this gap in the training data (Fig.~\ref{fig:augment}). Each fragment
+is remeshed on its own, and its break is then opened, worn, bent, rippled and
+jittered. A consistency term ties the descriptors of a perturbed object to
+those of the stored one. All steps act on the assembled object, before the
+random motions of Eq.~\eqref{eq:input}, and we write $\mathbf{x}_v$ for
+$\mathbf{x}^\star_v$ in this section. Lengths are in units of the object's
+largest side.
+
+\subsection{Remeshing each fragment}\label{sec:remesh}
+Each fragment is remeshed isotropically~\cite{botsch2004remeshing} with
+PyMeshLab~\cite{muntoni2021pymeshlab}, to an edge length drawn per fragment
+from $\mathcal{U}[0.012,0.018]$, in three iterations of edge splits, collapses
+and flips, vertex relaxation and projection onto the input surface. We set the
+feature angle to $180^\circ$, so that no crease is preserved. At the default
+angle of $30^\circ$, the rim of a break counts as a crease and many shared
+vertices survive. On a test solid, 1,350 vertices coincided across its cut
+after remeshing at $30^\circ$, 686 at $90^\circ$ and 18 at $180^\circ$. We also skip the
+remesher's check of the distance to the input surface. This makes it almost
+three times faster (0.50\,s against 1.38\,s on an object of 15 fragments and
+34k faces) and rounds the sharpest corners by up to 0.8 of an edge at the
+99th percentile, as a scan does. A remesh that comes out worse than its input,
+with over 20\% slivers, a median edge outside $[0.6,1.6]$ times the target or
+more non-manifold edges, is replaced by a quadric
+simplification~\cite{garland1997qem} to the same number of faces, or the
+fragment is kept as it was.
+
+Isotropic remeshing also fixes the scale at which the network sees a surface.
+An intra-fragment layer reaches one ring of the mesh (Sec.~\ref{sec:intra}), so
+the receptive field in world units is the number of layers times the edge
+length. Breaking Bad's simulated meshes have long, thin triangles, while scans
+are meshed evenly. Remeshed to one edge length, both are seen at one scale.
+
+On the figurine of Fig.~\ref{fig:augment}, remeshing leaves 0.5\% of one
+fragment's break vertices on a vertex of the other fragment, against all of
+them before. The nearest vertex across the break then lies 0.0051 away at the
+median, a third of an edge, while the two surfaces stay within 0.0004 of each
+other. Remeshing thus removes the shared tessellation and keeps the shape. The
+labels are taken at this point, before anything moves. Each remeshed vertex
+takes the true break $b_v$ of the nearest stored vertex, and the matching pairs
+$\mathcal{P}$ of Eq.~\eqref{eq:pairs} come from the remeshed fragments. The
+perturbations below therefore change what the network sees, not what it must
+predict.
+
+\subsection{Perturbing the break}\label{sec:perturb}
+After remeshing, the two sides of a break still lie on one surface. Five
+perturbations imitate how scanned sides differ, applied in a fixed order.
+Three of them use smooth random fields. A field of length scale $\ell$ is a sum
+of random Fourier features~\cite{rahimi2007rff},
+\begin{equation}
+  \phi(\mathbf{x})=\sqrt{2/K}\,\sum_{k=1}^{K}\cos\bigl(\boldsymbol{\omega}_k^\top\mathbf{x}+\beta_k\bigr),
+  \label{eq:field}
+\end{equation}
+with frequencies $\boldsymbol{\omega}_k\sim\mathcal{N}(\mathbf{0},\ell^{-2}\mathbf{I})$
+and phases $\beta_k\sim\mathcal{U}[0,2\pi)$. The field has zero mean, unit
+variance and an expected correlation of $\exp(-\delta^2/2\ell^2)$ between two
+points at distance $\delta$. We use
+$K=32$ terms, or 16 for bending, and draw a new field for every fragment and
+every step. The amounts $u$ and $\sigma$ below are drawn once per object, so
+the training objects range from barely to fully perturbed.
+
+\subhead{Opening}
+The break vertices of a fragment move along the break normal $\mathbf{d}_v$,
+\begin{equation}
+  \mathbf{x}_v\leftarrow\mathbf{x}_v-s_v\,\mathbf{d}_v,
+  \qquad s_v=m\,\bigl(1+\phi(\mathbf{x}_v)\bigr),
+  \qquad m=\tfrac{1}{2}\,g\,u,
+  \label{eq:open}
+\end{equation}
+with $g=0.003$, $u\sim\mathcal{U}[0,1]$ and $\ell=0.026$. The direction
+$\mathbf{d}_v$ is the area-weighted normal of the break faces at $v$, averaged
+over the break with a Gaussian of width 0.026. A positive $s_v$ moves the
+vertex into its own fragment and opens a gap, and a negative one moves it into
+the other fragment. The two sides therefore stand $2m$ apart on average, touch
+or overlap in places, and some objects come out barely opened. Vertices within
+$3|s_v|$ of the break follow their nearest break vertex, with a weight that
+falls smoothly from 1 to 0. The length scale reproduces the correlation of the
+gap that we measured on Fractura's real fractures: 0.96 between points up to
+0.01 apart, 0.84 at 0.01--0.02, 0.51 at 0.02--0.04 and 0.02 at 0.04--0.08.
+
+\subhead{Wear}
+Each fragment then takes $k\sim\mathcal{U}\{0,1\}$ smoothing steps,
+\begin{equation}
+  \mathbf{x}_v\leftarrow\mathbf{x}_v+\lambda\,w_v\,(\mathbf{c}_v-\mathbf{x}_v),
+  \label{eq:wear}
+\end{equation}
+where $\mathbf{c}_v$ is the mean of the neighbours of $v$, $\lambda=0.5$,
+and $w_v$ is 1 on the break, 0.5 on the ring of vertices beside it and 0
+elsewhere. Each step is capped at a quarter of the fragment's median edge. The
+sharp rim where a simulated break meets the intact surface rounds off, and the
+finest roughness of the break goes, as on a scanned break.
+
+\subhead{Bending}
+All vertices of a fragment move by
+$\mathbf{x}\leftarrow\mathbf{x}+\sigma\boldsymbol{\phi}(\mathbf{x})$, where
+$\boldsymbol{\phi}$ holds one field per axis with $\ell=0.3$, and
+$\sigma\sim\mathcal{U}[0,0.0004]$. This slow field bends the whole fragment
+slightly. It imitates two scans that are each registered with a small error,
+so that their breaks no longer fit exactly. The amplitude stays far below the
+inlier distance of the geometric stage (Sec.~\ref{sec:geometry}).
+
+\subhead{Ripple}
+All vertices move along their normals,
+$\mathbf{x}_v\leftarrow\mathbf{x}_v+\sigma\,\phi(\mathbf{x}_v)\,\mathbf{n}_v$,
+with $\ell=0.02$ and $\sigma\sim\mathcal{U}[0,0.0003]$. This imitates the
+spatially correlated noise of a scanner.
+
+\subhead{Jitter}
+Finally, every break vertex moves by independent Gaussian noise,
+$\mathbf{x}_v\leftarrow\mathbf{x}_v+\boldsymbol{\varepsilon}_v$ with
+$\boldsymbol{\varepsilon}_v\sim\mathcal{N}(\mathbf{0},\sigma_j^2\mathbf{I})$ and
+$\sigma_j=0.0005$.
+
+\medskip
+No face may turn over during the opening, the wear and the ripple. A face whose
+normal would turn by more than $90^\circ$ has the steps of its corners halved,
+up to eight times, and then set to zero. At their largest draws, the five steps
+change the shape of the figurine's fragments by at most 0.0078, and that of
+their breaks by 0.0030 (RMS) (Fig.~\ref{fig:augment}, top). Afterwards, the median distance from one side
+of the break to the other is 0.0039, and 12\% of the break vertices lie within
+0.001 of the other side, against 62\% after remeshing alone
+(Fig.~\ref{fig:augment}, bottom left). These amounts are gentle. The two sides
+of a scanned break differ by more, in their gap and in their normals, and
+stronger settings remain untested.
+
+\subsection{Training mix and consistency}\label{sec:consistency}
+Every optimizer step holds 128 objects. A sampler deals 80 of them remeshed
+and perturbed and 48 as stored, so the network keeps seeing exact breaks as
+well. Validation remeshes and perturbs every object.
+
+For each remeshed and perturbed object, the network also runs, without
+gradient, on the same object as stored, with the same rotations. Each vertex
+$v$ of the perturbed object is paired with the stored vertex $\pi(v)$ nearest
+to where $v$ was before anything moved it. The consistency term is
+\begin{equation}
+  \mathcal{L}_{\mathrm{cons}}=\frac{1}{|\mathcal{B}|}\sum_{v\in\mathcal{B}}
+  \Bigl(1-\bigl\langle\hat{\mathbf{z}}_v,\,
+  \mathrm{sg}\bigl[\hat{\mathbf{z}}^{\mathrm{st}}_{\pi(v)}\bigr]\bigr\rangle\Bigr),
+  \label{eq:cons}
+\end{equation}
+where $\hat{\mathbf{z}}^{\mathrm{st}}$ are the unit descriptors of the stored
+object, $\mathrm{sg}$ stops the gradient, and $\mathcal{B}$ holds at most 1,024
+true break vertices per forward pass of four objects. It asks the perturbed
+object to embed as the stored one does. The full objective is
+$\mathcal{L}=\mathcal{L}_{\mathrm{prox}}+\mathcal{L}_{\mathrm{seg}}
++0.5\,\mathcal{L}_{\mathrm{cons}}$. The term cannot compare rotated copies,
+since the descriptors are invariant and the term would vanish. A constant
+descriptor also sets it to zero, so it is never used alone. In the released
+run, it rose from 0.02 at the start, when all descriptors are alike, to 0.80
+by epoch 71 and then levelled off at about 0.82, a mean cosine of about 0.2. We
+have not measured its effect with an ablation.

@@ -135,7 +135,7 @@ def parse(s, i=0, mode="it", stop=None):
                 atoms.append({"kind": "space", "em": 1.0})
                 i = j
                 continue
-            if name in ("min", "max", "argmin", "log", "exp"):
+            if name in ("min", "max", "argmin", "log", "exp", "cos", "sin"):
                 atoms.append({"kind": "char", "text": name, "cls": "op"})
                 i = j
                 continue
@@ -163,6 +163,8 @@ def parse(s, i=0, mode="it", stop=None):
 def spacing(left, right, script):
     """TeX's inter-atom space in em (text style); in scripts only the thin spaces around operators."""
     if left is None or right is None:
+        return 0.0
+    if left == "op" and right == "open":
         return 0.0
     if left == "op" or right == "op":
         return 3 / 18 if "rel" not in (left, right) or script else 5 / 18
