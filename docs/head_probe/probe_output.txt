@@ -1,0 +1,23 @@
+fitted on 67,296 synthetic-bone vertices (35 scenes, no pig bones) and 160,000 Breaking Bad training vertices
+
+group                                     vertices  break |         released head          |   retrained: synthetic bones   |     retrained: bones + BB      |  non-linear head: bones + BB  
+                                                    share |   AUC    AP   P@.5  R@.5  P@R0 |   AUC    AP   P@.5  R@.5  P@R0 |   AUC    AP   P@.5  R@.5  P@R0 |   AUC    AP   P@.5  R@.5  P@R0
+Breaking Bad validation (remeshed)          96,000  0.150 | 0.949 0.792 0.658 0.798 0.658 | 0.857 0.595 0.376 0.783 0.363 | 0.959 0.813 0.548 0.916 0.690 | 0.959 0.813 0.497 0.944 0.704
+bone_synthetic, held-out scenes             15,767  0.234 | 0.912 0.768 0.494 0.933 0.494 | 0.988 0.966 0.847 0.936 0.852 | 0.986 0.959 0.763 0.963 0.833 | 0.988 0.963 0.716 0.980 0.862
+bone_synthetic, pig bones (held out)        77,234  0.181 | 0.899 0.656 0.366 0.952 0.367 | 0.960 0.852 0.593 0.932 0.537 | 0.965 0.861 0.508 0.968 0.565 | 0.961 0.836 0.452 0.976 0.557
+bone_real, pig_bone                         33,813  0.123 | 0.721 0.211 0.211 0.645 0.211 | 0.728 0.243 0.270 0.409 0.218 | 0.729 0.249 0.257 0.462 0.218 | 0.714 0.229 0.231 0.522 0.209
+fractura_real, bones                        31,042  0.084 | 0.725 0.174 0.139 0.765 0.139 | 0.810 0.257 0.263 0.425 0.194 | 0.779 0.231 0.225 0.450 0.164 | 0.778 0.219 0.205 0.546 0.168
+fractura_real, ceramics                     16,000  0.093 | 0.909 0.467 0.387 0.727 0.387 | 0.725 0.192 0.181 0.666 0.166 | 0.861 0.373 0.301 0.650 0.272 | 0.861 0.354 0.290 0.722 0.290
+fractura_real, egg                           6,000  0.079 | 0.904 0.470 0.477 0.522 0.477 | 0.576 0.172 0.214 0.301 0.096 | 0.904 0.444 0.459 0.404 0.426 | 0.903 0.438 0.449 0.438 0.438
+
+AUC: ranking alone; AP: average precision; P@.5 and R@.5: precision and recall at p > 0.5; P@R0: precision at the released head's recall on the same group.
+
+Roughness (1 - mean cosine between a vertex normal and its neighbours', all at a remesh edge of about 0.015)
+group                                      intact    break  ratio | released head's share of intact vertices marked, by intact-roughness quartile
+Breaking Bad validation (remeshed)         0.0036   0.1004   0.04 | 0.001  0.006  0.024  0.261   (all intact: 0.073)
+bone_synthetic, held-out scenes            0.0196   0.0753   0.26 | 0.228  0.230  0.297  0.415   (all intact: 0.292)
+bone_synthetic, pig bones (held out)       0.0180   0.1130   0.16 | 0.149  0.326  0.426  0.550   (all intact: 0.363)
+bone_real, pig_bone                        0.0291   0.1103   0.26 | 0.163  0.268  0.384  0.536   (all intact: 0.338)
+fractura_real, bones                       0.0225   0.0688   0.33 | 0.381  0.410  0.406  0.554   (all intact: 0.438)
+fractura_real, ceramics                    0.0026   0.1775   0.01 | 0.000  0.015  0.060  0.395   (all intact: 0.118)
+fractura_real, egg                         0.0007   0.1762   0.00 | 0.000  0.000  0.000  0.197   (all intact: 0.049)
