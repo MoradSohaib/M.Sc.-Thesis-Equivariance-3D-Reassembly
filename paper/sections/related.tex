@@ -39,6 +39,12 @@
 %   Wu et al. 2023: VN features, own-pose equivariance and others'
 %     invariance, pose regression (dossier Sec. 3). Eda (Wang, Xue,
 %     Joernsten 2025): equivariant flow matching for multi-piece assembly.
+%     E-M3RF (Islam et al., arXiv 2511.21422, Nov 2025): rotation-equivariant
+%     geometry encoder plus a colour transformer, SE(3) flow matching for the
+%     poses (its abstract).
+%   Citations kept to one per claim where possible: FragmentDiff, Breaking
+%     Good, FlashAttention, GVP, PointContrast and the geometric-deep-learning
+%     survey were dropped as not needed for any statement here.
 %   VN-Transformer: attention from the rotation-invariant Frobenius inner
 %     product. NequIP: accurate potentials from 100-1000 reference
 %     calculations (data efficiency).
@@ -64,8 +70,7 @@ symmetry~\cite{yoo2025sherds}.
 
 \subhead{Learning-based reassembly}
 The Breaking Bad dataset~\cite{sellan2022breakingbad}, with fractures
-simulated from thousands of meshes~\cite{sellan2023breakinggood}, enabled
-learning-based reassembly. The first learned methods regressed the pose of
+simulated on thousands of meshes, enabled learning-based reassembly. The first learned methods regressed the pose of
 each part directly from its shape features~\cite{huang2020dgl,chen2022nsm}.
 Matching-based methods instead locate the fracture surfaces, find
 corresponding points across fragments, and then compute the poses by
@@ -78,21 +83,17 @@ iterative registration~\cite{qin2022geotransformer} and beam search. Most
 recent methods are generative. DiffAssemble~\cite{scarpellini2024diffassemble}
 denoises fragment poses with a graph diffusion model.
 PuzzleFusion++~\cite{wang2025puzzlefusionpp} combines diffusion with a learned
-verifier that merges fragments step by step, and
-FragmentDiff~\cite{xu2024fragmentdiff} also predicts which fragments are
-adjacent. GARF~\cite{li2025garf} targets real-world fractures and generates
+verifier that merges fragments step by step. GARF~\cite{li2025garf} targets real-world fractures and generates
 the poses by flow matching on $\mathrm{SE}(3)$, after pretraining its encoder
 to identify fracture surfaces. Rectified Point Flow~\cite{sun2025rpf} instead
 moves surface points into the assembled frame and computes the poses from
 them afterwards. SARe~\cite{jia2026sare} follows this formulation and adds
 supervision of fracture regions and contacts. TORA~\cite{lee2026tora} aligns
 the internal features of such models with those of a frozen 3D teacher.
-Despite their accuracy, these models are costly to train. GARF speeds up its
-transformers with memory-efficient
-attention~\cite{li2025garf,dao2024flashattention2}, and
+Despite their accuracy, these models are costly to train.
 \mbox{GARF-CH}~\cite{balloni2026garfch} adapts GARF to architectural heritage
-on a single GPU with low-rank fine-tuning~\cite{hu2022lora}. Neither, however,
-avoids training the base model on several high-end GPUs. In contrast,
+on a single GPU with low-rank fine-tuning~\cite{hu2022lora}, but it still
+needs a GARF model trained on several high-end GPUs. In contrast,
 \method{} follows the matching approach, learning only descriptors and
 computing every pose by registration.
 
@@ -108,11 +109,11 @@ not build this property into their networks. They learn it from training data
 in which the fragments appear in random poses. Equivariant networks build such
 symmetries into the architecture, which removes the need to learn them and
 improves data
-efficiency~\cite{cohen2016group,bronstein2021geometric,batzner2022nequip}. For
+efficiency~\cite{cohen2016group,batzner2022nequip}. For
 3D data, tensor field networks~\cite{thomas2018tfn} and
 SE(3)-Transformers~\cite{fuchs2020se3t} use features based on spherical
-harmonics, while EGNN~\cite{satorras2021egnn} and geometric vector
-perceptrons~\cite{jing2021gvp} combine scalar and vector features. Vector
+harmonics, while EGNN~\cite{satorras2021egnn} combines scalar and vector
+features. Vector
 Neurons~\cite{deng2021vn} offer a simpler alternative by turning each neuron
 into a 3D vector, so that linear layers, nonlinearities, pooling and
 normalisation are all equivariant to rotation.
@@ -121,8 +122,10 @@ framework. In assembly, Wu et~al.~\cite{wu2023leveraging} used Vector Neurons
 to regress poses. They required the features of each part to be equivariant to
 its own pose and invariant to the poses of the others.
 Eda~\cite{wang2025eda} makes a flow-matching model for multi-piece assembly
-equivariant by construction. Both, however, still estimate the poses with the
-network itself.
+equivariant by construction, and E-M3RF~\cite{islam2025em3rf} encodes the
+shape of each fragment with a rotation-equivariant encoder before flow
+matching on $\mathrm{SE}(3)$. All three, however, still estimate the poses
+with the network itself.
 
 \subhead{Descriptors and registration}
 Registration methods for 3D scans describe the local geometry of each scan,
@@ -131,7 +134,7 @@ typically with RANSAC~\cite{fischler1981ransac} and a closed-form
 least-squares fit~\cite{kabsch1976,umeyama1991}. Descriptors were first
 handcrafted~\cite{johnson1999spin,rusu2009fpfh} and are now learned so that
 corresponding points receive similar
-descriptors~\cite{zeng2017match,choy2019fcgf,xie2020pointcontrast}. Some
+descriptors~\cite{zeng2017match,choy2019fcgf}. Some
 methods add attention for scans that overlap only
 partly~\cite{huang2021predator,qin2022geotransformer}, and others build in
 invariance~\cite{ao2021spinnet} or equivariance~\cite{wang2022yoho} to

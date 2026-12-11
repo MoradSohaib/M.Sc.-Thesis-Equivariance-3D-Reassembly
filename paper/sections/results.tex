@@ -77,6 +77,22 @@ Of the methods that also train on everyday objects only, GARF-mini keeps
 89.42\% on artifact assemblies of up to 20 pieces, while Jigsaw and
 PuzzleFusion++ fall below 50\%.
 
+% Fig. 1 scenes and our errors (public best.pt, epoch 256 as stored; TODO:
+% re-check with epoch 339): every fragment of more than 20 vertices is within
+% 2 degrees; the misplaced ones have 6 (mug), 10 (cup), 6 and 8 (bowl), 20
+% (plate), and 8, 10 and 12 (cat) vertices; the tube has none. GARF's own
+% panels show gaps or offsets on all five everyday objects, not on the cat.
+Figure~\ref{fig:teaser} shows six of the assemblies in GARF's
+Fig.~4~\cite{li2025garf}, five held-out everyday objects and an artifact,
+with our renders in GARF's views and fragment colours. Jigsaw and
+PuzzleFusion++ leave fragments scattered or misplaced, and GARF reassembles
+the cat but leaves visible gaps or offsets on all five everyday objects.
+\method{}, trained on one GPU and on everyday objects only, places every
+visible fragment of the six objects, the artifact included. Its only errors
+are slivers of at most 20 vertices, too small to see. As in
+Table~\ref{tab:bb}, these are stored objects, whose two sides of each break
+share vertices.
+
 \begin{table}[t]
   \centering\scriptsize
   \setlength{\tabcolsep}{3pt}

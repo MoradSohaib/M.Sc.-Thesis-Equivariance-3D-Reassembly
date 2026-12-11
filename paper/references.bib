@@ -6,6 +6,7 @@
 % ---------------------------------------------------------------------------
 % Base papers (the methods we compare against)
 % ---------------------------------------------------------------------------
+
 @inproceedings{li2025garf,
   title     = {{GARF}: Learning Generalizable {3D} Reassembly for Real-World Fractures},
   author    = {Li, Sihang and Jiang, Zeyu and Chen, Grace and Xu, Chenyang and Tan, Siqi and
@@ -60,6 +61,7 @@
 % ---------------------------------------------------------------------------
 % Applications and the cost of manual reassembly
 % ---------------------------------------------------------------------------
+
 @article{laughlin2010refitting,
   title     = {Experimental Analysis of the Practical Limits of Lithic Refitting},
   author    = {Laughlin, John P. and Kelly, Robert L.},
@@ -97,6 +99,7 @@
 % ---------------------------------------------------------------------------
 % Geometric reassembly
 % ---------------------------------------------------------------------------
+
 @article{papaioannou2001virtual,
   title     = {Virtual Archaeologist: Assembling the Past},
   author    = {Papaioannou, Georgios and Karabassi, Evaggelia-Aggeliki and Theoharis, Theoharis},
@@ -152,6 +155,7 @@
 % ---------------------------------------------------------------------------
 % Datasets
 % ---------------------------------------------------------------------------
+
 @inproceedings{sellan2022breakingbad,
   title     = {Breaking Bad: A Dataset for Geometric Fracture and Reassembly},
   author    = {Sell{\'a}n, Silvia and Chen, Yun-Chun and Wu, Ziyi and Garg, Animesh and
@@ -161,16 +165,6 @@
   volume    = {35},
   pages     = {38885--38898},
   year      = {2022}
-}
-
-@article{sellan2023breakinggood,
-  title     = {Breaking Good: Fracture Modes for Realtime Destruction},
-  author    = {Sell{\'a}n, Silvia and Luong, Jack and Mattos Da Silva, Leticia and
-               Ramakrishnan, Aravind and Yang, Yuchuan and Jacobson, Alec},
-  journal   = {ACM Transactions on Graphics},
-  volume    = {42},
-  number    = {1},
-  year      = {2023}
 }
 
 @inproceedings{lamb2023fantasticbreaks,
@@ -204,6 +198,7 @@
 % ---------------------------------------------------------------------------
 % Learning-based assembly and reassembly
 % ---------------------------------------------------------------------------
+
 @inproceedings{huang2020dgl,
   title     = {Generative {3D} Part Assembly via Dynamic Graph Learning},
   author    = {Huang, Jialei and Zhan, Guanqi and Fan, Qingnan and Mo, Kaichun and Shao, Lin and
@@ -282,13 +277,6 @@
   year      = {2025}
 }
 
-@inproceedings{xu2024fragmentdiff,
-  title     = {{FragmentDiff}: A Diffusion Model for Fractured Object Assembly},
-  author    = {Xu, Q.-C. and Chen, H.-X. and Hua, J. and Zhan, X. and Yang, Y.-L. and Mu, T.-J.},
-  booktitle = {SIGGRAPH Asia 2024 Conference Papers},
-  year      = {2024}
-}
-
 @article{lee2026tora,
   title     = {{TORA}: Topological Representation Alignment for {3D} Shape Assembly},
   author    = {Lee, N. and Chen, Z. and Pollefeys, Marc and Hong, S.},
@@ -303,42 +291,17 @@
   year      = {2025}
 }
 
+@article{islam2025em3rf,
+  title     = {{E-M3RF}: An Equivariant Multimodal {3D} Re-assembly Framework},
+  author    = {Islam, Adeela and Fiorini, Stefano and Lecha, Manuel and Tsesmelis, Theodore and
+               James, Stuart and Morerio, Pietro and Del Bue, Alessio},
+  journal   = {arXiv preprint arXiv:2511.21422},
+  year      = {2025}
+}
+
 % ---------------------------------------------------------------------------
-% Generative models, backbones and fine-tuning used by the baselines
+% Backbones and fine-tuning used by the baselines
 % ---------------------------------------------------------------------------
-@inproceedings{ho2020ddpm,
-  title     = {Denoising Diffusion Probabilistic Models},
-  author    = {Ho, Jonathan and Jain, Ajay and Abbeel, Pieter},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  volume    = {33},
-  pages     = {6840--6851},
-  year      = {2020}
-}
-
-@inproceedings{lipman2023flow,
-  title     = {Flow Matching for Generative Modeling},
-  author    = {Lipman, Yaron and Chen, Ricky T. Q. and Ben-Hamu, Heli and Nickel, Maximilian and
-               Le, Matt},
-  booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2023}
-}
-
-@inproceedings{liu2023rectified,
-  title     = {Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow},
-  author    = {Liu, Xingchao and Gong, Chengyue and Liu, Qiang},
-  booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2023}
-}
-
-@inproceedings{wu2024ptv3,
-  title     = {Point Transformer {V3}: Simpler, Faster, Stronger},
-  author    = {Wu, Xiaoyang and Jiang, Li and Wang, Peng-Shuai and Liu, Zhijian and Liu, Xihui and
-               Qiao, Yu and Ouyang, Wanli and He, Tong and Zhao, Hengshuang},
-  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition
-               (CVPR)},
-  pages     = {4840--4851},
-  year      = {2024}
-}
 
 @inproceedings{hu2022lora,
   title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
@@ -355,16 +318,10 @@
   year      = {2017}
 }
 
-@inproceedings{dao2024flashattention2,
-  title     = {{FlashAttention-2}: Faster Attention with Better Parallelism and Work Partitioning},
-  author    = {Dao, Tri},
-  booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2024}
-}
-
 % ---------------------------------------------------------------------------
 % Equivariant networks and graph attention
 % ---------------------------------------------------------------------------
+
 @inproceedings{cohen2016group,
   title     = {Group Equivariant Convolutional Networks},
   author    = {Cohen, Taco and Welling, Max},
@@ -373,13 +330,6 @@
   volume    = {48},
   pages     = {2990--2999},
   year      = {2016}
-}
-
-@article{bronstein2021geometric,
-  title     = {Geometric Deep Learning: Grids, Groups, Graphs, Geodesics, and Gauges},
-  author    = {Bronstein, Michael M. and Bruna, Joan and Cohen, Taco and Veli{\v{c}}kovi{\'c}, Petar},
-  journal   = {arXiv preprint arXiv:2104.13478},
-  year      = {2021}
 }
 
 @article{thomas2018tfn,
@@ -432,14 +382,6 @@
   year      = {2017}
 }
 
-@inproceedings{jing2021gvp,
-  title     = {Learning from Protein Structure with Geometric Vector Perceptrons},
-  author    = {Jing, Bowen and Eismann, Stephan and Suriana, Patricia and Townshend, Raphael J. L. and
-               Dror, Ron},
-  booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2021}
-}
-
 @article{assaad2023vntransformer,
   title     = {{VN-Transformer}: Rotation-Equivariant Attention for Vector Neurons},
   author    = {Assaad, Serge and Downey, Carlton and Al-Rfou, Rami and Nayakanti, Nigamaa and
@@ -464,6 +406,7 @@
 % ---------------------------------------------------------------------------
 % Correspondence-based registration and robust estimation
 % ---------------------------------------------------------------------------
+
 @article{fischler1981ransac,
   title     = {Random Sample Consensus: A Paradigm for Model Fitting with Applications to Image
                Analysis and Automated Cartography},
@@ -565,14 +508,6 @@
   year      = {2017}
 }
 
-@inproceedings{xie2020pointcontrast,
-  title     = {{PointContrast}: Unsupervised Pre-training for {3D} Point Cloud Understanding},
-  author    = {Xie, Saining and Gu, Jiatao and Guo, Demi and Qi, Charles R. and Guibas, Leonidas and
-               Litany, Or},
-  booktitle = {European Conference on Computer Vision (ECCV)},
-  year      = {2020}
-}
-
 @inproceedings{ao2021spinnet,
   title     = {{SpinNet}: Learning a General Surface Descriptor for {3D} Point Cloud Registration},
   author    = {Ao, Sheng and Hu, Qingyong and Yang, Bo and Markham, Andrew and Guo, Yulan},
@@ -594,6 +529,7 @@
 % ---------------------------------------------------------------------------
 % Training: losses, memory, meshes
 % ---------------------------------------------------------------------------
+
 @article{oord2018cpc,
   title     = {Representation Learning with Contrastive Predictive Coding},
   author    = {van den Oord, Aaron and Li, Yazhe and Vinyals, Oriol},

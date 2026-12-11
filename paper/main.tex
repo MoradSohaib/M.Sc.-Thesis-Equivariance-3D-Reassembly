@@ -15,7 +15,7 @@
 \setlength{\emergencystretch}{1em}    % lets TeX loosen a line rather than overfill it
 \renewcommand{\topfraction}{0.85}     % lets a large figure (Fig. 2) stand at the top of a page
 \graphicspath{{figures/}}
-\hyphenation{RePAIR Fractura EquiMatch}  % names that must not be hyphenated
+\hyphenation{RePAIR Fractura RIVET}      % names that must not be hyphenated
 
 % Unnumbered bold heading on a line of its own inside a section, as for the
 % three pillars in the introduction. A macro rather than \paragraph, which
@@ -30,14 +30,13 @@
 
 % Placeholders that still need a value; they print in red until filled.
 \newcommand{\todo}[1]{\textcolor{red}{[#1]}}
-\newcommand{\method}{EquiMatch}       % the method's name (placeholder): change it here only
+\newcommand{\method}{RIVET}           % the method's name: change it here only
 \newcommand{\gpu}{NVIDIA RTX~PRO~6000} % the released run's one GPU (Blackwell, 96 GB)
 \newcommand{\vram}{\todo{XX\,GB}}     % optional: its peak training memory (unused so far)
 \providecommand{\keywords}[1]{\par\medskip\noindent\textbf{Keywords:} #1}
 
-\title{Equivariance Instead of Scale:\\
-       Lightweight Fracture Reassembly\\
-       by Learning What Matches}   % working title
+\title{\method{}: Rotation-Invariant Vertex Descriptors\\
+       for Lightweight 3D Fracture Reassembly}
 \author{\todo{Authors}}
 \date{}
 

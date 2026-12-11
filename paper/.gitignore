@@ -10,3 +10,11 @@ build/
 *.synctex.gz
 figures/overview_paths.svg
 figures/src/__pycache__/
+# Figure 1: GARF's panels are its figure content, rebuilt locally by
+# figures/src/teaser/extract_garf_panels.py from GARF's paper; only our cells are committed.
+figures/teaser/*_jigsaw.png
+figures/teaser/*_pfpp.png
+figures/teaser/*_garf.png
+figures/teaser/*_gt.png
+figures/src/teaser/lib
+figures/src/teaser/work/
