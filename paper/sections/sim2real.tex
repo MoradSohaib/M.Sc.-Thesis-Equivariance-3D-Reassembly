@@ -30,20 +30,6 @@
 % 62% after remeshing, RMS move 0.0030, largest 0.0078).
 \section{Training for Scanned Fractures}\label{sec:sim2real}
 
-% Fig. scans (figures/src/prepare_scans_data.py, make_scans.py): face-on break
-% vertices of the cat 81369_sf mode_7 (stored), Fantastic Breaks 00002
-% (remeshed 0.0075) and Fractura limb6 (0.015); cuts across the same breaks;
-% raw and prepared median edge lengths from the conversion summaries (27
-% Fractura real, 18 pig bones, 93 Fractura synthetic, 2 Fantastic Breaks) and
-% 60 held-out Breaking Bad objects as stored.
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{scans}
-  \caption{How scanned breaks differ from simulated ones, and the training step
-    that imitates each difference. Blue and red: the two sides of one break.}
-  \label{fig:scans}
-\end{figure}
-
 \begin{sidewaysfigure}
   \centering
   \includegraphics[width=\linewidth]{augment}
@@ -60,10 +46,10 @@ a break share every vertex and every triangle. Scanned fragments are meshed one
 at a time. In the real fragments of Fractura~\cite{li2025garf} and in Fantastic
 Breaks~\cite{lamb2023fantasticbreaks}, the vertices of the two sides of a break
 therefore never coincide, and in Fractura the two sides also stand apart in
-the assembled pose, by an amount that varies from object to object
-(Fig.~\ref{fig:scans}, top). The surfaces also differ through lost material,
-smoothing and scanner noise. Scans are moreover meshed far more finely than
-the simulated objects (Fig.~\ref{fig:scans}, bottom). A network trained on
+the assembled pose, by an amount that varies from object to object. The
+surfaces also differ through lost material, smoothing and scanner noise. Scans
+are moreover meshed far more finely than the simulated objects. A network
+trained on
 stored objects can therefore learn the tessellation instead of the shape. An
 earlier model of ours, trained on stored objects with exact twins as positives,
 shows the risk: on 29 synthetic bone scenes, its part accuracy fell from 0.659
@@ -105,8 +91,7 @@ An intra-fragment layer reaches one ring of the mesh (Sec.~\ref{sec:intra}), so
 the receptive field in world units is the number of layers times the edge
 length. Breaking Bad's simulated meshes have long, thin triangles, while scans
 are meshed evenly and much more finely. Remeshed to one edge length,
-which for a scan is a downsampling, both are seen at one scale
-(Fig.~\ref{fig:scans}, bottom).
+which for a scan is a downsampling, both are seen at one scale.
 
 On the figurine of Fig.~\ref{fig:augment}, remeshing leaves almost none of one
 fragment's break vertices on a vertex of the other fragment, against all of

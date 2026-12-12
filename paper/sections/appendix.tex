@@ -7,7 +7,7 @@
 % Sources: test-set counts as in Table tab:cross; break sources, piece ranges
 % and edge lengths from the conversion summaries (scripts.convert_external
 % CSVs: fractura_real 27, bone_real 18, bone_synthetic, fantastic_breaks) and
-% 60 Breaking Bad objects as stored (figures/src/prepare_scans_data.py);
+% 60 Breaking Bad objects as stored;
 % settings from the released configuration (config_model_v4) and V8's
 % constants (assembly/rotation.py, placement.py, scoring.py); per-category
 % results from the dossier's epoch-339 evaluation (assembly_by_category);
@@ -57,7 +57,7 @@ components dropped and inconsistently oriented faces flipped. Each fragment is
 then remeshed on its own, isotropically, to the edge length of
 Table~\ref{tab:sets}. For the scans this is a downsampling: a Fractura bone
 arrives with up to $1.5$ million faces and an edge of less than 0.001 of its
-length (Fig.~\ref{fig:scans}). Each set's edge length was fixed once, from a
+length. Each set's edge length was fixed once, from a
 sweep at an earlier checkpoint (Sec.~\ref{sec:results}).
 
 \section{Implementation details}\label{app:impl}
@@ -198,8 +198,8 @@ thin or flat and have many pieces per assembly: Plate, Ring and Spoon.
 \end{figure}
 
 \subsection{More scanned objects}
-Figure~\ref{fig:more} adds four scanned objects to those of
-Fig.~\ref{fig:teaser}. \method{} reassembles the first pig bone. On the second
+Figure~\ref{fig:more} shows four scanned objects from Fractura and Fantastic
+Breaks. \method{} reassembles the first pig bone. On the second
 pig bone and on Fractura's vertebra, one fragment ends up turned far from its
 true pose, as the analysis of Sec.~\ref{sec:analysis} leads one to expect for
 independently scanned breaks. The Fantastic Breaks object fails although its

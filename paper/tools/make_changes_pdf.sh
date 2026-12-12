@@ -41,11 +41,29 @@ latexdiff --flatten --type=UNDERLINE --graphics-markup=new-only \
   --config="PICTUREENV=(?:picture|DIFnomarkup|figuregrid|tabular)[\w\d*@]*" \
   "$old/main.tex" "$new/main.tex" > "$new/changes.tex"
 
-# A note on the first page saying what is compared with what.
+# A note on the first page saying what is compared with what. Removed float content above a
+# caption is dropped: a figure whose layout changed (Fig. 1 was one image with column titles in
+# boxes) would otherwise set its struck-out titles beside the new grid, too wide for the page.
 python3 - "$new/changes.tex" "$base" <<'PY'
-import sys
+import re, sys
 path, base = sys.argv[1:3]
 text = open(path).read()
+
+
+def new_form(match):
+    body = match.group(0)
+    cut = body.find("\\caption")
+    head, tail = (body, "") if cut < 0 else (body[:cut], body[cut:])
+    return re.sub(r"\\DIFdelbeginFL.*?\\DIFdelendFL", "", head, flags=re.S) + tail
+
+
+text = re.sub(r"\\begin\{(figure\*?)\}.*?\\end\{\1\}", new_form, text, flags=re.S)
+# Marked-up captions are longer: let a tall figure take more of a page, or a page of its own,
+# rather than drift to the end of the document.
+text = re.sub(r"\\begin\{(figure\*?|table\*?)\}\[([^\]p]*)\]", r"\\begin{\1}[\2p]", text)
+text = text.replace("\\begin{document}", "\\renewcommand{\\topfraction}{0.9}"
+                    "\\renewcommand{\\textfraction}{0.07}\\renewcommand{\\floatpagefraction}{0.6}\n"
+                    "\\begin{document}", 1)
 note = (r"\noindent\fbox{\parbox{\linewidth}{\small Tracked changes since the first complete "
         r"draft (commit " + base + r"). Removed text is \textcolor{red}{red and struck out}; "
         r"added text is \textcolor{blue}{blue and underlined}. Changed tables and figure "

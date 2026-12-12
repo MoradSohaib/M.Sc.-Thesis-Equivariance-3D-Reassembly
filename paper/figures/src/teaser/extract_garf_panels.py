@@ -5,7 +5,8 @@ losslessly, and their positions on the page (pdfplumber) tell which row and colu
 PuzzleFusion++ cup is two smaller images inside its cell; they are composited at their offsets.
 
 usage: python3 -I extract_garf_panels.py GARF.pdf OUTDIR
-writes OUTDIR/<object>_<row>.png, object in tube bowl cup mug plate cat, row in jigsaw pfpp garf gt.
+writes OUTDIR/<object>_<row>.png, object in tube bowl cup mug plate cat bust rib hip vertebra,
+row in jigsaw pfpp garf gt.
 These panels are GARF's figure content: they are not committed (see paper/.gitignore).
 """
 import subprocess
@@ -19,7 +20,8 @@ from PIL import Image
 pdf, out = sys.argv[1], Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 PAGE = 5
-COLUMNS = {87.46: "tube", 133.57: "bowl", 179.69: "cup", 225.86: "mug", 272.02: "plate", 318.13: "cat"}
+COLUMNS = {87.46: "tube", 133.57: "bowl", 179.69: "cup", 225.86: "mug", 272.02: "plate", 318.13: "cat",
+           364.25: "bust", 410.36: "rib", 456.48: "hip", 502.59: "vertebra"}
 ROWS = {62.49: "jigsaw", 98.91: "pfpp", 136.44: "garf", 171.89: "gt"}
 CELL_PT = 76.51                                     # a 440-pixel panel on the page, in points
 

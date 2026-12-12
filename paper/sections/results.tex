@@ -108,24 +108,20 @@ PuzzleFusion++ fall below 50\%.
 
 % Fig. 1 scenes and our errors (public best.pt, epoch 256 as stored; TODO:
 % re-check with epoch 339): every fragment of more than 20 vertices is within
-% 2 degrees; the misplaced ones have 6 (mug), 10 (cup), 6 and 8 (bowl), 20
-% (plate), and 8, 10 and 12 (cat) vertices; the tube has none. GARF's own
-% panels show gaps or offsets on all five everyday objects, not on the cat.
-% The last three columns: Fractura synthetic pig bone (6 pieces, all within
-% 1.6 deg), Fantastic Breaks 00003 (2 pieces, 2.2 deg) and Fractura's
-% narrow_bottle4 (4 pieces, up to 12.8 deg, all within the PA threshold).
-Figure~\ref{fig:teaser} shows six of the assemblies in GARF's
-Fig.~4~\cite{li2025garf}, five held-out everyday objects and an artifact,
+% 3 degrees (all but one within 2; the bust's 129-vertex fragment: 2.7); the
+% misplaced ones have 6 (mug), 10 (cup), 6 and 8 (bowl), 20 (plate), 8, 10
+% and 12 (cat) and 18 (bust) vertices; the tube has none. GARF's own panels
+% show gaps or offsets on all five everyday objects, not on the two artifacts.
+Figure~\ref{fig:teaser} shows seven of the assemblies in GARF's
+Fig.~4~\cite{li2025garf}, five held-out everyday objects and two artifacts,
 with our renders in GARF's views and fragment colours. Jigsaw and
 PuzzleFusion++ leave fragments scattered or misplaced, and GARF reassembles
-the cat but leaves visible gaps or offsets on all five everyday objects.
-\method{}, trained on one GPU and on everyday objects only, places every
-visible fragment of the six objects, the artifact included. Its only errors
-are slivers of at most 20 vertices, too small to see. As in
+the two artifacts but leaves visible gaps or offsets on all five everyday
+objects. \method{}, trained on one GPU and on everyday objects only, places
+every visible fragment of the seven objects, the artifacts included. Its only
+errors are slivers of at most 20 vertices, too small to see. As in
 Table~\ref{tab:bb}, these are stored objects, whose two sides of each break
-share vertices. The last three columns show the same model on a simulated
-bone from Fractura, a Fantastic Breaks object and a scanned ceramic from
-Fractura, for which GARF shows no result.
+share vertices.
 
 \begin{table}[t]
   \centering\scriptsize
