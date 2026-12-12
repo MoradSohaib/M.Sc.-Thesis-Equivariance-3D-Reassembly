@@ -1,0 +1,67 @@
+\documentclass[twoside]{report}
+
+% The template's style (Boostan) is not part of the template: it is read from \MyPath when it is
+% there, and from Style/Boostan-Lite.tex, a stand-in that defines what this thesis uses, otherwise.
+\newcommand{\RootPath}{../../../}
+\newcommand{\MyPath}{\RootPath Boostan/tex/}
+
+\usepackage{adjustbox}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+\IfFileExists{\MyPath Boostan-Thesis.tex}{\input{\MyPath Boostan-Thesis}}{\input{Style/Boostan-Lite}}
+
+% The method's name, as it appears in the text.
+\newcommand{\method}{\lr{RIVET}}
+
+%واژه‌های خود را در فایل words وارد کنید، و در ضمن اختصارات را نیز در abbre وارد کنید.
+\input{./ETC/words}
+\input{./ETC/abbre}
+
+\title{بازچینی سبک اشیای شکسته سه‌بعدی با توصیفگرهای رأسی ناوردا به دوران}
+\faculity{دانشکده ...............}
+\group{گروه ...............}
+\author{}
+\authorCode{}
+\forwhat{پایان‌نامه کارشناسی ارشد}
+\field{در رشته ...............}
+\logofile{Logo/Fa}
+\logoScale{0.25\linewidth}
+\supervisor{}
+\date{آذر ۱۴۰۵}
+
+\graphicspath{{./Pic/}}
+
+\begin{document}
+\pagenumbering{gobble}
+\thesisStyleO
+\newpage
+\Godpage
+\newpage
+\input{./ETC/sign}
+\input{./ETC/taahod}
+\input{./ETC/taghdim}
+\input{Chapters/Abstract/Fa.tex}
+
+\clearpage
+\pagenumbering{alph}
+\tableofcontents
+\listoffigures
+\listoftables
+\printabbreviation
+\pagenumbering{arabic}
+
+\pagestyle{mystyle}
+\input{Chapters/Introduction}
+\input{Chapters/Concepts}
+\input{Chapters/RelatedWorks}
+\input{Chapters/Approach}
+\input{Chapters/Results}
+\input{Chapters/Conclusion}
+
+\bibliography{ETC/library}
+\printglossary
+
+\input{Chapters/Abstract/En.tex}
+\input{Chapters/Titles/English.tex}
+\end{document}

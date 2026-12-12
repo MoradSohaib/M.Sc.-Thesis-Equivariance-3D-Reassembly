@@ -1,0 +1,19 @@
+# LaTeX build output
+build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.xdv
+# GARF's figure panels (its paper's content), rebuilt locally; only our cells are committed
+Pic/Teaser/*_jigsaw.png
+Pic/Teaser/*_pfpp.png
+Pic/Teaser/*_garf.png
+Pic/Teaser/*_gt.png

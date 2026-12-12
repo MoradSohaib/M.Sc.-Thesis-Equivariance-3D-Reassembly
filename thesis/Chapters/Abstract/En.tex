@@ -1,0 +1,28 @@
+\clearpage
+\thispagestyle{empty}
+\begin{latin}
+\section*{Abstract}
+3D fracture reassembly recovers the pose of every fragment of a broken object, with applications from
+cultural-heritage restoration to orthopaedic surgery. Optimisation-based pipelines need no training but depend
+on clean breaks or on strong shape priors such as axial symmetry. Current learning-based methods are large
+generative models that learn rotation robustness from augmented data and take several high-end GPUs and days
+to train. This thesis proposes RIVET, a lightweight framework that trains on a single GPU. It builds rotation
+equivariance into the network, learns only what is needed for matching, and leaves the poses to classical
+geometry. On each fragment's mesh, an exactly SO(3)-equivariant Vector-Neuron graph attention network computes
+vertex descriptors that do not change when the fragment rotates, trained contrastively to agree across a
+break. A fracture head selects the break surface, and a memory-efficient cross-fragment attention layer lets
+fragments share features that describe their shape but not their pose. RANSAC, the Kabsch algorithm and a
+robust least-squares solve then place every fragment. Because the architecture handles fragment rotations,
+training needs no rotation augmentation, and augmentation addresses changes to the fragments themselves:
+each fragment is remeshed and its break is perturbed. Trained only on simulated fractures of Breaking Bad's
+everyday objects, the model is evaluated without fine-tuning on held-out objects, unseen artifacts,
+simulated bone fractures and real scans. On held-out objects and simulated bones, it comes close to the
+accuracy of much larger models. A layer-by-layer analysis shows that what decides transfer to real scans is
+whether the two sides of a break are the same surface, not whether the fracture is real. These results
+suggest that built-in symmetry can substitute for model scale.
+
+\vskip 5mm
+\noindent\textbf{Keywords}:
+3D fracture reassembly, SO(3) equivariance, Vector Neurons, graph attention, vertex descriptors,
+geometric registration
+\end{latin}
