@@ -17,7 +17,9 @@
 #   plate everyday Mirror/65a34810e74a58ab35836c728d324152 mode_8
 #   cat   artifact 81369_sf mode_7
 #   bust  artifact 75654_sf mode_18
-# Its three Fractura synthetic bones are not in the released Fractura files, so they are left out.
+# Its three Fractura synthetic bones are not in the released Fractura files (nor in the bone folder
+# GARF's README links, which holds the same files, or in its repository's demo gallery), so they
+# are left out.
 # cams/*.json hold the cameras fitted to GARF's ground-truth panels (fit_camera.py; the cup was
 # pinned to azimuth -90, elevation 20, the view of the others, as its silhouette is round).
 set -euo pipefail
