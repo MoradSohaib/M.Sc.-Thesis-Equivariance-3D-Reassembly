@@ -6,6 +6,7 @@
 #   BB    a Breaking Bad root holding the volume-constrained everyday and artifact subsets
 #   CKPT  our checkpoint (the figure used the public best.pt; re-run with the final one)
 #   GARF  GARF's paper (arXiv 2504.05400), whose page 5 holds its Fig. 4
+#   DOSSIER_DUMPS  the dossier's data/renders folder (prediction dumps of scanned scenes)
 #
 # Which scenes: GARF colours fragment k of a pattern (file order) with colour k of the palette
 # in garf_palette.py. Under that rule the six panels match these volume-constrained patterns:
@@ -17,6 +18,10 @@
 #   cat   artifact 81369_sf mode_7
 # cams/*.json hold the cameras fitted to GARF's ground-truth panels (fit_camera.py; the cup was
 # pinned to azimuth -90, elevation 20, the view of the others, as its silhouette is round).
+# The last three columns (bone, fb, ceramic) show objects GARF draws no panel for: a Fractura
+# synthetic pig bone, Fantastic Breaks 00003 and Fractura's narrow_bottle4, from the dossier's
+# prediction dumps (DOSSIER_DUMPS: syn_pig4.npz, fb_00003.npz, cer_bottle4.npz), framed by
+# frame_camera.py at azimuth 30, elevation 20 (cams/bone.json, fb.json, ceramic.json).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=${WORK:-$here/work}
@@ -43,7 +48,11 @@ python3 "$here/prepare_jobs.py" "$d/Cup_fc035f7d732166b97b6fd5468f603b31_mode_15
 python3 "$here/prepare_jobs.py" "$d/Mug_1ea9ea99ac8ed233bf355ac8109b9988_mode_10.npz" "$here/cams/mug.json" mug "$j"
 python3 "$here/prepare_jobs.py" "$d/Mirror_65a34810e74a58ab35836c728d324152_mode_8.npz" "$here/cams/plate.json" plate "$j"
 python3 "$here/prepare_jobs.py" "$d/81369_sf_mode_7.npz" "$here/cams/cat.json" cat "$j"
-node "$here/render.mjs" "$j" "$work/renders" 2 tube_ours bowl_ours cup_ours mug_ours plate_ours cat_ours
+for pair in bone:syn_pig4 fb:fb_00003 ceramic:cer_bottle4; do
+  python3 "$here/prepare_jobs.py" "$DOSSIER_DUMPS/${pair#*:}.npz" "$here/cams/${pair%%:*}.json" "${pair%%:*}" "$j"
+done
+node "$here/render.mjs" "$j" "$work/renders" 2 tube_ours bowl_ours cup_ours mug_ours plate_ours cat_ours \
+  bone_ours bone_gt fb_ours fb_gt ceramic_ours ceramic_gt
 
 # 4. The cells LaTeX reads (figures/teaser): GARF's four rows and ours, one crop box per object
 python3 -I "$here/make_cells.py" "$work/garf" "$work/renders" "$here/../../teaser"

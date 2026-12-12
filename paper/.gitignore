@@ -18,3 +18,7 @@ figures/teaser/*_garf.png
 figures/teaser/*_gt.png
 figures/src/teaser/lib
 figures/src/teaser/work/
+# ...except the ground truths we render ourselves (no GARF panel exists for these objects)
+!figures/teaser/bone_gt.png
+!figures/teaser/fb_gt.png
+!figures/teaser/ceramic_gt.png

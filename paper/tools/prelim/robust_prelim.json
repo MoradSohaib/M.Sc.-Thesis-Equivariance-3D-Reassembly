@@ -1,0 +1,1650 @@
+{
+ "checkpoint_epoch": 256,
+ "rows": [
+  {
+   "scene": "everyday_compressed/everyday_compressed/BeerBottle/6da7fa9722b2a12d195232a03d04563a/fractured_13",
+   "category": "BeerBottle",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.22333449531697863,
+    "geodesic_deg": 0.38680493912446945,
+    "rmse_t": 0.0004967946624823639,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.23272209789159062,
+    "geodesic_deg": 0.4031560138802179,
+    "rmse_t": 0.00034992246935549974,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.2890022341112848,
+    "geodesic_deg": 0.5005644038782362,
+    "rmse_t": 0.0006731710935607276,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bottle/109d55a137c042f5760315ac3bf2c13e/fractured_57",
+   "category": "Bottle",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.25012702984606294,
+    "geodesic_deg": 0.43345159822153445,
+    "rmse_t": 0.00019016892821526217,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.14464578164849506,
+    "geodesic_deg": 0.25051284304763294,
+    "rmse_t": 0.00018617363285712072,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.18197789822270985,
+    "geodesic_deg": 0.31518578406849196,
+    "rmse_t": 0.00033666550256866175,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bottle/15787789482f045d8add95bf56d3d2fa/mode_10",
+   "category": "Bottle",
+   "pieces": 13,
+   "complete": {
+    "part_accuracy": 0.3333333333333333,
+    "euler_rmse_deg": 57.9672114579155,
+    "geodesic_deg": 87.7088796149415,
+    "rmse_t": 0.14532971954563692,
+    "fragments": 13
+   },
+   "missing": {
+    "part_accuracy": 0.1111111111111111,
+    "euler_rmse_deg": 68.24946725136392,
+    "geodesic_deg": 96.42403729019706,
+    "rmse_t": 0.2850061346274732,
+    "fragments": 10
+   },
+   "missing_removed": 3,
+   "extra": {
+    "part_accuracy": 0.3333333333333333,
+    "euler_rmse_deg": 57.977877175752866,
+    "geodesic_deg": 87.72735480814788,
+    "rmse_t": 0.15562123652229368,
+    "fragments": 13
+   },
+   "extra_added": 3
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bottle/776502db6e2e680e5e4f0d37557f3953/mode_18",
+   "category": "Bottle",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.15678274680737153,
+    "geodesic_deg": 0.27183759960831744,
+    "rmse_t": 0.0001616277783170335,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.19880098124923753,
+    "geodesic_deg": 0.34467328234809474,
+    "rmse_t": 0.00026486628987439927,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.28289655318737456,
+    "geodesic_deg": 0.48970495805749603,
+    "rmse_t": 0.0003406028180351321,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bottle/8cd9b10f611ac28e866a1445c8fba9da/fractured_14",
+   "category": "Bottle",
+   "pieces": 7,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.6757520137390276,
+    "geodesic_deg": 1.1696793928760758,
+    "rmse_t": 0.0014824785400860557,
+    "fragments": 7
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.0227795297018407,
+    "geodesic_deg": 1.7705906442589587,
+    "rmse_t": 0.001682911892762088,
+    "fragments": 6
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.1003743197901976,
+    "geodesic_deg": 1.9038913871816259,
+    "rmse_t": 0.0021562049503985564,
+    "fragments": 7
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bottle/8cd9b10f611ac28e866a1445c8fba9da/mode_19",
+   "category": "Bottle",
+   "pieces": 15,
+   "complete": {
+    "part_accuracy": 0.5714285714285714,
+    "euler_rmse_deg": 37.54833074457172,
+    "geodesic_deg": 54.03046073348163,
+    "rmse_t": 0.08435600919646846,
+    "fragments": 15
+   },
+   "missing": {
+    "part_accuracy": 0.36363636363636365,
+    "euler_rmse_deg": 61.28192867342744,
+    "geodesic_deg": 84.90068077568678,
+    "rmse_t": 0.0861581751245969,
+    "fragments": 12
+   },
+   "missing_removed": 3,
+   "extra": {
+    "part_accuracy": 0.5,
+    "euler_rmse_deg": 44.9585401335473,
+    "geodesic_deg": 64.36389136368261,
+    "rmse_t": 0.06113074382775612,
+    "fragments": 15
+   },
+   "extra_added": 3
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bottle/c5eb3234b73037562825656dc457df78/mode_5",
+   "category": "Bottle",
+   "pieces": 9,
+   "complete": {
+    "part_accuracy": 0.375,
+    "euler_rmse_deg": 69.96492543058994,
+    "geodesic_deg": 103.58672068669773,
+    "rmse_t": 0.27775683534740536,
+    "fragments": 9
+   },
+   "missing": {
+    "part_accuracy": 0.16666666666666666,
+    "euler_rmse_deg": 99.71790452064596,
+    "geodesic_deg": 135.69351720009897,
+    "rmse_t": 0.24560967987585713,
+    "fragments": 7
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 0.375,
+    "euler_rmse_deg": 69.96943534796327,
+    "geodesic_deg": 103.5945368033173,
+    "rmse_t": 0.07873116885859949,
+    "fragments": 9
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bottle/cd418bf69c286701e301960cce35ab79/mode_14",
+   "category": "Bottle",
+   "pieces": 11,
+   "complete": {
+    "part_accuracy": 0.7,
+    "euler_rmse_deg": 25.324340883194935,
+    "geodesic_deg": 38.70590985564312,
+    "rmse_t": 0.025248493998759624,
+    "fragments": 11
+   },
+   "missing": {
+    "part_accuracy": 0.5,
+    "euler_rmse_deg": 53.288115539757506,
+    "geodesic_deg": 78.26766224759217,
+    "rmse_t": 0.06032480342695446,
+    "fragments": 9
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 0.7,
+    "euler_rmse_deg": 25.36565295321475,
+    "geodesic_deg": 38.77751092684649,
+    "rmse_t": 0.033982230519151765,
+    "fragments": 11
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bottle/d74bc917899133e080c257afea181fa2/fractured_53",
+   "category": "Bottle",
+   "pieces": 7,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.462625081229025,
+    "geodesic_deg": 0.8011224382640912,
+    "rmse_t": 0.0006058280139039975,
+    "fragments": 7
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.536577799150273,
+    "geodesic_deg": 0.9293027059097622,
+    "rmse_t": 0.0009044706226011041,
+    "fragments": 6
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.521623832004687,
+    "geodesic_deg": 0.903082213833259,
+    "rmse_t": 0.0006598156774240059,
+    "fragments": 7
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bottle/d851cbc873de1c4d3b6eb309177a6753/fractured_75",
+   "category": "Bottle",
+   "pieces": 7,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.3228343768249734,
+    "geodesic_deg": 0.5591481126165971,
+    "rmse_t": 0.0003793080658891926,
+    "fragments": 7
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.31994643571547343,
+    "geodesic_deg": 0.5543669438956342,
+    "rmse_t": 0.00035070785312026,
+    "fragments": 6
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.2552130386439824,
+    "geodesic_deg": 0.4420487425166399,
+    "rmse_t": 0.00027691869834482616,
+    "fragments": 7
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bottle/e593aa021f3fa324530647fc03dd20dc/mode_8",
+   "category": "Bottle",
+   "pieces": 14,
+   "complete": {
+    "part_accuracy": 0.38461538461538464,
+    "euler_rmse_deg": 59.58496267178614,
+    "geodesic_deg": 83.84096447581217,
+    "rmse_t": 0.11861367299343653,
+    "fragments": 14
+   },
+   "missing": {
+    "part_accuracy": 0.1,
+    "euler_rmse_deg": 75.22011575049055,
+    "geodesic_deg": 117.56597268300126,
+    "rmse_t": 0.18487622355557914,
+    "fragments": 11
+   },
+   "missing_removed": 3,
+   "extra": {
+    "part_accuracy": 0.3076923076923077,
+    "euler_rmse_deg": 59.617407947552536,
+    "geodesic_deg": 83.89717951477722,
+    "rmse_t": 0.15543986298044354,
+    "fragments": 14
+   },
+   "extra_added": 3
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bowl/6a772d12b98ab61dc26651d9d35b77ca/fractured_17",
+   "category": "Bowl",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.5097267860825742,
+    "geodesic_deg": 0.8843187809643759,
+    "rmse_t": 0.00038209810323049825,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 3.2503805102383754,
+    "geodesic_deg": 5.735770103416484,
+    "rmse_t": 0.0019177481490702862,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.7035015572301194,
+    "geodesic_deg": 1.2199534828655716,
+    "rmse_t": 0.00043853028672595067,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Bowl/960c5c5bff2d3a4bbced73c51e99f8b2/fractured_31",
+   "category": "Bowl",
+   "pieces": 6,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.1489315007871843,
+    "geodesic_deg": 1.9899993706209442,
+    "rmse_t": 0.0009894823333807894,
+    "fragments": 6
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.46364335082516644,
+    "geodesic_deg": 0.8034258412164147,
+    "rmse_t": 0.0005271371013252292,
+    "fragments": 5
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.2268844256992777,
+    "geodesic_deg": 2.1249718504152417,
+    "rmse_t": 0.0012798609757015932,
+    "fragments": 6
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Cookie/e1bc84ee7b9ef7f331999dc8823fe0d/mode_16",
+   "category": "Cookie",
+   "pieces": 17,
+   "complete": {
+    "part_accuracy": 0.8125,
+    "euler_rmse_deg": 18.45401967154425,
+    "geodesic_deg": 26.894917175745604,
+    "rmse_t": 0.04181313648165108,
+    "fragments": 17
+   },
+   "missing": {
+    "part_accuracy": 0.8461538461538461,
+    "euler_rmse_deg": 18.698586883519955,
+    "geodesic_deg": 32.44652489756316,
+    "rmse_t": 0.039694637781675576,
+    "fragments": 14
+   },
+   "missing_removed": 3,
+   "extra": {
+    "part_accuracy": 0.875,
+    "euler_rmse_deg": 18.554331932064716,
+    "geodesic_deg": 27.068696217725645,
+    "rmse_t": 0.02383653352117036,
+    "fragments": 17
+   },
+   "extra_added": 3
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Cup/29e8781a8f6fdf1f13323fc4d5700bec/fractured_48",
+   "category": "Cup",
+   "pieces": 6,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 9.09581185950172,
+    "geodesic_deg": 15.480587940095294,
+    "rmse_t": 0.0028181660455774546,
+    "fragments": 6
+   },
+   "missing": {
+    "part_accuracy": 0.25,
+    "euler_rmse_deg": 76.5896237734077,
+    "geodesic_deg": 116.96666485830826,
+    "rmse_t": 0.08562886349318061,
+    "fragments": 5
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 8.801589713697844,
+    "geodesic_deg": 14.969542305819752,
+    "rmse_t": 0.006397909498696505,
+    "fragments": 6
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Cup/4361d71e2fb5206b3db3d3acce75295/fractured_20",
+   "category": "Cup",
+   "pieces": 10,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 9.810571093608942,
+    "geodesic_deg": 17.32904429127078,
+    "rmse_t": 0.0100638126024866,
+    "fragments": 10
+   },
+   "missing": {
+    "part_accuracy": 0.8571428571428571,
+    "euler_rmse_deg": 23.652316418505357,
+    "geodesic_deg": 40.379977337287464,
+    "rmse_t": 0.013729946214661828,
+    "fragments": 8
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 6.758377889280244,
+    "geodesic_deg": 12.008143297437563,
+    "rmse_t": 0.004893638840819511,
+    "fragments": 10
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Cup/fc035f7d732166b97b6fd5468f603b31/mode_12",
+   "category": "Cup",
+   "pieces": 7,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 12.809887729399694,
+    "geodesic_deg": 23.79434317694695,
+    "rmse_t": 0.002781354221540387,
+    "fragments": 7
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 20.11048760817336,
+    "geodesic_deg": 35.76697444128792,
+    "rmse_t": 0.00194451199246891,
+    "fragments": 6
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 12.82414492428805,
+    "geodesic_deg": 23.819030069466432,
+    "rmse_t": 0.0022477890086385647,
+    "fragments": 7
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/DrinkingUtensil/55b2c3d4b6a4c0d4397cc4b7b847646e/mode_12",
+   "category": "DrinkingUtensil",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.08729683887006959,
+    "geodesic_deg": 0.15120691446019535,
+    "rmse_t": 0.00015843156393881213,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.0773241322326759,
+    "geodesic_deg": 0.13396649352406934,
+    "rmse_t": 0.0001695031705799277,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.0846422693615956,
+    "geodesic_deg": 0.1466048915936884,
+    "rmse_t": 0.00015382308132194674,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mirror/257fbf52b92e7679cc4cd6c58bd35c0c/fractured_57",
+   "category": "Mirror",
+   "pieces": 7,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.6698271691775384,
+    "geodesic_deg": 2.889050918919948,
+    "rmse_t": 0.0017151118285435786,
+    "fragments": 7
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.2094128460768312,
+    "geodesic_deg": 2.100861047700125,
+    "rmse_t": 0.001173800262836583,
+    "fragments": 6
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.4586470871473811,
+    "geodesic_deg": 2.524376362296494,
+    "rmse_t": 0.0012526662974390317,
+    "fragments": 7
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mirror/28f1c6c292c0190480360680c1602c7d/mode_7",
+   "category": "Mirror",
+   "pieces": 11,
+   "complete": {
+    "part_accuracy": 0.7,
+    "euler_rmse_deg": 33.90231988527276,
+    "geodesic_deg": 55.59867386013152,
+    "rmse_t": 0.05422584753689961,
+    "fragments": 11
+   },
+   "missing": {
+    "part_accuracy": 0.625,
+    "euler_rmse_deg": 43.55494252685123,
+    "geodesic_deg": 56.1163253059764,
+    "rmse_t": 0.07940569235754794,
+    "fragments": 9
+   },
+   "missing_removed": 2,
+   "extra_added": 0
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mirror/51feed1c1b21444828b4c5ec471dc963/fractured_70",
+   "category": "Mirror",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 3.468881676208943,
+    "geodesic_deg": 5.939577328050387,
+    "rmse_t": 0.002017052323815104,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 37.57595474387807,
+    "geodesic_deg": 62.825711089407115,
+    "rmse_t": 0.017152484904629454,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 4.6785998092319225,
+    "geodesic_deg": 8.022887930727542,
+    "rmse_t": 0.0014272671546373748,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mirror/65a34810e74a58ab35836c728d324152/mode_6",
+   "category": "Mirror",
+   "pieces": 10,
+   "complete": {
+    "part_accuracy": 0.7777777777777778,
+    "euler_rmse_deg": 30.129509277533593,
+    "geodesic_deg": 44.246636678270434,
+    "rmse_t": 0.06709923453189894,
+    "fragments": 10
+   },
+   "missing": {
+    "part_accuracy": 0.5714285714285714,
+    "euler_rmse_deg": 40.44731478791331,
+    "geodesic_deg": 55.903474767105095,
+    "rmse_t": 0.0706255227511899,
+    "fragments": 8
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 0.6666666666666666,
+    "euler_rmse_deg": 30.09477428844352,
+    "geodesic_deg": 44.18630245788947,
+    "rmse_t": 0.08180068739500704,
+    "fragments": 10
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mirror/a89028302dffd469b571d24e2980d466/fractured_14",
+   "category": "Mirror",
+   "pieces": 6,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.601095406684498,
+    "geodesic_deg": 2.7720597243887037,
+    "rmse_t": 0.001800256116628891,
+    "fragments": 6
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 5.080659933340859,
+    "geodesic_deg": 8.788314374639075,
+    "rmse_t": 0.009927158337968497,
+    "fragments": 5
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 2.113090543259379,
+    "geodesic_deg": 3.6657392210952153,
+    "rmse_t": 0.0007026869513120893,
+    "fragments": 6
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mirror/b5787ebfe1c5b31f68661782af60b711/mode_15",
+   "category": "Mirror",
+   "pieces": 15,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.4541979181098708,
+    "geodesic_deg": 2.51703061813022,
+    "rmse_t": 0.005002156835196636,
+    "fragments": 15
+   },
+   "missing": {
+    "part_accuracy": 0.6363636363636364,
+    "euler_rmse_deg": 39.16514432874828,
+    "geodesic_deg": 51.99306744238174,
+    "rmse_t": 0.08504761870998906,
+    "fragments": 12
+   },
+   "missing_removed": 3,
+   "extra": {
+    "part_accuracy": 0.7857142857142857,
+    "euler_rmse_deg": 4.560777174489872,
+    "geodesic_deg": 7.936907036179854,
+    "rmse_t": 0.03332874443697299,
+    "fragments": 15
+   },
+   "extra_added": 3
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mug/1ea9ea99ac8ed233bf355ac8109b9988/mode_16",
+   "category": "Mug",
+   "pieces": 6,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.12529706546660235,
+    "geodesic_deg": 0.21701176635774208,
+    "rmse_t": 0.00026116197103345746,
+    "fragments": 6
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.12726160268053138,
+    "geodesic_deg": 0.22031720507674404,
+    "rmse_t": 0.0003274335637009039,
+    "fragments": 5
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.16413206858453738,
+    "geodesic_deg": 0.2842531145184164,
+    "rmse_t": 0.0003287172969117059,
+    "fragments": 6
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mug/336122c3105440d193e42e2720468bf0/mode_10",
+   "category": "Mug",
+   "pieces": 6,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.09100892365601393,
+    "geodesic_deg": 0.15763602143514835,
+    "rmse_t": 0.00020772293722788574,
+    "fragments": 6
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.15614079379397494,
+    "geodesic_deg": 0.270426986176886,
+    "rmse_t": 0.0003909245852507301,
+    "fragments": 5
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.07968872795480503,
+    "geodesic_deg": 0.13803480592929593,
+    "rmse_t": 0.00022850283644137585,
+    "fragments": 6
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mug/37f56901a07da69dac6b8e58caf61f95/mode_17",
+   "category": "Mug",
+   "pieces": 11,
+   "complete": {
+    "part_accuracy": 0.9,
+    "euler_rmse_deg": 5.215980099145413,
+    "geodesic_deg": 9.128501647561684,
+    "rmse_t": 0.04665413263381161,
+    "fragments": 11
+   },
+   "missing": {
+    "part_accuracy": 0.875,
+    "euler_rmse_deg": 12.4094257788122,
+    "geodesic_deg": 19.23031444451631,
+    "rmse_t": 0.05908395598304437,
+    "fragments": 9
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 0.9,
+    "euler_rmse_deg": 5.444691400338657,
+    "geodesic_deg": 9.524796078435731,
+    "rmse_t": 0.05179775052231349,
+    "fragments": 11
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mug/5b0c679eb8a2156c4314179664d18101/mode_14",
+   "category": "Mug",
+   "pieces": 15,
+   "complete": {
+    "part_accuracy": 0.42857142857142855,
+    "euler_rmse_deg": 44.72780659085963,
+    "geodesic_deg": 68.88904253954513,
+    "rmse_t": 0.14462249731918764,
+    "fragments": 15
+   },
+   "missing": {
+    "part_accuracy": 0.2727272727272727,
+    "euler_rmse_deg": 57.00817637868703,
+    "geodesic_deg": 88.21198709828147,
+    "rmse_t": 0.1904690730099319,
+    "fragments": 12
+   },
+   "missing_removed": 3,
+   "extra": {
+    "part_accuracy": 0.42857142857142855,
+    "euler_rmse_deg": 44.77858439373971,
+    "geodesic_deg": 68.97788187908422,
+    "rmse_t": 0.10594504419433327,
+    "fragments": 15
+   },
+   "extra_added": 3
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mug/9ff8400080c77feac2ad6fd1941624c3/mode_12",
+   "category": "Mug",
+   "pieces": 7,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.2574481102968626,
+    "geodesic_deg": 0.44653903114245236,
+    "rmse_t": 0.00031422505197155115,
+    "fragments": 7
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.49980047407223527,
+    "geodesic_deg": 0.8659711606490406,
+    "rmse_t": 0.0008063675766992809,
+    "fragments": 6
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.32549375554295096,
+    "geodesic_deg": 0.5641503275580887,
+    "rmse_t": 0.00044735745743796664,
+    "fragments": 7
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Mug/ba10400c108e5c3f54e1b6f41fdd78a/mode_9",
+   "category": "Mug",
+   "pieces": 9,
+   "complete": {
+    "part_accuracy": 0.75,
+    "euler_rmse_deg": 24.507565158850607,
+    "geodesic_deg": 34.14098375084313,
+    "rmse_t": 0.04197018837449001,
+    "fragments": 9
+   },
+   "missing": {
+    "part_accuracy": 0.8333333333333334,
+    "euler_rmse_deg": 25.347357451135295,
+    "geodesic_deg": 35.3102702495773,
+    "rmse_t": 0.037474066513979415,
+    "fragments": 7
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 0.875,
+    "euler_rmse_deg": 24.702905137157845,
+    "geodesic_deg": 34.47807549389415,
+    "rmse_t": 0.028081772287130883,
+    "fragments": 9
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/PillBottle/81bbf3134d1ca27a58449bd132e3a3fe/mode_9",
+   "category": "PillBottle",
+   "pieces": 8,
+   "complete": {
+    "part_accuracy": 0.7142857142857143,
+    "euler_rmse_deg": 37.32829267118161,
+    "geodesic_deg": 53.41984046340675,
+    "rmse_t": 0.04314221468031524,
+    "fragments": 8
+   },
+   "missing": {
+    "part_accuracy": 0.6,
+    "euler_rmse_deg": 68.3295507132994,
+    "geodesic_deg": 95.47320404524858,
+    "rmse_t": 0.09397112096597114,
+    "fragments": 6
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 0.7142857142857143,
+    "euler_rmse_deg": 37.334898675603164,
+    "geodesic_deg": 53.43127980286658,
+    "rmse_t": 0.05079250749316825,
+    "fragments": 8
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Plate/9969f6178dcd67101c75d484f9069623/mode_7",
+   "category": "Plate",
+   "pieces": 10,
+   "complete": {
+    "part_accuracy": 0.6666666666666666,
+    "euler_rmse_deg": 35.31602584980855,
+    "geodesic_deg": 50.575347157581604,
+    "rmse_t": 0.05823148025117649,
+    "fragments": 10
+   },
+   "missing": {
+    "part_accuracy": 0.5714285714285714,
+    "euler_rmse_deg": 43.09840772049024,
+    "geodesic_deg": 69.8406695640077,
+    "rmse_t": 0.11116561418874524,
+    "fragments": 8
+   },
+   "missing_removed": 2,
+   "extra_added": 0
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Ring/2b0b9efff714f07883a2aadcb43f06a6/fractured_38",
+   "category": "Ring",
+   "pieces": 8,
+   "complete": {
+    "part_accuracy": 0.0,
+    "euler_rmse_deg": 80.46803869045368,
+    "geodesic_deg": 123.47242763063953,
+    "rmse_t": 0.27718899317530027,
+    "fragments": 8
+   },
+   "missing": {
+    "part_accuracy": 0.2,
+    "euler_rmse_deg": 70.68200919146216,
+    "geodesic_deg": 115.51329255907373,
+    "rmse_t": 0.0823412494144538,
+    "fragments": 6
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 0.0,
+    "euler_rmse_deg": 80.46803869045368,
+    "geodesic_deg": 123.47242763063953,
+    "rmse_t": 0.15279593661888183,
+    "fragments": 8
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Statue/5843ac18799f8970f9fced92afcb9866/fractured_60",
+   "category": "Statue",
+   "pieces": 9,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.9765473354578836,
+    "geodesic_deg": 1.6909712485724664,
+    "rmse_t": 0.0006720057116343091,
+    "fragments": 9
+   },
+   "missing": {
+    "part_accuracy": 0.6666666666666666,
+    "euler_rmse_deg": 41.32092835052877,
+    "geodesic_deg": 67.2134479676601,
+    "rmse_t": 0.03541855921854472,
+    "fragments": 7
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.7431775576070389,
+    "geodesic_deg": 1.2886801250790028,
+    "rmse_t": 0.0005653571581294636,
+    "fragments": 9
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/ToyFigure/29a37eb86f4677163f6b1b708c713b4a/fractured_28",
+   "category": "ToyFigure",
+   "pieces": 12,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.0884048827047959,
+    "geodesic_deg": 1.8875688394584798,
+    "rmse_t": 0.0028838938658088094,
+    "fragments": 12
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.1325264627252518,
+    "geodesic_deg": 1.9625510881868793,
+    "rmse_t": 0.0017377086267846816,
+    "fragments": 10
+   },
+   "missing_removed": 2,
+   "extra_added": 0
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/ToyFigure/2acb67458c17af08c4b494041bc63422/mode_13",
+   "category": "ToyFigure",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.49114711111409953,
+    "geodesic_deg": 0.851163877046403,
+    "rmse_t": 0.0010926114154814208,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.25087179083598987,
+    "geodesic_deg": 0.4346364024030766,
+    "rmse_t": 0.0012602972092061312,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.5026537536875545,
+    "geodesic_deg": 0.8709824651641369,
+    "rmse_t": 0.001041828241483256,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/ToyFigure/312b9ddf2e3d343277e21aa92afd81b0/fractured_70",
+   "category": "ToyFigure",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 3.995305445232281,
+    "geodesic_deg": 7.1143928735278275,
+    "rmse_t": 0.004209286771820619,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 26.110749556656547,
+    "geodesic_deg": 31.039650460119812,
+    "rmse_t": 0.018280430959720585,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 4.04911167988722,
+    "geodesic_deg": 6.962170404747504,
+    "rmse_t": 0.004375372166402026,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/ToyFigure/7cc11810eaa479e177e21aa92afd81b0/fractured_47",
+   "category": "ToyFigure",
+   "pieces": 6,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 2.3070081917874314,
+    "geodesic_deg": 3.9594245579507175,
+    "rmse_t": 0.0022086827301544517,
+    "fragments": 6
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.324348737799833,
+    "geodesic_deg": 2.2914020213548167,
+    "rmse_t": 0.0013475453435419548,
+    "fragments": 5
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.9530149151553433,
+    "geodesic_deg": 3.3540144305959956,
+    "rmse_t": 0.001939873494293666,
+    "fragments": 6
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/ToyFigure/7f691e0ea1e529a83a26deafa9169642/fractured_40",
+   "category": "ToyFigure",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.5152744879275224,
+    "geodesic_deg": 2.6277023927537853,
+    "rmse_t": 0.002672358199639494,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 0.3333333333333333,
+    "euler_rmse_deg": 68.97969230718057,
+    "geodesic_deg": 115.07627531671046,
+    "rmse_t": 0.08933516639131278,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.0611845200673642,
+    "geodesic_deg": 1.8391730808555602,
+    "rmse_t": 0.002629666774764133,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/ToyFigure/a56419bd8118099593b55327c66a07aa/mode_9",
+   "category": "ToyFigure",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.21100720367958956,
+    "geodesic_deg": 0.365368467537353,
+    "rmse_t": 0.0005071212688060775,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.22679804894528927,
+    "geodesic_deg": 0.392766318295525,
+    "rmse_t": 0.0006314988362792851,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra_added": 0
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/ToyFigure/a9a30b2fa20f1f86f480a828067a44a2/mode_16",
+   "category": "ToyFigure",
+   "pieces": 11,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.2706405467915164,
+    "geodesic_deg": 0.4688405163600393,
+    "rmse_t": 0.0007862891535638322,
+    "fragments": 11
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.3587285255493315,
+    "geodesic_deg": 0.621785319543819,
+    "rmse_t": 0.0008581211301699057,
+    "fragments": 9
+   },
+   "missing_removed": 2,
+   "extra_added": 0
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/1b370d5326cb7da75318625c74026d6/mode_11",
+   "category": "Vase",
+   "pieces": 10,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 9.941415830168975,
+    "geodesic_deg": 11.278711556795985,
+    "rmse_t": 0.002092553796536698,
+    "fragments": 10
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 15.364837406976887,
+    "geodesic_deg": 26.17758571971442,
+    "rmse_t": 0.004977113058733434,
+    "fragments": 8
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 0.8888888888888888,
+    "euler_rmse_deg": 9.782180533929484,
+    "geodesic_deg": 11.005232990552175,
+    "rmse_t": 0.03893047725910376,
+    "fragments": 10
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/23f305e2ca3a3007ee106795de609335/mode_13",
+   "category": "Vase",
+   "pieces": 10,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.9018754923847887,
+    "geodesic_deg": 1.5637724492747296,
+    "rmse_t": 0.002488054453933102,
+    "fragments": 10
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.7557734363384808,
+    "geodesic_deg": 1.3083774555405243,
+    "rmse_t": 0.002109870902842274,
+    "fragments": 8
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.7604738543676053,
+    "geodesic_deg": 1.3184480067679563,
+    "rmse_t": 0.0018329905963978801,
+    "fragments": 10
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/324c9045843b9470d29670d38a4c9e7e/fractured_43",
+   "category": "Vase",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.4457215506215689,
+    "geodesic_deg": 0.7719738116673198,
+    "rmse_t": 0.0004672072502322224,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.3474802046861883,
+    "geodesic_deg": 0.6019513293560467,
+    "rmse_t": 0.0006368524119335775,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.2869473239447876,
+    "geodesic_deg": 0.4973391371852615,
+    "rmse_t": 0.00033643871993614466,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/38db6c39ee6d8a9d80fa98b5eeb7036c/mode_4",
+   "category": "Vase",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 14.724896796510889,
+    "geodesic_deg": 27.712194267777722,
+    "rmse_t": 0.004651533177265059,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 0.6666666666666666,
+    "euler_rmse_deg": 36.18144683178349,
+    "geodesic_deg": 56.05373311991293,
+    "rmse_t": 0.030812574796640988,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 14.725136648979888,
+    "geodesic_deg": 27.712608641614764,
+    "rmse_t": 0.004589384250717176,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/3976bd1f61e4b5c95d878ba9ec3c0d6a/mode_16",
+   "category": "Vase",
+   "pieces": 15,
+   "complete": {
+    "part_accuracy": 0.8571428571428571,
+    "euler_rmse_deg": 14.532878745554653,
+    "geodesic_deg": 20.296332212109217,
+    "rmse_t": 0.03655766840978965,
+    "fragments": 15
+   },
+   "missing": {
+    "part_accuracy": 0.8181818181818182,
+    "euler_rmse_deg": 13.640046699676438,
+    "geodesic_deg": 19.156272852407298,
+    "rmse_t": 0.044726696030530026,
+    "fragments": 12
+   },
+   "missing_removed": 3,
+   "extra": {
+    "part_accuracy": 0.8571428571428571,
+    "euler_rmse_deg": 14.517778166293422,
+    "geodesic_deg": 20.269776379061046,
+    "rmse_t": 0.01941265903450388,
+    "fragments": 15
+   },
+   "extra_added": 3
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/3dfde41f48617120c7d17f1ea7477fc2/mode_15",
+   "category": "Vase",
+   "pieces": 12,
+   "complete": {
+    "part_accuracy": 0.9090909090909091,
+    "euler_rmse_deg": 7.178021770926507,
+    "geodesic_deg": 11.264819005278985,
+    "rmse_t": 0.0183356998883191,
+    "fragments": 12
+   },
+   "missing": {
+    "part_accuracy": 0.8888888888888888,
+    "euler_rmse_deg": 12.149340056213694,
+    "geodesic_deg": 16.832745433521623,
+    "rmse_t": 0.027112619933757676,
+    "fragments": 10
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 0.9090909090909091,
+    "euler_rmse_deg": 7.479355985412161,
+    "geodesic_deg": 11.788519067157525,
+    "rmse_t": 0.018837850455597636,
+    "fragments": 12
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/60c012f2258eb9e4cf4fab2fd9a8c84d/fractured_29",
+   "category": "Vase",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.45206170280673635,
+    "geodesic_deg": 0.7825334389094728,
+    "rmse_t": 0.0007443079787230897,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.5005068707763042,
+    "geodesic_deg": 0.8669032493804291,
+    "rmse_t": 0.0005421483765403761,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.4830239929058664,
+    "geodesic_deg": 0.8360017840624031,
+    "rmse_t": 0.0007013233643415666,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/60c012f2258eb9e4cf4fab2fd9a8c84d/mode_5",
+   "category": "Vase",
+   "pieces": 6,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.24312197731300028,
+    "geodesic_deg": 0.42107690785036267,
+    "rmse_t": 0.0018337284822052212,
+    "fragments": 6
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.45369534478945395,
+    "geodesic_deg": 0.7863212406049882,
+    "rmse_t": 0.0011134813709484737,
+    "fragments": 5
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.23981012688007147,
+    "geodesic_deg": 0.4154302525997566,
+    "rmse_t": 0.0019124796513137043,
+    "fragments": 6
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/8d861e4406a9d3258534bca5562e21be/fractured_14",
+   "category": "Vase",
+   "pieces": 9,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.9397886170863187,
+    "geodesic_deg": 1.626336643224895,
+    "rmse_t": 0.00090589163590337,
+    "fragments": 9
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.0041774775769976,
+    "geodesic_deg": 1.7376525001941723,
+    "rmse_t": 0.0018565259275211807,
+    "fragments": 7
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.0738358003169155,
+    "geodesic_deg": 1.8607110166080492,
+    "rmse_t": 0.0009372118470284165,
+    "fragments": 9
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/8fb8d64e04e0be16a383bc0337fb2972/fractured_11",
+   "category": "Vase",
+   "pieces": 10,
+   "complete": {
+    "part_accuracy": 0.8888888888888888,
+    "euler_rmse_deg": 31.27425038960512,
+    "geodesic_deg": 39.41367385394009,
+    "rmse_t": 0.015148154861911865,
+    "fragments": 10
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 20.492929109758272,
+    "geodesic_deg": 25.971599349092717,
+    "rmse_t": 0.0072519579183904165,
+    "fragments": 8
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 5.3404458504489405,
+    "geodesic_deg": 9.324551443304717,
+    "rmse_t": 0.004329781438007443,
+    "fragments": 10
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/8fb8d64e04e0be16a383bc0337fb2972/fractured_53",
+   "category": "Vase",
+   "pieces": 9,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.7000542104078604,
+    "geodesic_deg": 2.942844513460149,
+    "rmse_t": 0.001506901614904257,
+    "fragments": 9
+   },
+   "missing": {
+    "part_accuracy": 0.8333333333333334,
+    "euler_rmse_deg": 10.107478586361262,
+    "geodesic_deg": 16.707703562151817,
+    "rmse_t": 0.009888139958572673,
+    "fragments": 7
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.4136936952519512,
+    "geodesic_deg": 2.448025602678218,
+    "rmse_t": 0.0016486633969289032,
+    "fragments": 9
+   },
+   "extra_added": 2
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/a1fae2bdac896ab83a75e6d000e08290/fractured_30",
+   "category": "Vase",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.5867859038695192,
+    "geodesic_deg": 1.0163694519007973,
+    "rmse_t": 0.0005915161337405699,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.6589584780179276,
+    "geodesic_deg": 1.140238155531355,
+    "rmse_t": 0.0009010448533292743,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.7316853247060502,
+    "geodesic_deg": 1.2670695735477489,
+    "rmse_t": 0.0009108999086314875,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/a2da98dc3d78788435836c728d324152/mode_19",
+   "category": "Vase",
+   "pieces": 13,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.547196288879445,
+    "geodesic_deg": 2.6746410457315033,
+    "rmse_t": 0.0047328012341785,
+    "fragments": 13
+   },
+   "missing": {
+    "part_accuracy": 0.8888888888888888,
+    "euler_rmse_deg": 10.122295452626865,
+    "geodesic_deg": 15.499004153356124,
+    "rmse_t": 0.007630575468384634,
+    "fragments": 10
+   },
+   "missing_removed": 3,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.8418113785634658,
+    "geodesic_deg": 1.4597122962928015,
+    "rmse_t": 0.0031995595770728156,
+    "fragments": 13
+   },
+   "extra_added": 3
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/bb1a0d719c6c92ec564ef9ade41a3447/mode_5",
+   "category": "Vase",
+   "pieces": 7,
+   "complete": {
+    "part_accuracy": 0.8333333333333334,
+    "euler_rmse_deg": 35.154308740450396,
+    "geodesic_deg": 49.887491671140175,
+    "rmse_t": 0.023429636072640814,
+    "fragments": 7
+   },
+   "missing": {
+    "part_accuracy": 0.8,
+    "euler_rmse_deg": 25.854951691076,
+    "geodesic_deg": 43.648557688726534,
+    "rmse_t": 0.08541207152241775,
+    "fragments": 6
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 0.8333333333333334,
+    "euler_rmse_deg": 35.15031553509683,
+    "geodesic_deg": 49.880577856682514,
+    "rmse_t": 0.050016177818472306,
+    "fragments": 7
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/Vase/d2f113f579d2c4c9b7e6746928016c6b/mode_14",
+   "category": "Vase",
+   "pieces": 5,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 1.2092410187056324,
+    "geodesic_deg": 2.0959471735004316,
+    "rmse_t": 0.003359672957547421,
+    "fragments": 5
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.4841402112602195,
+    "geodesic_deg": 0.8386340465537315,
+    "rmse_t": 0.0018869993440073548,
+    "fragments": 4
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.2769715579623251,
+    "geodesic_deg": 0.47965919764205306,
+    "rmse_t": 0.0007264008274509735,
+    "fragments": 5
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/WineBottle/109d55a137c042f5760315ac3bf2c13e/fractured_39",
+   "category": "WineBottle",
+   "pieces": 6,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.39864614056176656,
+    "geodesic_deg": 0.6904304439514296,
+    "rmse_t": 0.0004895633912366323,
+    "fragments": 6
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.4313231085661995,
+    "geodesic_deg": 0.7472363754602247,
+    "rmse_t": 0.0007248540685732508,
+    "fragments": 5
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.4206969738628766,
+    "geodesic_deg": 0.7286536291191357,
+    "rmse_t": 0.000927246489964047,
+    "fragments": 6
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/WineBottle/908e85e13c6fbde0a1ca08763d503f0e/fractured_6",
+   "category": "WineBottle",
+   "pieces": 7,
+   "complete": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.5687813571825322,
+    "geodesic_deg": 0.9860172179587234,
+    "rmse_t": 0.0008608993615343411,
+    "fragments": 7
+   },
+   "missing": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.4254319799178627,
+    "geodesic_deg": 0.7368661843711578,
+    "rmse_t": 0.0007951920266474601,
+    "fragments": 6
+   },
+   "missing_removed": 1,
+   "extra": {
+    "part_accuracy": 1.0,
+    "euler_rmse_deg": 0.8636862747281608,
+    "geodesic_deg": 1.4942858856096082,
+    "rmse_t": 0.0007476677769134257,
+    "fragments": 7
+   },
+   "extra_added": 1
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/WineBottle/ba85427b56a4619ad2b623ffc463478b/mode_16",
+   "category": "WineBottle",
+   "pieces": 16,
+   "complete": {
+    "part_accuracy": 0.6666666666666666,
+    "euler_rmse_deg": 23.168152026411956,
+    "geodesic_deg": 35.38555152425915,
+    "rmse_t": 0.0656777762291825,
+    "fragments": 16
+   },
+   "missing": {
+    "part_accuracy": 0.5833333333333334,
+    "euler_rmse_deg": 39.29149235939138,
+    "geodesic_deg": 61.449489708447196,
+    "rmse_t": 0.0596983516613539,
+    "fragments": 13
+   },
+   "missing_removed": 3,
+   "extra": {
+    "part_accuracy": 0.7333333333333333,
+    "euler_rmse_deg": 23.412270032255513,
+    "geodesic_deg": 35.80842681434266,
+    "rmse_t": 0.054076693789535314,
+    "fragments": 16
+   },
+   "extra_added": 3
+  },
+  {
+   "scene": "everyday_compressed/everyday_compressed/WineGlass/445f26ebab09006782b108f8f7d0670d/mode_9",
+   "category": "WineGlass",
+   "pieces": 8,
+   "complete": {
+    "part_accuracy": 0.5714285714285714,
+    "euler_rmse_deg": 27.231225786045236,
+    "geodesic_deg": 48.67084162428167,
+    "rmse_t": 0.03461101891802709,
+    "fragments": 8
+   },
+   "missing": {
+    "part_accuracy": 0.4,
+    "euler_rmse_deg": 46.45008191606892,
+    "geodesic_deg": 70.95177196991426,
+    "rmse_t": 0.06137354054736881,
+    "fragments": 6
+   },
+   "missing_removed": 2,
+   "extra": {
+    "part_accuracy": 0.5714285714285714,
+    "euler_rmse_deg": 27.046211653698993,
+    "geodesic_deg": 48.348833964341445,
+    "rmse_t": 0.0655812968777429,
+    "fragments": 8
+   },
+   "extra_added": 2
+  }
+ ]
+}

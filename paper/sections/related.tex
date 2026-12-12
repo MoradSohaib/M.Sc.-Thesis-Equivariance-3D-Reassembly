@@ -45,6 +45,11 @@
 %   Citations kept to one per claim where possible: FragmentDiff, Breaking
 %     Good, FlashAttention, GVP, PointContrast and the geometric-deep-learning
 %     survey were dropped as not needed for any statement here.
+%   Length (Dec 2026 revision): about 560 words, inside the reference papers'
+%     range (SE(n)-FM ~430, GARF ~580, SARe ~700, SfS++ ~730). Like all of
+%     them, it names more methods than the experiments compare with: GARF's
+%     related work cites 37 works and its main table compares two baselines.
+%     One sentence per method; what a method does, not how it is built.
 %   VN-Transformer: attention from the rotation-invariant Frobenius inner
 %     product. NequIP: accurate potentials from 100-1000 reference
 %     calculations (data efficiency).
@@ -58,90 +63,78 @@ problem~\cite{papaioannou2001virtual,huang2006reassembling,lu2025survey}. They
 segmented each fragment into intact and fracture surfaces, described the
 fracture surfaces with handcrafted features such as integral
 invariants~\cite{huang2006reassembling}, and searched for an assembly that is
-consistent across all fragments. Funkhouser et~al.~\cite{funkhouser2011fresco}
-used machine learning on such features to predict which fresco fragments
-match. For axially symmetric pots, Structure-from-Sherds~\cite{hong2021sherds}
-registers one sherd at a time, much like incremental structure from motion.
-SfS++~\cite{yoo2025sherds} explores several registration orders with a beam
-search, which filters false matches and reassembles several pots from one
-mixed collection. These methods need no training data, but they rely on
-distinctive fracture surfaces or on strong shape priors such as axial
+consistent across all fragments. For axially symmetric pots,
+Structure-from-Sherds~\cite{hong2021sherds} registers one sherd at a time,
+much like incremental structure from motion, and SfS++~\cite{yoo2025sherds}
+explores several registration orders with a beam search, which also separates
+pots in a mixed collection. These methods need no training data, but they rely
+on distinctive fracture surfaces or on strong shape priors such as axial
 symmetry~\cite{yoo2025sherds}.
 
 \subhead{Learning-based reassembly}
 The Breaking Bad dataset~\cite{sellan2022breakingbad}, with fractures
-simulated on thousands of meshes, enabled learning-based reassembly. The first learned methods regressed the pose of
-each part directly from its shape features~\cite{huang2020dgl,chen2022nsm}.
-Matching-based methods instead locate the fracture surfaces, find
-corresponding points across fragments, and then compute the poses by
-alignment. Jigsaw~\cite{lu2023jigsaw} learns fracture segmentation and
-matching jointly, using PointNet++ features~\cite{qi2017pointnetpp} and
-attention. PMTR~\cite{lee2024pmtr} matches mating surfaces with a feature
-transform designed to keep memory and computation low.
-FRASIER~\cite{kim2024fracture} combines a segmentation network with learned
-iterative registration~\cite{qin2022geotransformer} and beam search. Most
+simulated on thousands of meshes, enabled learning-based reassembly. The first
+learned methods regressed the pose of each part directly from its shape
+features~\cite{huang2020dgl,chen2022nsm}. Matching-based methods instead
+locate the fracture surfaces, find corresponding points across fragments, and
+then compute the poses by alignment. Jigsaw~\cite{lu2023jigsaw} learns
+fracture segmentation and matching jointly, PMTR~\cite{lee2024pmtr} matches
+mating surfaces at low memory, and FRASIER~\cite{kim2024fracture} adds learned
+iterative registration~\cite{qin2022geotransformer} and a beam search. Most
 recent methods are generative. DiffAssemble~\cite{scarpellini2024diffassemble}
-denoises fragment poses with a graph diffusion model.
-PuzzleFusion++~\cite{wang2025puzzlefusionpp} combines diffusion with a learned
-verifier that merges fragments step by step. GARF~\cite{li2025garf} targets real-world fractures and generates
-the poses by flow matching on $\mathrm{SE}(3)$, after pretraining its encoder
-to identify fracture surfaces. Rectified Point Flow~\cite{sun2025rpf} instead
-moves surface points into the assembled frame and computes the poses from
-them afterwards. SARe~\cite{jia2026sare} follows this formulation and adds
-supervision of fracture regions and contacts. TORA~\cite{lee2026tora} aligns
-the internal features of such models with those of a frozen 3D teacher.
-Despite their accuracy, these models are costly to train.
+denoises fragment poses with a graph diffusion model, and
+PuzzleFusion++~\cite{wang2025puzzlefusionpp} adds a learned verifier that
+merges fragments step by step. GARF~\cite{li2025garf} generates the poses by
+flow matching on $\mathrm{SE}(3)$, after pretraining its encoder to identify
+fracture surfaces. Rectified Point Flow~\cite{sun2025rpf} instead moves surface
+points into the assembled frame, SARe~\cite{jia2026sare} adds supervision of
+fracture regions and contacts to this formulation, and TORA~\cite{lee2026tora}
+aligns the features of such models with a frozen 3D teacher. Despite their
+accuracy, these models are costly to train.
 \mbox{GARF-CH}~\cite{balloni2026garfch} adapts GARF to architectural heritage
 on a single GPU with low-rank fine-tuning~\cite{hu2022lora}, but it still
-needs a GARF model trained on several high-end GPUs. In contrast,
-\method{} follows the matching approach, learning only descriptors and
-computing every pose by registration.
+needs a GARF model trained on several high-end GPUs. In contrast, \method{}
+follows the matching approach, learning only descriptors and computing every
+pose by registration.
 
 \subhead{Symmetry and equivariance}
 Two symmetries affect reassembly. First, the pose of the assembled object as a
 whole is arbitrary. Many methods fix one or more anchor
-fragments~\cite{li2025garf,wang2025puzzlefusionpp}, and others rely on
-augmentation~\cite{scarpellini2024diffassemble}. $\mathrm{SE}(n)$-invariant
+fragments~\cite{li2025garf,wang2025puzzlefusionpp}, others rely on
+augmentation~\cite{scarpellini2024diffassemble}, and $\mathrm{SE}(n)$-invariant
 flow matching~\cite{heck2026senflow} removes this ambiguity by construction.
 Second, the assembly should not depend on the orientation in which each
-fragment is given. GARF, SARe and $\mathrm{SE}(n)$-invariant flow matching do
-not build this property into their networks. They learn it from training data
-in which the fragments appear in random poses. Equivariant networks build such
-symmetries into the architecture, which removes the need to learn them and
-improves data
-efficiency~\cite{cohen2016group,batzner2022nequip}. For
-3D data, tensor field networks~\cite{thomas2018tfn} and
-SE(3)-Transformers~\cite{fuchs2020se3t} use features based on spherical
-harmonics, while EGNN~\cite{satorras2021egnn} combines scalar and vector
-features. Vector
-Neurons~\cite{deng2021vn} offer a simpler alternative by turning each neuron
-into a 3D vector, so that linear layers, nonlinearities, pooling and
-normalisation are all equivariant to rotation.
-VN-Transformer~\cite{assaad2023vntransformer} adds attention to this
-framework. In assembly, Wu et~al.~\cite{wu2023leveraging} used Vector Neurons
-to regress poses. They required the features of each part to be equivariant to
-its own pose and invariant to the poses of the others.
+fragment is given. GARF, SARe and $\mathrm{SE}(n)$-invariant flow matching
+learn this property from training data in which the fragments appear in random
+poses. Equivariant networks instead build such symmetries into the
+architecture, which removes the need to learn them and improves data
+efficiency~\cite{cohen2016group,batzner2022nequip}. For 3D data, tensor field
+networks~\cite{thomas2018tfn}, SE(3)-Transformers~\cite{fuchs2020se3t} and
+EGNN~\cite{satorras2021egnn} are equivariant to rotation by construction, and
+Vector Neurons~\cite{deng2021vn} achieve this more simply by turning each
+neuron into a 3D vector. VN-Transformer~\cite{assaad2023vntransformer} adds
+attention to Vector Neurons. In assembly, Wu et~al.~\cite{wu2023leveraging}
+used Vector Neurons to regress poses, with features of each part that are
+equivariant to its own pose and invariant to the poses of the others.
 Eda~\cite{wang2025eda} makes a flow-matching model for multi-piece assembly
-equivariant by construction, and E-M3RF~\cite{islam2025em3rf} encodes the
-shape of each fragment with a rotation-equivariant encoder before flow
-matching on $\mathrm{SE}(3)$. All three, however, still estimate the poses
-with the network itself.
+equivariant, and E-M3RF~\cite{islam2025em3rf} encodes each fragment with a
+rotation-equivariant encoder before flow matching. All three, however, still
+estimate the poses with the network itself.
 
 \subhead{Descriptors and registration}
-Registration methods for 3D scans describe the local geometry of each scan,
-match the descriptors, and estimate the rigid motion between the scans,
-typically with RANSAC~\cite{fischler1981ransac} and a closed-form
-least-squares fit~\cite{kabsch1976,umeyama1991}. Descriptors were first
+Registration aligns two 3D scans of the same object. Most methods describe the
+local geometry around each point, match these descriptors between the scans,
+and fit the rigid motion to the matches, typically with
+RANSAC~\cite{fischler1981ransac} and a closed-form least-squares
+solution~\cite{kabsch1976}. Descriptors were first
 handcrafted~\cite{johnson1999spin,rusu2009fpfh} and are now learned so that
 corresponding points receive similar
-descriptors~\cite{zeng2017match,choy2019fcgf}. Some
-methods add attention for scans that overlap only
-partly~\cite{huang2021predator,qin2022geotransformer}, and others build in
-invariance~\cite{ao2021spinnet} or equivariance~\cite{wang2022yoho} to
-rotation. All of these methods align two scans of the same surface. In
-reassembly, however, the surfaces to be matched are the two sides of a break,
-and they coincide only where the break is clean. In Breaking
-Bad~\cite{sellan2022breakingbad}, the two sides share their vertices.
-Fragments that were broken and scanned one by one, as in
-Fractura~\cite{li2025garf}, can differ through lost material and different
-sampling.
+descriptors~\cite{zeng2017match,choy2019fcgf}. Some methods add attention for
+scans that overlap only partly~\cite{huang2021predator,qin2022geotransformer},
+and others build in invariance~\cite{ao2021spinnet} or
+equivariance~\cite{wang2022yoho} to rotation. All of these methods align two
+scans of the same surface. In reassembly, however, the surfaces to be matched
+are the two sides of a break, and they coincide only where the break is clean.
+In Breaking Bad~\cite{sellan2022breakingbad} the two sides share their
+vertices, while fragments scanned one by one, as in Fractura~\cite{li2025garf},
+differ through lost material and independent sampling.

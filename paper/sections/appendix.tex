@@ -1,0 +1,206 @@
+% Appendices, after GARF's supplementary pattern (A: dataset details,
+% B: implementation details, C: additional results and qualitative figures)
+% but with our own content: the test sets and how the scans are prepared,
+% every setting in one table, the missing/extraneous protocol, per-category
+% results and more scanned objects, failures included.
+%
+% Sources: test-set counts as in Table tab:cross; break sources, piece ranges
+% and edge lengths from the conversion summaries (scripts.convert_external
+% CSVs: fractura_real 27, bone_real 18, bone_synthetic, fantastic_breaks) and
+% 60 Breaking Bad objects as stored (figures/src/prepare_scans_data.py);
+% settings from the released configuration (config_model_v4) and V8's
+% constants (assembly/rotation.py, placement.py, scoring.py); per-category
+% results from the dossier's epoch-339 evaluation (assembly_by_category);
+% the four scanned scenes from the dossier's prediction dumps (public
+% checkpoint, epoch 256 as stored), rendered with figures/src/teaser.
+\clearpage
+\appendix
+
+\section{Data}\label{app:data}
+
+\begin{table}[h]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3.2pt}
+  \caption{The test sets. Edge: median edge length over the object's largest
+    side, as given and as the model reads it.}
+  \label{tab:sets}
+  \begin{tabular}{@{}l r c l r r@{}}
+    \toprule
+    & & & & \multicolumn{2}{c}{Edge} \\
+    \cmidrule(l){5-6}
+    Test set & Assemblies & Pieces & Break labels & as given & as read \\
+    \midrule
+    Breaking Bad everyday   & 7,275  & 2+     & shared vertices   & 0.015  & as given \\
+    Breaking Bad artifact   & 16,276 & 2+     & shared vertices   & --     & as given \\
+    Fractura synthetic bones & 347   & 2--20  & marked            & 0.010  & cleaned \\
+    Fantastic Breaks        & 150    & 2      & marked            & 0.0015 & 0.0075 \\
+    Fractura real           & 27     & 2--12  & estimated         & 0.0023 & 0.015 \\
+    Fractura pig bones      & 18     & 2--4   & estimated         & 0.0017 & 0.0125 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Test sets}
+Table~\ref{tab:sets} lists the test sets. The two Breaking Bad sets are used as
+released. Their two sides of a break share vertices, which also defines the
+true break. Fractura's synthetic bones mark the faces of each simulated break.
+Fantastic Breaks marks the break of the broken piece, and its restoration takes
+the vertices within 0.03 of these marks. Fractura's real objects mark no
+usable break, so we estimate it in the assembled pose, as the faces whose
+nearest face on another fragment lies close by and faces it. The true breaks
+serve only the oracle runs of Table~\ref{tab:cross}.
+
+\subsection{Preparing the scans}
+Every scanned object is converted once. Duplicate vertices are merged,
+duplicate faces and duplicated copies of a fragment removed, small disconnected
+components dropped and inconsistently oriented faces flipped. Each fragment is
+then remeshed on its own, isotropically, to the edge length of
+Table~\ref{tab:sets}. For the scans this is a downsampling: a Fractura bone
+arrives with up to $1.5$ million faces and an edge of less than 0.001 of its
+length (Fig.~\ref{fig:scans}). Each set's edge length was fixed once, from a
+sweep at an earlier checkpoint (Sec.~\ref{sec:results}).
+
+\section{Implementation details}\label{app:impl}
+
+\begin{table}[h]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Every setting of the reported model.}
+  \label{tab:hyper}
+  \begin{tabular}{@{}p{3.3cm} p{\dimexpr\linewidth-3.3cm-2\tabcolsep\relax}@{}}
+    \toprule
+    \multicolumn{2}{@{}l}{\emph{Network}} \\
+    Channels, heads, descriptor & 128, 4, 32 \\
+    Layers & 6 intra, break head, fragment context, 3 $\times$ (cross, intra) \\
+    Tokens per scene & 2,048 \\
+    Parameters & 3.18M \\
+    \midrule
+    \multicolumn{2}{@{}l}{\emph{Training}} \\
+    Optimizer & AdamW, learning rate $5\times10^{-4}$, weight decay $10^{-4}$ \\
+    Schedule & cosine to $0.12\times$ over 360 epochs, no warm-up \\
+    Batch & 128 objects per step (32 passes of 4), 20 steps per epoch \\
+    Loss weights & contrastive 1, break head 1 (focal, $\gamma=2$), consistency 0.5 \\
+    Labels, contact radius & dihedral test (threshold 0.9), 0.015 \\
+    Precision, clipping & full precision, gradient norm 1 \\
+    \midrule
+    \multicolumn{2}{@{}l}{\emph{Augmentation} (lengths in object sizes)} \\
+    Remeshing edge & uniform in $[0.012, 0.018]$ \\
+    Open, wear, bend, ripple, jitter & 0.003, 1 step, 0.0004, 0.0003, 0.0005 \\
+    Share remeshed and perturbed & 0.625 (80 of 128 objects per step) \\
+    \midrule
+    \multicolumn{2}{@{}l}{\emph{Geometric stage}} \\
+    Matching & mutual nearest neighbours of the descriptors \\
+    RANSAC & 256 triples, inlier within 0.05 of $r_a$, at least 6 inliers \\
+    Chaining, placement & agreement $5^\circ$, Huber 0.05, 5 iterations \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:hyper} collects the settings of Secs.~\ref{sec:method},
+\ref{sec:sim2real} and~\ref{sec:setup}. Notebook~7 of our repository runs the
+whole workflow, from downloading the data to every table and figure.
+
+\subsection{Missing and extraneous fragments}\label{app:robust}
+% robust-table-begin
+\begin{table}[h]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Missing and extraneous fragments, all metrics. Others: GARF's
+    Table~4~\cite{li2025garf}. Ours: preliminary, 60 assemblies (55 with an
+    extraneous variant), public checkpoint.}
+  \label{tab:robustfull}
+  \begin{tabular}{@{}l l rrrr@{}}
+    \toprule
+    Method & Input & RMSE(R)$\downarrow$ & RMSE(T)$\downarrow$ & PA$\uparrow$ & CD$\downarrow$ \\
+           &       & deg & $10^{-2}$ & \% & $10^{-3}$ \\
+    \midrule
+    Jigsaw~\cite{lu2023jigsaw} & Complete & 71.41 & 15.83 & 28.34 & 21.94 \\
+     & 20\% missing & 70.45 & 15.54 & 28.85 & 21.58 \\
+     & 20\% extraneous & 74.55 & 19.02 & 24.03 & 26.15 \\
+    \midrule
+    PuzzleFusion++~\cite{wang2025puzzlefusionpp} & Complete & 59.26 & 12.00 & 49.38 & 5.52 \\
+     & 20\% missing & 61.14 & 12.26 & 44.71 & 7.57 \\
+     & 20\% extraneous & 61.25 & 13.91 & 40.59 & 8.77 \\
+    \midrule
+    GARF~\cite{li2025garf} & Complete & 19.55 & 3.83 & 83.39 & 0.62 \\
+     & 20\% missing & 22.23 & 4.75 & 78.87 & 1.40 \\
+     & 20\% extraneous & 22.70 & 4.62 & 79.21 & 1.29 \\
+    \midrule
+    \method{} (ours) & Complete & 13.13 & 2.82 & 88.07 & -- \\
+     & 20\% missing & 22.04 & 3.91 & 80.43 & -- \\
+     & 20\% extraneous & 12.71 & 2.40 & 87.74 & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% robust-table-end
+We follow GARF's protocol~\cite{li2025garf}. On the volume-constrained held-out
+everyday objects with 5 to 17 pieces, the missing variant removes 20\% of the
+fragments, the largest first, but never the anchor and never a fragment whose
+removal disconnects the remaining fragments' contact graph. The extraneous
+variant adds 20\% more fragments, each taken from another object of the same
+category, smaller than the anchor in volume and in radius, and larger than 5\%
+of the object's volume. Being smaller than the anchor, an added fragment can
+change neither the anchor nor the scene's scale. The network reads every
+fragment it is given, and only the object's own fragments are scored. Table~\ref{tab:robustfull} gives every metric.
+
+\section{Additional results}\label{app:results}
+
+\begin{table}[h]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Breaking Bad everyday by category (held-out objects, predicted
+    breaks). RE: mean rotation error.}
+  \label{tab:categories}
+  \begin{tabular}{@{}l r r r@{\hspace{8pt}}l r r r@{}}
+    \toprule
+    Category & Assemblies & PA (\%) & RE (deg) & Category & Assemblies & PA (\%) & RE (deg) \\
+    \midrule
+    Teapot          & 80   & 97.8 & 25.6 & DrinkingUtensil & 160 & 93.8 & 14.1 \\
+    WineBottle      & 240  & 95.8 & 10.8 & BeerBottle      & 80  & 92.3 & 18.4 \\
+    Statue          & 80   & 95.6 & 13.8 & Bottle          & 1,120 & 91.8 & 15.2 \\
+    Mug             & 640  & 95.0 & 10.3 & Cookie          & 80  & 91.7 & 15.6 \\
+    PillBottle      & 160  & 94.5 & 12.4 & DrinkBottle     & 80  & 91.2 & 17.8 \\
+    Vase            & 1,680 & 93.9 & 12.3 & ToyFigure      & 719 & 90.5 & 20.0 \\
+    Bowl            & 478  & 92.9 & 14.7 & Teacup          & 80  & 88.9 & 19.7 \\
+    WineGlass       & 80   & 92.8 & 14.4 & Mirror          & 720 & 87.3 & 21.5 \\
+    Cup             & 400  & 92.4 & 15.8 & Plate           & 240 & 78.2 & 33.0 \\
+                    &      &      &      & Ring            & 78  & 63.5 & 49.4 \\
+                    &      &      &      & Spoon           & 80  & 41.5 & 83.1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{By category}
+Table~\ref{tab:categories} breaks the held-out everyday results down by
+category. Accuracy is above 90\% for 15 of the 20 categories. The weakest are
+thin or flat and have many pieces per assembly: Plate, Ring and Spoon.
+
+\begin{figure}[h]
+  \centering\scriptsize
+  \newlength{\apph}\setlength{\apph}{2.2cm}%
+  \setlength{\tabcolsep}{3pt}%
+  \begin{figuregrid}{@{}c cc@{\hspace{8pt}}cc@{\hspace{8pt}}c@{}}
+    & \multicolumn{2}{c}{Fractura pig bones} & Fantastic Breaks & Fractura vertebra \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(l){5-5}
+    \rotatebox{90}{\hspace{0.6cm}\textbf{\method{}}} &
+    \includegraphics[height=\apph]{appendix/pig_19_ours} &
+    \includegraphics[height=\apph]{appendix/pig_23_ours} &
+    \includegraphics[height=\apph]{appendix/fb_18004_ours} &
+    \includegraphics[height=\apph]{appendix/bone_vert6_ours} \\
+    \rotatebox{90}{\hspace{0.4cm}Ground truth} &
+    \includegraphics[height=\apph]{appendix/pig_19_gt} &
+    \includegraphics[height=\apph]{appendix/pig_23_gt} &
+    \includegraphics[height=\apph]{appendix/fb_18004_gt} &
+    \includegraphics[height=\apph]{appendix/bone_vert6_gt}
+  \end{figuregrid}
+  \caption{More scanned objects, one reassembled (left) and three not.}
+  \label{fig:more}
+\end{figure}
+
+\subsection{More scanned objects}
+Figure~\ref{fig:more} adds four scanned objects to those of
+Fig.~\ref{fig:teaser}. \method{} reassembles the first pig bone. On the second
+pig bone and on Fractura's vertebra, one fragment ends up turned far from its
+true pose, as the analysis of Sec.~\ref{sec:analysis} leads one to expect for
+independently scanned breaks. The Fantastic Breaks object fails although its
+two sides are the same surface.

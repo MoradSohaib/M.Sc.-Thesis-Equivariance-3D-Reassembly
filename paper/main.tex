@@ -34,6 +34,9 @@
 \newcommand{\gpu}{NVIDIA RTX~PRO~6000} % the released run's one GPU (Blackwell, 96 GB)
 \newcommand{\vram}{\todo{XX\,GB}}     % optional: its peak training memory (unused so far)
 \providecommand{\keywords}[1]{\par\medskip\noindent\textbf{Keywords:} #1}
+% A table of image panels (Fig. 1). Its own name so that latexdiff
+% (tools/make_changes_pdf.sh) treats it as one unit instead of marking inside it.
+\newenvironment{figuregrid}[1]{\begin{tabular}{#1}}{\end{tabular}}
 
 \title{\method{}: Rotation-Invariant Vertex Descriptors\\
        for Lightweight 3D Fracture Reassembly}
@@ -59,5 +62,9 @@
 
 \bibliographystyle{splncs04}
 \bibliography{references}
+
+% Supplementary material: appendices after the references, as GARF's
+% supplement follows its paper (see the comments in sections/appendix.tex).
+\input{sections/appendix}
 
 \end{document}

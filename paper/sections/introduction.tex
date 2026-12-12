@@ -16,7 +16,13 @@
 %     tab:cost. Not claimed against SARe, which reports no time.
 %
 % Figure 1: six of the ten columns of GARF's Fig. 4 (everyday and artifact;
-%   the bust and the Fractura bones are not identified in our data). The
+%   the bust and the Fractura bones are not identified in our data), then
+%   three objects GARF shows no panel for: a Fractura synthetic pig bone, a
+%   Fantastic Breaks object (00003) and a scanned Fractura ceramic
+%   (narrow_bottle4), from the dossier's prediction dumps (same checkpoint;
+%   all three placed: part accuracy 1.0). GARF's Fig. 5 shows Fractura real
+%   objects, but textured and grey, so its patterns cannot be identified by
+%   colour as Fig. 4's were. The
 %   Jigsaw, PuzzleFusion++, GARF and ground-truth panels are GARF's own,
 %   extracted from its paper by figures/src/teaser/extract_garf_panels.py and
 %   not committed (GARF's figure content; reuse in a publication needs the
@@ -26,39 +32,53 @@
 %   checkpoint; it now shows the public best.pt (epoch 256 as stored).
 %   Each column is scaled to one row height; its five panels share one crop
 %   box, so the rows of a column share one scale. The row height fills the
-%   line width: label column, gaps, and the sum of the six crop aspects
-%   (4.839, figures/teaser/boxes.json).
+%   line width: label column, gaps, and the sum of the nine crop aspects
+%   (7.911, figures/teaser/boxes.json).
 \section{Introduction}\label{sec:intro}
 
 \begin{figure}[t]
   \centering\scriptsize
   \newlength{\teaserh}\newlength{\teaserl}%
-  \settowidth{\teaserl}{PuzzleFusion++}%
-  \setlength{\teaserh}{\dimexpr(\linewidth-\teaserl-22pt)*1000/4839\relax}%
+  % the widest (three-line) row label, as set sideways
+  \settowidth{\teaserl}{\rotatebox{90}{\begin{tabular}{@{}c@{}}A\\B\\C\end{tabular}}}%
+  % Row height that fills the line: label column, gaps (4 + 4 x 2 + 4 x 6 pt
+  % and 18 pt of slack for the sideways labels),
+  % and the sum of the nine crop aspects (7.911, figures/teaser/boxes.json).
+  \setlength{\teaserh}{\dimexpr(\linewidth-\teaserl-56pt)*1000/7911\relax}%
   % one cell: object, row, crop aspect (width/height); a framed gap when a
   % GARF panel has not been extracted (see the comment above)
   \newcommand{\tcell}[3]{\IfFileExists{figures/teaser/#1_#2.png}%
     {\includegraphics[height=\teaserh]{teaser/#1_#2}}%
     {\fbox{\parbox[b][\dimexpr\teaserh-2\fboxsep-2\fboxrule][c]%
       {\dimexpr#3\teaserh-2\fboxsep-2\fboxrule}{\centering\tiny n/a}}}}%
-  \newcommand{\tlabel}[1]{\raisebox{\dimexpr0.5\teaserh-0.25em\relax}%
-    {\begin{tabular}[c]{@{}r@{}}#1\end{tabular}}}%
-  \newcommand{\trow}[2]{\tlabel{#1} & \tcell{tube}{#2}{0.4645} & \tcell{bowl}{#2}{1.0136}
-    & \tcell{cup}{#2}{0.7615} & \tcell{mug}{#2}{1.1037} & \tcell{plate}{#2}{0.8917}
-    & \tcell{cat}{#2}{0.6036}}%
+  % row labels set sideways and centred on the row, as in GARF's and SE(n)-FM's figures
+  \newcommand{\tlabel}[1]{\raisebox{\dimexpr0.5\teaserh-0.5\height\relax}%
+    {\rotatebox{90}{\begin{tabular}{@{}c@{}}#1\end{tabular}}}}%
+  \newcommand{\tbb}[1]{\tcell{tube}{#1}{0.4645} & \tcell{bowl}{#1}{1.0136}
+    & \tcell{cup}{#1}{0.7615} & \tcell{mug}{#1}{1.1037} & \tcell{plate}{#1}{0.8917}
+    & \tcell{cat}{#1}{0.6036}}%
+  \newcommand{\tnew}[1]{\tcell{bone}{#1}{1.4684} & \tcell{fb}{#1}{0.868}
+    & \tcell{ceramic}{#1}{0.736}}%
   \setlength{\tabcolsep}{0pt}%
-  \begin{tabular}{@{}r@{\hspace{4pt}}c@{\hspace{2pt}}c@{\hspace{2pt}}c@{\hspace{2pt}}c@{\hspace{2pt}}c@{\hspace{8pt}}c@{}}
-    & \multicolumn{5}{c}{Breaking Bad, everyday} & Artifact \\
-    \cmidrule(lr){2-6}\cmidrule(l){7-7}
-    \trow{Jigsaw~\cite{lu2023jigsaw}}{jigsaw} \\
-    \trow{PuzzleFusion++\\\cite{wang2025puzzlefusionpp}}{pfpp} \\
-    \trow{GARF~\cite{li2025garf}}{garf} \\
-    \trow{\textbf{\method{}}\\\textbf{(ours)}}{ours} \\
-    \trow{Ground truth}{gt}
-  \end{tabular}
-  \caption{Six Breaking Bad assemblies from GARF's Fig.~4~\cite{li2025garf}.
-    All panels but ours are reproduced from~\cite{li2025garf}. Ours use the
-    same views and fragment colours.}
+  \begin{figuregrid}{@{}c@{\hspace{4pt}}c@{\hspace{2pt}}c@{\hspace{2pt}}c@{\hspace{2pt}}c@{\hspace{2pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{}}
+    & \multicolumn{5}{c}{Breaking Bad everyday} & Artifact
+    & \shortstack{Fractura\\synthetic} & \shortstack{Fantastic\\Breaks}
+    & \shortstack{Fractura\\real} \\
+    \cmidrule(lr){2-6}\cmidrule(lr){7-7}\cmidrule(lr){8-8}\cmidrule(lr){9-9}\cmidrule(l){10-10}
+    \tlabel{Jigsaw\\\cite{lu2023jigsaw}} & \tbb{jigsaw} & \multicolumn{3}{c}{} \\
+    \tlabel{Puzzle-\\Fusion++\\\cite{wang2025puzzlefusionpp}} & \tbb{pfpp}
+      & \multicolumn{3}{c}{\raisebox{0.45\teaserh}{\parbox{3.2\teaserh}{\centering
+        \color{gray}not shown in~\cite{li2025garf}}}} \\
+    \tlabel{GARF\\\cite{li2025garf}} & \tbb{garf} & \multicolumn{3}{c}{} \\
+    \tlabel{\textbf{\method{}}\\\textbf{(ours)}} & \tbb{ours} & \tnew{ours} \\
+    \tlabel{Ground\\truth} & \tbb{gt} & \tnew{gt}
+  \end{figuregrid}
+  \caption{Qualitative comparisons on Breaking Bad, Fractura and Fantastic
+    Breaks. \method{} places every visible fragment of the Breaking Bad
+    objects, including the unseen artifact, and also reassembles a simulated
+    bone fracture and two scanned objects. Meshes are used for visualization
+    only. All panels of the first six columns except ours are reproduced
+    from~\cite{li2025garf}.}
   \label{fig:teaser}
 \end{figure}
 

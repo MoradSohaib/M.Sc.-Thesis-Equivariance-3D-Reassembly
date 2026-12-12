@@ -19,14 +19,16 @@
 % Table 12, SARe implementation details, GARF-CH Sec. 4.1, SfS++ Sec. V.
 \section{Results}\label{sec:results}
 
+% Preliminary numbers of the missing/extraneous test (Table tab:robust),
+% written by the CPU check (scratch fill_prelim.py); notebook 7 replaces them.
+\newcommand{\robustN}{60}\newcommand{\robustNX}{55}
+\newcommand{\robustC}{88.1}\newcommand{\robustM}{80.4}\newcommand{\robustX}{87.7}
+
 \begin{table}[t]
   \centering\scriptsize
   \setlength{\tabcolsep}{2.6pt}
-  \caption{Breaking Bad, original release. PA in \%, RE: RMSE(R) in degrees,
-    TE: RMSE(T) $\times10^{-2}$, CD $\times10^{-3}$. Published numbers are
-    copied from the cited papers and follow their protocols (point clouds, the
-    stated piece counts). Ours reads meshes and pools every pattern of two or
-    more pieces (Sec.~\ref{sec:setup}).}
+  \caption{Quantitative results on Breaking Bad (original release). Published
+    numbers follow their own protocols.}
   \label{tab:bb}
   \begin{tabular}{@{}l c rrrr rrrr@{}}
     \toprule
@@ -34,6 +36,7 @@
     \cmidrule(lr){3-6}\cmidrule(l){7-10}
     Method & Pieces & PA$\uparrow$ & RE$\downarrow$ & TE$\downarrow$ & CD$\downarrow$
            & PA$\uparrow$ & RE$\downarrow$ & TE$\downarrow$ & CD$\downarrow$ \\
+           & & \% & deg & $10^{-2}$ & $10^{-3}$ & \% & deg & $10^{-2}$ & $10^{-3}$ \\
     \midrule
     \multicolumn{10}{@{}l}{\emph{Reported by GARF~\cite{li2025garf}: trained on everyday, artifact unseen}} \\
     Jigsaw~\cite{lu2023jigsaw}                  & 2--20 & 57.30 & 42.30 & 10.70 & 13.30 & 45.60 & 52.40 & 22.20 & 14.30 \\
@@ -52,7 +55,11 @@
 \end{table}
 
 \subsection{Breaking Bad}
-Table~\ref{tab:bb} compares \method{} with published results. On the held-out
+Table~\ref{tab:bb} compares \method{} with published results, where RE and TE
+stand for RMSE(R) and RMSE(T). The published numbers are copied from the cited
+papers and follow their protocols, on point clouds and with the stated piece
+counts. Ours reads meshes and pools every pattern of two or more pieces
+(Sec.~\ref{sec:setup}). On the held-out
 everyday objects, \method{} places 91.1\% of the fragments correctly, with a
 rotation error of 11.0$^\circ$ and a translation error of 0.020. This is close
 to GARF-mini, which trains on the same everyday objects, and below SARe on
@@ -61,6 +68,28 @@ than 20 pieces, where SARe falls to 83.05\% and GARF to 51.80\%. Fragments are
 either placed almost exactly or not at all: the median rotation error over all
 84,143 scored fragments is 3.6$^\circ$, and 55\% of them are within
 5$^\circ$.
+
+% Fig. pieces (figures/src/make_pieces.py): PRELIMINARY, a stratified sample of
+% the held-out everyday fractured_* patterns (16 per bin up to 20 pieces; 8, 6
+% and 4 for 21-30, 31-50 and 51+), scored with the public checkpoint (epoch
+% 256 as stored) on CPU: 100, 100, 93.8, 96.9, 90.0, 94.4, 92.7, 81.9, 87.1,
+% 71.5 % per bin (scratch run_counts.py, the notebook's scoring).
+% Notebook 7 writes pieces_everyday_val.csv from the full evaluation; rerun
+% make_pieces.py on it and update the sentence below.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{pieces}
+  \caption{Part accuracy against the number of fragments, on Breaking Bad's
+    held-out everyday objects. Bars: \method{}, with the number of
+    assemblies scored. Lines: GARF and SARe as reported by
+    SARe~\cite{jia2026sare}. \todo{Preliminary: a sample of each bin, public
+    checkpoint.}}
+  \label{fig:pieces}
+\end{figure}
+Figure~\ref{fig:pieces} shows how part accuracy changes with the number of
+fragments. \method{} stays above 90\% up to 20 fragments. In our sample it keeps
+82--87\% from 21 to 50 fragments, well above GARF's 51.80\% and close to
+SARe's 83.05\% on such assemblies~\cite{jia2026sare}, and about 72\% beyond.
 
 Two caveats apply. Stored Breaking Bad objects share their vertices across
 each break, and a mesh-based matcher can use this. Our training keeps 48
@@ -82,6 +111,9 @@ PuzzleFusion++ fall below 50\%.
 % 2 degrees; the misplaced ones have 6 (mug), 10 (cup), 6 and 8 (bowl), 20
 % (plate), and 8, 10 and 12 (cat) vertices; the tube has none. GARF's own
 % panels show gaps or offsets on all five everyday objects, not on the cat.
+% The last three columns: Fractura synthetic pig bone (6 pieces, all within
+% 1.6 deg), Fantastic Breaks 00003 (2 pieces, 2.2 deg) and Fractura's
+% narrow_bottle4 (4 pieces, up to 12.8 deg, all within the PA threshold).
 Figure~\ref{fig:teaser} shows six of the assemblies in GARF's
 Fig.~4~\cite{li2025garf}, five held-out everyday objects and an artifact,
 with our renders in GARF's views and fragment colours. Jigsaw and
@@ -91,21 +123,22 @@ the cat but leaves visible gaps or offsets on all five everyday objects.
 visible fragment of the six objects, the artifact included. Its only errors
 are slivers of at most 20 vertices, too small to see. As in
 Table~\ref{tab:bb}, these are stored objects, whose two sides of each break
-share vertices.
+share vertices. The last three columns show the same model on a simulated
+bone from Fractura, a Fantastic Breaks object and a scanned ceramic from
+Fractura, for which GARF shows no result.
 
 \begin{table}[t]
   \centering\scriptsize
   \setlength{\tabcolsep}{3pt}
-  \caption{The same model on every test set, with predicted and true breaks.
-    Prep.: as stored, cleaned, or the remesh edge. PA in \%, RE in degrees.
-    Chance: an untrained network, predicted / true breaks, at the 0.015
-    remesh.}
+  \caption{Results of the same model on every test set, with predicted and
+    with true breaks.}
   \label{tab:cross}
   \begin{tabular}{@{}l r l rr rr c@{}}
     \toprule
     & & & \multicolumn{2}{c}{Predicted breaks} & \multicolumn{2}{c}{True breaks} & \\
     \cmidrule(lr){4-5}\cmidrule(lr){6-7}
     Test set & Assemblies & Prep. & PA$\uparrow$ & RE$\downarrow$ & PA$\uparrow$ & RE$\downarrow$ & Chance PA \\
+             & & & \% & deg & \% & deg & \% \\
     \midrule
     Breaking Bad everyday     & 7,275  & stored  & 91.1 & 11.0 & --   & --   & -- \\
     Breaking Bad artifact     & 16,276 & stored  & 82.8 & 16.7 & --   & --   & -- \\
@@ -122,7 +155,9 @@ share vertices.
 
 \subsection{Other data and real scans}
 Table~\ref{tab:cross} evaluates the same model on data it never saw in
-training. On Fractura's simulated bone fractures, \method{} reaches 83.9\%. GARF
+training. Its third column gives each set's preparation: as stored, cleaned,
+or remeshed to the given edge length. Chance is the part accuracy of an
+untrained network with predicted and with true breaks, at the 0.015 remesh. On Fractura's simulated bone fractures, \method{} reaches 83.9\%. GARF
 reports 83.41\% and GARF-mini 76.25\% on Fractura's synthetic test
 split~\cite{li2025garf}, which also holds other materials, so the sets are
 not the same. On Fantastic Breaks, \method{} reaches 71.3\%, below GARF's
@@ -133,6 +168,42 @@ work reports no part accuracy for these real subsets alone. SARe reports
 81.44\% on Fractura as a whole, which mixes simulated and real
 fractures~\cite{jia2026sare}. On the small real sets, the standard error over
 assemblies is 7 to 10 points.
+
+% Table robust: GARF's Table 4 (its own sample, 5-17 pieces, everyday) and
+% ours on the volume-constrained held-out everyday objects with 5-17 pieces.
+% PRELIMINARY: \robustN{} assemblies spread evenly over the 1,801 eligible ones,
+% public checkpoint, CPU (scratch run_robust.py = notebook 7's code); the
+% extraneous column covers the \robustNX of them with a same-category donor.
+\begin{table}[t]
+  \centering\scriptsize
+  \caption{Part accuracy (\%) with missing and extraneous fragments. Others:
+    GARF's Table~4~\cite{li2025garf}, on its own sample of assemblies.}
+  \label{tab:robust}
+  \begin{tabular}{@{}l rrr@{}}
+    \toprule
+    Method & Complete & 20\% missing & 20\% extraneous \\
+    \midrule
+    Jigsaw~\cite{lu2023jigsaw}                   & 28.34 & 28.85 & 24.03 \\
+    PuzzleFusion++~\cite{wang2025puzzlefusionpp} & 49.38 & 44.71 & 40.59 \\
+    GARF~\cite{li2025garf}                       & 83.39 & 78.87 & 79.21 \\
+    \method{} (ours)\todo{*}                     & \robustC & \robustM & \robustX \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Missing and extraneous fragments}
+Real collections are often incomplete, or mixed with fragments of other
+objects. We follow GARF's protocol~\cite{li2025garf} (App.~\ref{app:robust}).
+On held-out everyday assemblies of 5 to 17 pieces, we remove 20\% of the
+fragments or add 20\% extraneous fragments from other objects of the same
+category, and score only the object's own fragments. Extraneous fragments
+barely change \method{}'s accuracy (Table~\ref{tab:robust}). Such a fragment
+shares no break with the object, so few of its descriptors find a partner, and
+the object's own fragments keep their poses. Missing fragments cost more,
+probably because the protocol removes the largest fragments first, and with
+them many of the breaks through which the others are matched and chained.
+\todo{*Preliminary: \robustN{} assemblies, public checkpoint. Notebook 7 runs
+the full test.}
 
 \subsection{Where the errors come from}
 The oracle runs separate the two learned tasks. On simulated breaks, the break
@@ -160,9 +231,9 @@ preparation.
 
 \begin{table}[t]
   \centering\scriptsize
-  \caption{Training cost as reported. GPU-hours: GPUs times training time.
-    $^\dagger$The flow model only, on GARF's pretrained encoder.
-    $^\ddagger$100 epochs of fine-tuning a trained GARF. n/a: not reported.}
+  \caption{Training cost as reported. $^\dagger$Flow model only, on GARF's
+    pretrained encoder. $^\ddagger$Fine-tuning of a trained GARF. n/a: not
+    reported.}
   \label{tab:cost}
   \setlength{\tabcolsep}{2.6pt}
   \begin{tabular}{@{}l l l l r@{}}
@@ -180,7 +251,9 @@ preparation.
 \end{table}
 
 \subsection{Training cost}
-Table~\ref{tab:cost} lists the training cost each method reports. \method{}
+Table~\ref{tab:cost} lists the training cost each method reports, with
+GPU-hours as the number of GPUs times the training time. GARF-CH fine-tunes a
+trained GARF for 100 epochs. \method{}
 has 3.18M parameters, about $18\times$ fewer than GARF, and trains on a single
 GPU in about 87 GPU-hours. GARF needs 480 GPU-hours on four H100 GPUs, and
 $\mathrm{SE}(n)$-invariant flow matching 288 for its flow model alone, on top

@@ -15,6 +15,13 @@
 % sampler deals 80 + 48 of 128; validation remeshes and perturbs all;
 % w_consistency 0.5 over <= 1,024 true-break vertices per pass of 4 scenes.
 %
+% Kept out of the text (Dec 2026), as general statements there: on Fractura's
+% real fragments and Fantastic Breaks the nearest vertex across a break lies
+% 0.0055-0.011 away at the median (about half an edge), and Fractura's two
+% sides stand 0.011-0.029 apart at the median in the assembled pose; on the
+% figurine, after remeshing, 0.5% of break vertices stay shared, the nearest
+% vertex across lies 0.0051 away (a third of an edge), and every vertex stays
+% within 0.0004 of the other side's surface (the shape is kept).
 % Numbers: dossier Secs. 8, 9, 11, 16 and App. E (gap to scans, 0.659 ->
 % 0.047, gap correlation, remesher timings, consistency curve); the figurine
 % and block measurements are from figures/src/prepare_augment_data.py
@@ -23,29 +30,40 @@
 % 62% after remeshing, RMS move 0.0030, largest 0.0078).
 \section{Training for Scanned Fractures}\label{sec:sim2real}
 
+% Fig. scans (figures/src/prepare_scans_data.py, make_scans.py): face-on break
+% vertices of the cat 81369_sf mode_7 (stored), Fantastic Breaks 00002
+% (remeshed 0.0075) and Fractura limb6 (0.015); cuts across the same breaks;
+% raw and prepared median edge lengths from the conversion summaries (27
+% Fractura real, 18 pig bones, 93 Fractura synthetic, 2 Fantastic Breaks) and
+% 60 held-out Breaking Bad objects as stored.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{scans}
+  \caption{How scanned breaks differ from simulated ones, and the training step
+    that imitates each difference. Blue and red: the two sides of one break.}
+  \label{fig:scans}
+\end{figure}
+
 \begin{sidewaysfigure}
   \centering
   \includegraphics[width=\linewidth]{augment}
   \small
-  \caption{Training augmentations. Top: one fragment of a Breaking Bad
-    figurine, facing its break, as stored, remeshed, after each perturbation
-    alone and after all of them in order, with every amount at its largest
-    draw. Colour shows how far each vertex moved, on each column's own scale.
-    Bottom left: cuts across the break of both fragments, and through the
-    middle of a scanned break from Fantastic Breaks~\cite{lamb2023fantasticbreaks},
-    remeshed in the same way. Bottom right: how the augmentations enter
+  \caption{Training augmentations on a Breaking Bad figurine. Top: remeshing
+    and each perturbation of the break. Bottom left: cuts across the break,
+    beside a scanned break. Bottom right: how the augmentations enter
     training.}
   \label{fig:augment}
 \end{sidewaysfigure}
 
 Breaking Bad cuts all fragments of an object from one mesh, so the two sides of
 a break share every vertex and every triangle. Scanned fragments are meshed one
-at a time. On the real fragments of Fractura~\cite{li2025garf} and on Fantastic
-Breaks~\cite{lamb2023fantasticbreaks}, the nearest vertex across a break lies
-0.0055 to 0.011 away at the median, about half an edge. On Fractura's real
-fragments, the two sides also stand 0.011 to 0.029 apart at the median in the
-assembled pose. The surfaces also
-differ through lost material, smoothing and scanner noise. A network trained on
+at a time. In the real fragments of Fractura~\cite{li2025garf} and in Fantastic
+Breaks~\cite{lamb2023fantasticbreaks}, the vertices of the two sides of a break
+therefore never coincide, and in Fractura the two sides also stand apart in
+the assembled pose, by an amount that varies from object to object
+(Fig.~\ref{fig:scans}, top). The surfaces also differ through lost material,
+smoothing and scanner noise. Scans are moreover meshed far more finely than
+the simulated objects (Fig.~\ref{fig:scans}, bottom). A network trained on
 stored objects can therefore learn the tessellation instead of the shape. An
 earlier model of ours, trained on stored objects with exact twins as positives,
 shows the risk: on 29 synthetic bone scenes, its part accuracy fell from 0.659
@@ -53,7 +71,12 @@ to 0.047 once each fragment was simplified on its own.
 
 We close this gap in the training data (Fig.~\ref{fig:augment}). Each fragment
 is remeshed on its own, and its break is then opened, worn, bent, rippled and
-jittered. A consistency term ties the descriptors of a perturbed object to
+jittered. The top row of Fig.~\ref{fig:augment} shows one fragment of a
+figurine, facing its break, as stored, remeshed, after each perturbation alone
+and after all of them in order, with every amount at its largest draw and
+colour showing how far each vertex moved. The bottom left compares cuts across
+its break with a cut through a scanned break from Fantastic
+Breaks~\cite{lamb2023fantasticbreaks}, remeshed in the same way. A consistency term ties the descriptors of a perturbed object to
 those of the stored one. All steps act on the assembled object, before the
 random motions of Eq.~\eqref{eq:input}, and we write $\mathbf{x}_v$ for
 $\mathbf{x}^\star_v$ in this section. Lengths are in units of the object's
@@ -81,13 +104,14 @@ Isotropic remeshing also fixes the scale at which the network sees a surface.
 An intra-fragment layer reaches one ring of the mesh (Sec.~\ref{sec:intra}), so
 the receptive field in world units is the number of layers times the edge
 length. Breaking Bad's simulated meshes have long, thin triangles, while scans
-are meshed evenly. Remeshed to one edge length, both are seen at one scale.
+are meshed evenly and much more finely. Remeshed to one edge length,
+which for a scan is a downsampling, both are seen at one scale
+(Fig.~\ref{fig:scans}, bottom).
 
-On the figurine of Fig.~\ref{fig:augment}, remeshing leaves 0.5\% of one
+On the figurine of Fig.~\ref{fig:augment}, remeshing leaves almost none of one
 fragment's break vertices on a vertex of the other fragment, against all of
-them before. The nearest vertex across the break then lies 0.0051 away at the
-median, a third of an edge, while the two surfaces stay within 0.0004 of each
-other. Remeshing thus removes the shared tessellation and keeps the shape. The
+them before, while the two break surfaces still lie on top of each other.
+Remeshing thus removes the shared tessellation and keeps the shape. The
 labels are taken at this point, before anything moves. Each remeshed vertex
 takes the true break $b_v$ of the nearest stored vertex, and the matching pairs
 $\mathcal{P}$ of Eq.~\eqref{eq:pairs} come from the remeshed fragments. The
