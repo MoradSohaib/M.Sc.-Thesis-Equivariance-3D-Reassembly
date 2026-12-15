@@ -1,0 +1,50 @@
+\documentclass[border=3pt]{standalone}
+\input{Pic/figpreamble}
+\begin{document}
+\begin{tikzpicture}[font=\small, vec/.style={-{Stealth[length=2.2mm]}, line width=1.1pt}, lab/.style={font=\scriptsize}]
+
+\begin{scope}\clip (12.100,-1.750) rectangle (15.600,1.750);
+\fill[outgreenl] (11.022,2.828) -- (13.850,5.657) -- (19.507,0.000) -- (16.678,-2.828) -- cycle;
+\draw[outgreen, dashed, line width=0.7pt] (11.022,2.828) -- (16.678,-2.828);
+\end{scope}
+\draw[black!25] (12.100,-1.750) rectangle (15.600,1.750);
+\draw[vec, outgreen!80!black] (13.850,0.000) -- (14.863,1.013) node[lab, above] {$\mathbf{d}$};
+\draw[vec, eqblue] (13.850,0.000) -- (15.268,-0.203) node[lab, below] {\rl{$\mathbf{v}_1$ بدون تغییر}};
+\draw[vec, black!45, densely dashed] (13.850,0.000) -- (13.107,-1.215) node[lab, below, text=black!60] {$\mathbf{v}_2$};
+\draw[vec, badred] (13.850,0.000) -- (13.890,-0.432) node[lab, left] {$\mathbf{v}'_2$};
+\draw[black!45, densely dotted] (13.107,-1.215) -- (14.086,-0.236);
+\fill[invorange] (14.086,-0.236) circle (1.6pt);
+\node[lab, anchor=south, text width=3.6cm, rtl] at (13.850,1.820) {\centering یک کانال و جهت تصمیم $\mathbf{d}=\mathbf{W}_d\mathbf{V}$\par};
+\begin{scope}\clip (8.200,-1.750) rectangle (11.700,1.750);
+\fill[outgreenl] (6.325,-1.690) -- (4.634,1.935) -- (11.885,5.316) -- (13.575,1.690) -- cycle;
+\draw[outgreen, dashed, line width=0.7pt] (6.325,-1.690) -- (13.575,1.690);
+\end{scope}
+\draw[black!25] (8.200,-1.750) rectangle (11.700,1.750);
+\draw[vec, outgreen!80!black] (9.950,0.000) -- (9.345,1.298) node[lab, above] {$\mathbf{d}$};
+\draw[vec, eqblue] (9.950,0.000) -- (10.625,1.263) node[lab, below] {\rl{$\mathbf{v}_1$ بدون تغییر}};
+\draw[vec, black!45, densely dashed] (9.950,0.000) -- (10.838,-1.113) node[lab, below, text=black!60] {$\mathbf{v}_2$};
+\draw[vec, badred] (9.950,0.000) -- (10.370,-0.110) node[lab, left] {$\mathbf{v}'_2$};
+\draw[black!45, densely dotted] (10.838,-1.113) -- (10.253,0.141);
+\fill[invorange] (10.253,0.141) circle (1.6pt);
+\node[lab, anchor=south, text width=3.6cm, rtl] at (9.950,1.820) {\centering همان ورودی پس از دوران، تصمیم با آن می‌چرخد\par};
+\fill[outgreenl] (5.650,0.000) rectangle (7.350,1.700);
+\draw[black!25] (3.900,-1.750) rectangle (7.400,1.750);
+\draw[black!35, line width=0.4pt] (3.950,0.000) -- (7.350,0.000) (5.650,-1.700) -- (5.650,1.700);
+\draw[vec, black!45, densely dashed] (5.650,0.000) -- (6.865,-0.810) node[lab, right, text=black!60] {$\mathbf{v}$};
+\draw[vec, eqblue] (5.650,0.000) -- (5.003,1.309) node[lab, left] {$\mathbf{R}\mathbf{v}$};
+\draw[vec, badred] (5.650,0.000) -- (5.650,1.309) node[lab, right] {$\mathrm{ReLU}(\mathbf{R}\mathbf{v})$};
+\node[lab, anchor=south, text width=3.6cm, rtl] at (5.650,1.820) {\centering اول دوران، سپس \lr{ReLU} روی مختصات\par};
+\fill[outgreenl] (1.750,0.000) rectangle (3.450,1.700);
+\draw[black!25] (0.000,-1.750) rectangle (3.500,1.750);
+\draw[black!35, line width=0.4pt] (0.050,0.000) -- (3.450,0.000) (1.750,-1.700) -- (1.750,1.700);
+\draw[vec, black!45, densely dashed] (1.750,0.000) -- (2.965,-0.810) node[lab, right, text=black!60] {$\mathbf{v}$};
+\draw[vec, invorange] (1.750,0.000) -- (2.965,0.000) node[lab, above] {$\mathrm{ReLU}(\mathbf{v})$};
+\draw[vec, badred] (1.750,0.000) -- (0.698,0.607) node[lab, above] {$\mathbf{R}\,\mathrm{ReLU}(\mathbf{v})$};
+\node[lab, anchor=south, text width=3.6cm, rtl] at (1.750,1.820) {\centering اول \lr{ReLU} روی مختصات، سپس دوران\par};
+\node[font=\small\bfseries, anchor=south] at (11.9,2.62) {\rl{(الف) تابع غیرخطی برداری}};
+\node[font=\small\bfseries, anchor=south] at (3.7,2.62) {\rl{(ب) \lr{ReLU} روی تک‌تک مختصات}};
+\draw[black!20, line width=0.5pt] (7.8,-1.9) -- (7.8,3.05);
+\node[lab, anchor=north, text width=7.6cm, rtl] at (11.9,-1.85) {\centering ناحیه سبز نیم‌فضای $\langle\mathbf{v},\mathbf{d}\rangle\ge0$ است. بردار $\mathbf{v}_2$ بیرون آن است و با $a=0.2$ به $\mathbf{v}'_2$ تبدیل می‌شود. نقطه نارنجی حالت $a=0$ را نشان می‌دهد.\par};
+\node[lab, anchor=north, text width=7.4cm, rtl] at (3.7,-1.85) {\centering دو بردار قرمز با هم برابر نیستند، چون \lr{ReLU} روی مختصات به محورهای دستگاه مختصات بستگی دارد. ناحیه سبز جایی است که \lr{ReLU} بردار را تغییر نمی‌دهد.\par};
+\end{tikzpicture}
+\end{document}

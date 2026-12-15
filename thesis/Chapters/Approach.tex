@@ -95,11 +95,11 @@ $\boldsymbol{\delta}_e$
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\linewidth]{/Method/ch_mesh_edge}
-\caption[\lofimage{/Method/ch_mesh_edge}ویژگی‌های یک یال جهت‌دار و ترتیب ثابت نرمال‌ها]{\lofimage{/Method/ch_mesh_edge}%
-سه برداری که یک یال جهت‌دار با خود دارد: نرمال دو وجه کنار یال، به ترتیبی که
+\includegraphics{/Method/mesh_edge}
+\caption[\lofimage{/Method/mesh_edge}ویژگی‌های یک یال جهت‌دار و ترتیب ثابت نرمال‌ها]{\lofimage{/Method/mesh_edge}%
+سه برداری که یک یال جهت‌دار با خود دارد. (الف) نرمال دو وجه کنار یال، به ترتیبی که
 \autoref{eq:canonical}
-تعیین می‌کند، و بردار یال.}
+تعیین می‌کند، و بردار یال. (ب) پس از دوران قطعه، هر سه بردار می‌چرخند و ترتیب نرمال‌ها تغییر نمی‌کند. (ج) قاعده تعیین ترتیب.}
 \label{fig:meshedge}
 \end{figure}
 
@@ -291,13 +291,11 @@ $3.18$
 \label{fig:overview}
 \end{sidewaysfigure}
 
-\begin{figure}[t]
+\begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth]{/Method/diagram_architecture}
-\caption[\lofimage{/Method/diagram_architecture}معماری شبکه]{\lofimage{/Method/diagram_architecture}%
-معماری شبکه. مسیر بالا همه رأس‌ها را با ویژگی‌های
-$(N,128,3)$
-نشان می‌دهد و مسیر پایین توکن‌هایی را که سر شکست انتخاب می‌کند (حداکثر ۲۰۴۸ توکن برای هر شیء). هر لایه میان‌قطعه‌ای ویژگی توکن‌ها را برمی‌دارد، به آن‌ها اجازه می‌دهد به توکن‌های قطعه‌های دیگر همان شیء توجه کنند و نتیجه را برمی‌گرداند. لایه درون‌قطعه‌ای بعدی این تغییر را در مش پخش می‌کند. عددهای خاکستری تعداد پارامترها هستند.}
+\includegraphics{/Method/architecture}
+\caption[\lofimage{/Method/architecture}معماری شبکه]{\lofimage{/Method/architecture}%
+معماری شبکه. ویژگی‌های برداری همه رأس‌ها از بالا به پایین از لایه‌ها می‌گذرند. سر شکست احتمال شکست هر رأس را می‌دهد و از روی آن توکن‌ها انتخاب می‌شوند. هر لایه میان‌قطعه‌ای فقط روی توکن‌ها کار می‌کند و لایه درون‌قطعه‌ای پس از آن، تغییر توکن‌ها را در مش پخش می‌کند. عددهای خاکستری تعداد پارامترهای هر بخش هستند.}
 \label{fig:architecture}
 \end{figure}
 
@@ -428,11 +426,9 @@ $\mathrm{ReLU}$
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{/Method/ch_equivariance_errors}
-\caption[\lofimage{/Method/ch_equivariance_errors}خطای هم‌وردایی اندازه‌گیری‌شده برای هر بلوک]{\lofimage{/Method/ch_equivariance_errors}%
-خطای هم‌وردایی اندازه‌گیری‌شده برای هر بلوک شبکه (آبی، در حد خطای گرد کردن) و برای ساختارهایی که هم‌وردایی را می‌شکنند (قرمز): لایه خطی با بایاس،
-$\mathrm{ReLU}$
-روی مختصات، نرمال‌سازی روی مختصات، شبکه معمولی روی مختصات و توجه برداری ساده میان قطعه‌ها.}
+\includegraphics{/Method/equivariance_errors}
+\caption[\lofimage{/Method/equivariance_errors}خطای هم‌وردایی اندازه‌گیری‌شده برای هر بلوک]{\lofimage{/Method/equivariance_errors}%
+بیشترین خطای هم‌وردایی برای هر بلوک شبکه (آبی) و برای ساختارهایی که هم‌وردایی را می‌شکنند (قرمز)، با دوران‌های تصادفی و دقت ۶۴ بیتی. خطای بلوک‌های شبکه در حد خطای گرد کردن است.}
 \label{fig:eqerrors}
 \end{figure}
 
@@ -513,11 +509,9 @@ $D=8$
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.7\linewidth]{/Method/ch_head_gating}
-\caption[\lofimage{/Method/ch_head_gating}نحوه وزن دادن سرهای توجه به کانال‌های پیام]{\lofimage{/Method/ch_head_gating}%
-هر سر توجه، وزن خود را فقط در
-$C/H$
-کانالی از پیام ضرب می‌کند که به آن سر تعلق دارد.}
+\includegraphics{/Method/head_gating}
+\caption[\lofimage{/Method/head_gating}نحوه وزن دادن سرهای توجه به کانال‌های پیام]{\lofimage{/Method/head_gating}%
+نحوه وزن دادن سرهای توجه به کانال‌های پیام، برای رأسی با سه یال ورودی و چهار سر. (الف) هر سر برای هر یال یک امتیاز می‌سازد و با سافت‌مکس روی یال‌های ورودی، وزن‌هایی با جمع یک به دست می‌آورد. (ب) پیام هر یال میان سرها مشترک است و هر سر فقط ۳۲ کانال خود را در وزنش ضرب می‌کند. (ج) جمع وزن‌دار پیام‌ها به‌روزرسانی رأس را می‌سازد. بردارها نمونه‌اند و جمع (ج) دقیقاً از (الف) و (ب) محاسبه شده است.}
 \label{fig:headgating}
 \end{figure}
 
@@ -610,9 +604,9 @@ $n_f$
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.9\linewidth]{/Method/diagram_tokens}
-\caption[\lofimage{/Method/diagram_tokens}انتخاب توکن‌ها برای یک شیء]{\lofimage{/Method/diagram_tokens}%
-انتخاب توکن‌ها برای یک شیء. عددها فقط برای نمایش هستند.}
+\includegraphics{/Method/tokens}
+\caption[\lofimage{/Method/tokens}انتخاب توکن‌ها برای یک شیء]{\lofimage{/Method/tokens}%
+انتخاب توکن‌ها برای یک شیء با چهار قطعه. (الف) سهم هر قطعه از سهمیه ۲۰۴۸ توکن. قطعه چهارم هیچ رأس واجد شرایطی ندارد و هشت رأس محتمل‌تر آن جایگزین می‌شوند. (ب) پخش توکن‌ها در یک قطعه با نمونه‌برداری دورترین نقطه. عددها فقط برای نمایش هستند.}
 \label{fig:tokens}
 \end{figure}
 
@@ -712,22 +706,21 @@ $\mathbf{W}_{\mathrm{p}}$
 
 \begin{figure}[t]
 \centering
-\begin{subfigure}[t]{0.56\linewidth}\centering
-\includegraphics[width=\linewidth]{/Method/ch_cross_flow}
-\caption{یک لایه میان‌قطعه‌ای}
-\end{subfigure}\hfill
-\begin{subfigure}[t]{0.4\linewidth}\centering
-\includegraphics[width=\linewidth]{/Method/ch_shape_not_pose}
-\caption{شکل منتقل می‌شود، وضعیت نه}
-\end{subfigure}
-\caption[\lofimage{/Method/ch_cross_flow}لایه توجه میان‌قطعه‌ای]{\lofimage{/Method/ch_cross_flow}%
-لایه توجه میان‌قطعه‌ای. (الف) فقط عددهای ناوردا (نارنجی) میان توکن‌ها جابه‌جا می‌شوند و بردارهای خروجی توکن
+\includegraphics{/Method/cross_layer}
+\caption[\lofimage{/Method/cross_layer}لایه توجه میان‌قطعه‌ای]{\lofimage{/Method/cross_layer}%
+لایه توجه میان‌قطعه‌ای برای توکن
 $t$
-بردارهای خود آن هستند (آبی). (ب) قطعه
-$j$
-فقط عددهایی را می‌فرستد که شکلش را توصیف می‌کنند، پس چرخاندن آن چیزی را در خروجی قطعه
+از قطعه
+$f$.
+رنگ نارنجی عددهای ناوردا و رنگ‌های آبی و بنفش بردارهای هم‌وردای هر قطعه را نشان می‌دهند. فقط عددهای ناوردا از مرز میان قطعه‌ها می‌گذرند. ماتریس
+$\mathbf{G}_t$
+از این عددها ساخته می‌شود و فقط کانال‌های خود توکن را ترکیب می‌کند. پس چرخاندن قطعه
+$g$
+چیزی را در خروجی توکن
 $t$
-عوض نمی‌کند.}
+عوض نمی‌کند. در عمل توکن
+$t$
+به توکن‌های همه قطعه‌های دیگر همان شیء توجه می‌کند.}
 \label{fig:cross}
 \end{figure}
 
@@ -1232,11 +1225,13 @@ $\mathbf{R}_j=\mathbf{R}_i\mathbf{R}_{ij}^\top$.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{/Method/diagram_stage_two}
-\caption[\lofimage{/Method/diagram_stage_two}مرحله هندسی]{\lofimage{/Method/diagram_stage_two}%
-مرحله هندسی. (الف) نزدیک‌ترین همسایه‌های دوطرفه میان رأس‌های شکست دو قطعه.
+\includegraphics{/Method/stage_two}
+\caption[\lofimage{/Method/stage_two}مرحله هندسی]{\lofimage{/Method/stage_two}%
+مرحله هندسی روی یک شیء دوبعدی ساده با پنج قطعه. (الف) رأس‌های شکست دو قطعه با نزدیک‌ترین همسایه‌های دوطرفه توصیفگرها تطبیق داده می‌شوند. (ب)
 \lr{RANSAC}
-تطبیق‌هایی را که با یک حرکت صلب سازگارند جدا می‌کند. (ب) جفت‌قطعه‌های برازش‌شده یک گراف می‌سازند که وزن یال‌هایش تعداد جفت‌های سازگار است. دوران‌ها از قطعه لنگر و در امتداد درخت پوشای بیشینه زنجیر می‌شوند. (ج) فرمول‌ها.}
+تبدیل صلبی را پیدا می‌کند که بیشترین تطبیق‌ها با آن سازگارند. (ج) جفت‌قطعه‌های برازش‌شده یک گراف وزن‌دار می‌سازند و دوران‌ها در امتداد درخت پوشای بیشینه از قطعه لنگر زنجیر می‌شوند. (د) جفت‌های بیرون از درخت بررسی می‌شوند و انتقال‌ها با کمترین مربعات مقاوم به دست می‌آیند. شبه‌کد این مرحله در
+\autoref{alg:geometry}
+آمده است.}
 \label{fig:stagetwo}
 \end{figure}
 

@@ -1,0 +1,42 @@
+\documentclass[border=3pt]{standalone}
+\input{Pic/figpreamble}
+\begin{document}
+\begin{tikzpicture}[font=\small,
+  vec/.style={-{Stealth[length=2.2mm]}, line width=1.1pt},
+  lab/.style={font=\scriptsize, text=black!75}]
+% one edge with its two faces, drawn in a local frame (#1 = rotation, #2 = shift)
+\newcommand{\edgepic}[3]{%
+\begin{scope}[shift={#2}, rotate=#1]
+  \coordinate (u) at (0,0); \coordinate (v) at (3.2,0.25); \coordinate (wa) at (1.35,1.75); \coordinate (wb) at (1.9,-1.45);
+  \fill[eqbluel, draw=eqblue, line width=0.7pt] (u) -- (v) -- (wa) -- cycle;
+  \fill[headD!12, draw=headD, line width=0.7pt] (u) -- (v) -- (wb) -- cycle;
+  \draw[vec, black!80] (u) -- (v);
+  \node[lab, fill=white, inner sep=0.6pt] at ($(u)!0.62!(v)+(0,0.13)$) {$\mathbf{d}$};
+  \fill (u) circle (1.7pt); \fill (v) circle (1.7pt);
+  \node[font=\small, anchor=east] at (u) {$u$}; \node[font=\small, anchor=west] at (v) {$v$};
+  \draw[vec, eqblue!85!black] ($(u)!0.3!(v)!0.36!(wa)$) -- ++(100:0.95) node[anchor=south, font=\footnotesize] {#3{1}};
+  \draw[vec, headD!85!black] ($(u)!0.62!(v)!0.38!(wb)$) -- ++(-62:0.95) node[anchor=north, font=\footnotesize] {#3{2}};
+  \draw[vec, outgreen!75!black, line width=0.9pt] ($(v)+(0.02,-0.2)$) -- ($(u)+(0.25,-0.2)$);
+  \node[font=\scriptsize, text=eqblue!85!black] at ($(u)!0.72!(v)!0.42!(wa)$) {\rl{وجه $a$}};
+  \node[font=\scriptsize, text=headD!85!black] at ($(u)!0.3!(v)!0.4!(wb)$) {\rl{وجه $b$}};
+\end{scope}}
+\newcommand{\slotlabel}[1]{$\mathbf{n}^{(#1)}_e$}
+\edgepic{0}{(9.8,0.2)}{\slotlabel}
+\node[lab, text=outgreen!60!black, anchor=north] at (11.35,-1.45) {$\boldsymbol{\delta}_e=\mathbf{x}_u-\mathbf{x}_v$};
+\node[font=\small\bfseries, anchor=south] at (11.4,2.55) {\rl{(الف) یال جهت‌دار $e=(u\to v)$}};
+% the same edge after a rotation
+\edgepic{-35}{(5.2,0.55)}{\slotlabel}
+\node[font=\small\bfseries, anchor=south] at (6.55,2.55) {\rl{(ب) همان یال پس از دوران $\mathbf{R}$}};
+\node[lab, anchor=north, text width=4.0cm, rtl] at (6.3,-2.35) {\centering هر سه بردار می‌چرخند و هر نرمال در همان جایگاه خود می‌ماند.\par};
+% the rule
+\node[anchor=north east, text width=4.3cm, rtl, font=\footnotesize, draw=black!25, fill=black!2, rounded corners=2pt, inner sep=4pt] at (3.55,2.45)
+  {\textbf{(ج) ترتیب نرمال‌ها}\par\smallskip
+   برای یال $u<v$ با $\mathbf{d}=\mathbf{x}_v-\mathbf{x}_u$ و نرمال‌های $\mathbf{n}_a,\mathbf{n}_b$:
+   \[s=(\mathbf{n}_a\times\mathbf{n}_b)\cdot\mathbf{d}\]
+   اگر $s\ge0$ باشد، $\mathbf{n}^{(1)}_e=\mathbf{n}_a$ و $\mathbf{n}^{(2)}_e=\mathbf{n}_b$ و در غیر این صورت برعکس.
+   \[(\mathbf{R}\mathbf{n}_a\times\mathbf{R}\mathbf{n}_b)\cdot\mathbf{R}\mathbf{d}=\det(\mathbf{R})\,s=s\]
+   پس دوران ترتیب را عوض نمی‌کند. در یال برعکس، $\mathbf{d}$ قرینه و جای دو نرمال عوض می‌شود.\par};
+\node[anchor=north, font=\footnotesize, draw=eqblue!50, fill=eqbluel!60, rounded corners=2pt, inner sep=3pt, align=center] at (11.35,-1.95)
+  {\rl{ویژگی هر یال جهت‌دار}\\ $\mathbf{E}_e=\bigl[\mathbf{n}^{(1)}_e;\ \mathbf{n}^{(2)}_e;\ \boldsymbol{\delta}_e\bigr]\in\mathbb{R}^{3\times3}$};
+\end{tikzpicture}
+\end{document}

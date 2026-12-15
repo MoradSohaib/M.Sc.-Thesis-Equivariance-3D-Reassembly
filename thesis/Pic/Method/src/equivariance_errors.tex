@@ -1,0 +1,48 @@
+\documentclass[border=3pt]{standalone}
+\input{Pic/figpreamble}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=12.0cm, height=8.4cm, xmode=log,
+  xmin=1e-17, xmax=1e2, x dir=reverse, ymin=-0.7, ymax=14.7,
+  ytick={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14}, yticklabels={{\rl{توجه برداری ساده، دوران قطعه دیگر}},{\rl{توجه برداری ساده، دوران قطعه خود}},{\rl{شبکه معمولی روی مختصات}},{\rl{نرمال‌سازی جداگانه هر مختصه}},{\rl{\lr{ReLU} روی هر مختصه}},{\rl{لایه خطی با بایاس}},{\rl{لایه میان‌قطعه‌ای، دوران قطعه دیگر}},{\rl{لایه میان‌قطعه‌ای، دوران قطعه خود}},{\rl{لایه درون‌قطعه‌ای}},{\rl{خروجی ناوردا (ناوردایی)}},{\rl{دروازه مقیاس}},{\rl{شبکه چندلایه برداری}},{\rl{نرمال‌ساز لایه‌ای برداری}},{\rl{تابع غیرخطی برداری}},{\rl{لایه خطی برداری}}}, yticklabel pos=right, y tick label style={font=\small, anchor=west},
+  xtick={1e-17,1e-14,1e-11,1e-8,1e-5,1e-2,1e1}, x tick label style={font=\footnotesize},
+  xlabel={\rl{بیشترین خطا، $\max\bigl|f(\mathbf{X}\mathbf{R}^\top)-f(\mathbf{X})\mathbf{R}^\top\bigr|$}},
+  xlabel style={font=\small}, axis x line*=bottom, axis y line*=right, axis line style={black!50}, tick style={black!50},
+  enlarge y limits=false, clip=false,
+]
+\fill[badred] (axis cs:1e-17,-0.32) rectangle (axis cs:4.1,0.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.255,0) {$4.1\times10^{0}$};
+\fill[badred] (axis cs:1e-17,0.6799999999999999) rectangle (axis cs:3.3,1.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:1.815,1) {$3.3\times10^{0}$};
+\fill[badred] (axis cs:1e-17,1.68) rectangle (axis cs:1.3,2.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:0.7150000000000001,2) {$1.3\times10^{0}$};
+\fill[badred] (axis cs:1e-17,2.68) rectangle (axis cs:0.07,3.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:0.038500000000000006,3) {$7.0\times10^{-2}$};
+\fill[badred] (axis cs:1e-17,3.68) rectangle (axis cs:1.9,4.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:1.045,4) {$1.9\times10^{0}$};
+\fill[badred] (axis cs:1e-17,4.68) rectangle (axis cs:4.3,5.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.365,5) {$4.3\times10^{0}$};
+\fill[eqblue] (axis cs:1e-17,5.68) rectangle (axis cs:8.9e-16,6.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:4.895000000000001e-16,6) {$8.9\times10^{-16}$};
+\fill[eqblue] (axis cs:1e-17,6.68) rectangle (axis cs:8.9e-16,7.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:4.895000000000001e-16,7) {$8.9\times10^{-16}$};
+\fill[eqblue] (axis cs:1e-17,7.68) rectangle (axis cs:5.2e-15,8.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.8600000000000003e-15,8) {$5.2\times10^{-15}$};
+\fill[eqblue] (axis cs:1e-17,8.68) rectangle (axis cs:3.6e-15,9.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:1.9800000000000002e-15,9) {$3.6\times10^{-15}$};
+\fill[eqblue] (axis cs:1e-17,9.68) rectangle (axis cs:6.7e-16,10.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:3.6850000000000007e-16,10) {$6.7\times10^{-16}$};
+\fill[eqblue] (axis cs:1e-17,10.68) rectangle (axis cs:7.6e-16,11.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:4.1800000000000004e-16,11) {$7.6\times10^{-16}$};
+\fill[eqblue] (axis cs:1e-17,11.68) rectangle (axis cs:4.4e-16,12.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.4200000000000004e-16,12) {$4.4\times10^{-16}$};
+\fill[eqblue] (axis cs:1e-17,12.68) rectangle (axis cs:1.8e-15,13.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:9.900000000000001e-16,13) {$1.8\times10^{-15}$};
+\fill[eqblue] (axis cs:1e-17,13.68) rectangle (axis cs:6.7e-16,14.32);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:3.6850000000000007e-16,14) {$6.7\times10^{-16}$};
+\draw[black!55, dash pattern=on 2pt off 2pt, line width=0.6pt] (axis cs:1e-10,-0.7) -- (axis cs:1e-10,14.7);
+\node[font=\scriptsize, text=black!65, anchor=south west, align=left] at (axis cs:1e-10,14.7) {\rl{آستانه آزمون‌ها، $10^{-10}$}};
+\end{axis}
+\end{tikzpicture}
+\end{document}

@@ -93,8 +93,8 @@ $f(\mathbf{V}\mathbf{R}^\top)=f(\mathbf{V})$.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.62\linewidth]{/Concepts/ch_equivariance_square}
-\caption[\lofimage{/Concepts/ch_equivariance_square}نمودار هم‌وردایی]{\lofimage{/Concepts/ch_equivariance_square}%
+\includegraphics{/Concepts/equivariance_square}
+\caption[\lofimage{/Concepts/equivariance_square}نمودار هم‌وردایی]{\lofimage{/Concepts/equivariance_square}%
 هم‌وردایی. اگر ورودی
 $\mathbf{X}$
 را بچرخانیم و سپس تابع
@@ -242,9 +242,9 @@ $\sigma$
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\linewidth]{/Concepts/ch_gat_neighbourhood}
-\caption[\lofimage{/Concepts/ch_gat_neighbourhood}یک به‌روزرسانی در شبکه توجه گرافی]{\lofimage{/Concepts/ch_gat_neighbourhood}%
-یک به‌روزرسانی در شبکه توجه گرافی. گره مرکزی به هر همسایه یک وزن می‌دهد و ویژگی‌های همسایه‌ها را با این وزن‌ها جمع می‌کند.}
+\includegraphics{/Concepts/gat_update}
+\caption[\lofimage{/Concepts/gat_update}یک به‌روزرسانی در شبکه توجه گرافی]{\lofimage{/Concepts/gat_update}%
+یک به‌روزرسانی در شبکه توجه گرافی. گره مرکزی به هر همسایه یک وزن می‌دهد و ویژگی‌های همسایه‌ها را با این وزن‌ها جمع می‌کند. گام‌های محاسبه در سمت راست آمده‌اند.}
 \label{fig:gat}
 \end{figure}
 
@@ -306,15 +306,8 @@ $\mathrm{LeakyReLU}$.
 
 \begin{figure}[t]
 \centering
-\begin{subfigure}[t]{0.48\linewidth}\centering
-\includegraphics[width=\linewidth]{/Concepts/ch_vn_leakyrelu}
-\caption{تابع غیرخطی برداری}
-\end{subfigure}\hfill
-\begin{subfigure}[t]{0.48\linewidth}\centering
-\includegraphics[width=\linewidth]{/Concepts/ch_relu_breaks}
-\caption{$\mathrm{ReLU}$ روی تک‌تک مختصات}
-\end{subfigure}
-\caption[\lofimage{/Concepts/ch_vn_leakyrelu}تابع غیرخطی برداری در برابر \lr{ReLU} روی مختصات]{\lofimage{/Concepts/ch_vn_leakyrelu}%
+\includegraphics{/Concepts/vn_activation}
+\caption[\lofimage{/Concepts/vn_activation}تابع غیرخطی برداری در برابر \lr{ReLU} روی مختصات]{\lofimage{/Concepts/vn_activation}%
 (الف) در تابع غیرخطی برداری، جهت تصمیم از خود داده ساخته می‌شود و با آن می‌چرخد. (ب) اعمال
 $\mathrm{ReLU}$
 روی تک‌تک مختصات با دوران جابه‌جا نمی‌شود. نتیجه به این بستگی دارد که بردار در کدام دستگاه مختصات نوشته شده باشد.}
@@ -337,9 +330,9 @@ $\mathbf{U}=\mathbf{W}_u\mathbf{V}\in\mathbb{R}^{k\times3}$
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\linewidth]{/Concepts/ch_vn_invariant}
-\caption[\lofimage{/Concepts/ch_vn_invariant}خروجی ناوردای نورون‌های برداری]{\lofimage{/Concepts/ch_vn_invariant}%
-خروجی ناوردا از ضرب‌های داخلی کانال‌ها با جهت‌های یادگرفتنی و از طول کانال‌ها ساخته می‌شود. وقتی ورودی بچرخد (راست)، این عددها تغییر نمی‌کنند.}
+\includegraphics{/Concepts/vn_invariant}
+\caption[\lofimage{/Concepts/vn_invariant}خروجی ناوردای نورون‌های برداری]{\lofimage{/Concepts/vn_invariant}%
+خروجی ناوردا از ضرب‌های داخلی کانال‌ها با جهت‌های یادگرفتنی و از طول کانال‌ها ساخته می‌شود. وقتی ورودی بچرخد (جدول چپ)، این عددها تغییر نمی‌کنند.}
 \label{fig:vninv}
 \end{figure}
 

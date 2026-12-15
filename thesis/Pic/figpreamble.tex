@@ -1,0 +1,44 @@
+%% Shared preamble of the figures drawn with TikZ/pgfplots. Each figure is a standalone document
+%% (as in the template's Pic folder) compiled from the thesis folder, so that the fonts are those
+%% of the thesis: see Pic/build-figures.sh.
+\usepackage{amsmath,amssymb,bm}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing,
+  decorations.markings,shapes.geometric,shapes.misc,matrix,shadows}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xepersian}
+\makeatletter
+\newcommand{\bl@nazli}{Path=Style/Fonts/,Extension=.ttf}
+\IfFontExistsTF{IRNazanin}{%
+  \settextfont[Scale=1.25]{IRNazanin}%
+  \expandafter\setmathdigitfont\expandafter[\bl@nazli,Scale=1.2]{nazli}%
+}{%
+  \IfFontExistsTF{B Nazanin}{%
+    \settextfont[Scale=1.25,AutoFakeBold=1.6]{B Nazanin}%
+    \expandafter\setmathdigitfont\expandafter[\bl@nazli,Scale=1.2,AutoFakeBold=1.6]{nazli}%
+  }{%
+    \expandafter\settextfont\expandafter[\bl@nazli,Scale=1.2,AutoFakeBold=2.0]{nazli}%
+    \expandafter\setmathdigitfont\expandafter[\bl@nazli,Scale=1.2]{nazli}%
+  }%
+}
+\IfFontExistsTF{Linux Libertine O}{\setlatintextfont[Scale=1.1]{Linux Libertine O}}{%
+  \setlatintextfont[Scale=1.0]{Latin Modern Roman}}
+\makeatother
+%% Colours shared by the method figures.
+\definecolor{eqblue}{HTML}{2F6FD0}     % equivariant vector features
+\definecolor{eqbluel}{HTML}{E3EDFB}
+\definecolor{invorange}{HTML}{E07B16}  % invariant numbers
+\definecolor{invorangel}{HTML}{FCEBD9}
+\definecolor{outgreen}{HTML}{1E9E55}   % learned, invariant outputs
+\definecolor{outgreenl}{HTML}{DDF3E6}
+\definecolor{geomgray}{HTML}{5A6270}   % parameter-free geometry
+\definecolor{geomgrayl}{HTML}{ECEEF1}
+\definecolor{badred}{HTML}{D23B3B}
+\definecolor{headA}{HTML}{2F6FD0}
+\definecolor{headB}{HTML}{E07B16}
+\definecolor{headC}{HTML}{1E9E55}
+\definecolor{headD}{HTML}{8B4FC4}
+%% Persian text in nodes: \rl{...} for one line, the style "rtl" (with a text width) for paragraphs.
+\tikzset{rtl/.style={execute at begin node={\begin{RTL}}, execute at end node={\end{RTL}}}}

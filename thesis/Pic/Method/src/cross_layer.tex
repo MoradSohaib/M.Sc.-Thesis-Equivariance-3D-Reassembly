@@ -1,0 +1,79 @@
+\documentclass[border=3pt]{standalone}
+\input{Pic/figpreamble}
+\begin{document}
+\begin{tikzpicture}[font=\small,
+  vec/.style={-{Stealth[length=1.7mm]}, line width=0.9pt},
+  flow/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, black!60},
+  iflow/.style={-{Stealth[length=2.2mm]}, line width=0.9pt, invorange!85!black},
+  num/.style={draw=invorange, fill=invorangel, rounded corners=2pt, inner sep=2.2pt, line width=0.6pt},
+  op/.style={draw=black!45, fill=white, rounded corners=2pt, inner sep=2.5pt, line width=0.6pt, align=center},
+  lab/.style={font=\scriptsize, text=black!70},
+]
+% ---------------------------------------------------------------- fragment f (token t), right
+\fill[eqbluel, draw=eqblue, line width=0.8pt] (12.45,0.35) -- (14.95,0.75) -- (15.3,2.75) -- (13.65,3.45) -- (12.25,2.5) -- cycle;
+\node[font=\small\bfseries, text=eqblue!85!black] at (13.85,3.75) {\rl{قطعه $f$}};
+\fill[eqblue] (12.29,2.15) circle (1.6pt); \fill[eqblue] (12.37,0.95) circle (1.6pt);
+\coordinate (t) at (12.33,1.55);
+\fill[eqblue!90!black] (t) circle (2.6pt);
+\node[lab, anchor=north east] at ($(t)+(-0.05,-0.08)$) {\rl{توکن $t$}};
+\draw[vec, eqblue] (t) ++(0.12,0.05) -- ++(0.55,0.38);
+\draw[vec, eqblue] (t) ++(0.12,-0.02) -- ++(0.62,-0.18);
+\draw[vec, eqblue] (t) ++(0.1,-0.06) -- ++(0.22,-0.52);
+\node[font=\scriptsize, text=eqblue!85!black] at (14.15,1.55) {$\mathbf{X}_t\in\mathbb{R}^{C\times3}$};
+% ---------------------------------------------------------------- another fragment g, left
+\fill[headD!10, draw=headD, line width=0.8pt] (0.35,0.75) -- (2.35,0.35) -- (2.95,2.0) -- (2.15,3.45) -- (0.45,2.85) -- cycle;
+\node[font=\small\bfseries, text=headD!85!black] at (1.25,3.75) {\rl{قطعه دیگر $g$}};
+\coordinate (j1) at (2.45,0.65); \coordinate (j2) at (2.62,1.12);
+\coordinate (j3) at (2.80,1.62); \coordinate (j4) at (2.62,2.45);
+\foreach \i in {1,...,4} \fill[headD] (j\i) circle (2.1pt);
+\draw[vec, headD] (j3) ++(-0.1,0.04) -- ++(-0.55,0.32);
+\draw[vec, headD] (j3) ++(-0.1,-0.02) -- ++(-0.5,-0.35);
+\node[lab, text=headD!85!black] at (1.45,1.6) {$\mathbf{X}_j$};
+\node[lab, align=center] at (1.6,0.05) {\rl{توکن‌های $j$}};
+% ---------------------------------------------------------------- the boundary between fragments
+\draw[black!45, line width=0.8pt, dash pattern=on 4pt off 3pt] (3.75,-1.55) -- (3.75,4.15);
+\node[font=\scriptsize\bfseries, text=black!60, fill=white, inner sep=1pt] at (3.75,4.15) {\rl{مرز میان قطعه‌ها}};
+% invariants of g, crossing the boundary
+\node[num] (yj) at (4.95,2.85) {$\mathbf{y}_j=\mathrm{inv}_4(\mathbf{X}_j)$};
+\draw[iflow] (j4) to[out=20, in=180] (yj.west);
+\node[num] (kj) at (6.55,2.0) {$\mathbf{k}_j$};
+\node[num] (vj) at (4.85,0.45) {$\mathbf{v}_j$};
+\draw[iflow] ([xshift=4mm]yj.south) |- (kj.west);
+\draw[iflow] ([xshift=-4mm]yj.south) |- ([yshift=0mm]vj.north) ;
+% a vector of g is never sent
+\draw[vec, headD, line width=1pt] (2.95,-0.55) -- (4.65,-0.55);
+\draw[badred, line width=1.4pt] (3.55,-0.78) -- (4.0,-0.32) (3.55,-0.32) -- (4.0,-0.78);
+\node[lab, anchor=north, align=center, text width=3.2cm, rtl] at (3.75,-0.85) {\centering بردارهای قطعه $g$ هرگز فرستاده نمی‌شوند\par};
+% ---------------------------------------------------------------- token t: invariants and query
+\node[num] (yt) at (10.25,2.85) {$\mathbf{y}_t=\mathrm{inv}_4(\mathbf{X}_t)\in\mathbb{R}^{640}$};
+\draw[iflow] (t) to[out=160, in=0] (yt.east);
+\node[num] (qt) at (8.25,2.0) {$\mathbf{q}_t$};
+\draw[iflow] ([xshift=-6mm]yt.south) |- (qt.east);
+% attention
+\node[op, draw=invorange, line width=0.7pt] (att) at (7.4,1.0)
+  {$\beta^h_{tj}=\operatorname{softmax}_j\bigl(\langle\mathbf{q}^h_t,\mathbf{k}^h_j\rangle/4\bigr)$};
+\draw[iflow] (kj.south) -- (kj.south |- att.north);
+\draw[iflow] (qt.south) -- (qt.south |- att.north);
+\node[num] (ct) at (7.4,-0.15) {$\mathbf{c}_t=\sum_j\beta^h_{tj}\,\mathbf{v}^h_j$};
+\draw[iflow] (att.south) -- (ct.north);
+\draw[iflow] (vj.south) |- (ct.west);
+% matrix message
+\node[op, draw=invorange, line width=0.7pt] (mlp) at (10.0,-0.15) {$\mathrm{MLP}_m([\mathbf{c}_t;\mathbf{y}_t])$};
+\draw[iflow] (ct.east) -- (mlp.west);
+\draw[iflow] ([xshift=6mm]yt.south) -- ([xshift=6mm]yt.south |- mlp.north);
+% G_t as four diagonal blocks
+\begin{scope}[shift={(11.35,-0.57)}]
+  \draw[black!40, line width=0.5pt] (0,0) rectangle (0.84,0.84);
+  \foreach \k in {0,...,3} \fill[invorange!70] (\k*0.21,0.84-\k*0.21-0.21) rectangle ++(0.21,0.21);
+  \node[font=\scriptsize, anchor=north] at (0.42,-0.02) {$\mathbf{G}_t$};
+\end{scope}
+\draw[iflow] (mlp.east) -- (11.3,-0.15);
+% update of the token's own vectors
+\node[op, draw=eqblue, fill=eqbluel, line width=0.7pt] (upd) at (14.0,-1.2)
+  {$\mathbf{X}_t\leftarrow\mathrm{LN}\bigl(\mathbf{X}_t+\mathbf{W}_{\mathrm{p}}\,\mathbf{G}_t\,\mathbf{X}_t\bigr)$};
+\draw[iflow] (12.24,-0.15) -| ([xshift=-14mm]upd.north);
+\draw[flow, eqblue!85!black] (t) ++(0.05,-0.12) to[out=-70, in=90] ([xshift=3mm]upd.north);
+\node[lab, anchor=north, align=center, text width=4.6cm, rtl] at (14.0,-1.55)
+  {\centering ماتریس ناوردای $\mathbf{G}_t$ فقط کانال‌های خود توکن را با هم ترکیب می‌کند، پس خروجی با قطعه $f$ می‌چرخد\par};
+\end{tikzpicture}
+\end{document}
