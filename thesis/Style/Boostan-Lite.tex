@@ -2,19 +2,21 @@
 %%
 %% The template loads its style from ../../../Boostan/tex/Boostan-Thesis.tex, which is not part of
 %% the template. Thesis.tex uses that style when it is there and this file otherwise. This file
-%% defines only what the thesis uses: the title and front pages, chapter and page style, the list of
-%% figures with thumbnails (\lofimage), terms with an English footnote at first use (\newword,
-%% \newacronym, \gls), the list of abbreviations and the two dictionaries at the end.
+%% reproduces the template's look, measured on its sample PDF: Nazanin at 1.245 times the class size
+%% (12.45pt body text, 22.7pt between lines), bold Nazanin headings (chapter number 25.8pt, chapter
+%% title 31pt, sections 17.9pt, subsections 14.9pt), 11.2pt captions, margins of about 2cm, and
+%% Titr, Zar, Nastaliq and Besmellah for the front pages. It also defines what the thesis uses:
+%% the list of figures with thumbnails (\lofimage), terms with an English footnote at first use
+%% (\newword, \newacronym, \gls), the list of abbreviations and the two dictionaries at the end.
 %%
-%% Fonts: the template's IR fonts are used when installed (IRNazanin, IRTitr, IranNastaliq);
-%% otherwise the free FarsiWeb fonts in Style/Fonts (Nazli, Titr; GPL, see FarsiWeb-COPYRIGHT.txt).
+%% Fonts, in order of preference: the template's IR fonts (IRNazanin, IRTitr, IRZar, IranNastaliq,
+%% Besmellah2), then the B fonts (B Nazanin, B Titr, B Zar), then the free FarsiWeb fonts bundled in
+%% Style/Fonts (Nazli, Titr; GPL, see FarsiWeb-COPYRIGHT.txt), so the thesis compiles anywhere.
 %% Compile with XeLaTeX: xelatex, bibtex, xelatex, xelatex (or latexmk, see .latexmkrc).
 
-\usepackage[a4paper,top=3cm,bottom=2.5cm,inner=3cm,outer=2.5cm,headheight=16pt,headsep=0.8cm,
-            footskip=1.2cm]{geometry}
-%% Body text at 12pt (the class default is 10pt), with the Persian font a little larger.
-\usepackage{scrextend}
-\changefontsizes[18pt]{12pt}
+\makeatletter
+\usepackage[a4paper,left=2.05cm,right=2.05cm,top=2.35cm,bottom=2.45cm,headheight=20pt,
+            headsep=0.55cm,footskip=0.95cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{graphicx}
 \usepackage{booktabs,multirow,array,tabularx}
@@ -27,51 +29,93 @@
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 \usepackage{etoolbox}
+\usepackage{enumitem}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing,shapes.geometric,matrix}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepackage{expl3,xparse}
-\usepackage[hidelinks]{hyperref}
-\usepackage{xepersian}
+%% Coloured links as in the template: blue for references, magenta for citations.
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=magenta,urlcolor=blue,unicode=true]{hyperref}
+\usepackage[extrafootnotefeatures]{xepersian}
 
 %% ---------------------------------------------------------------- fonts
+%% Text digits come from the text font, as in the template. Digits in math are Persian too: they
+%% need a font with the Persian decimal separator (U+066B), which the B fonts lack, so Nazli there.
+\newcommand{\bl@nazli}{Path=Style/Fonts/,Extension=.ttf}
 \IfFontExistsTF{IRNazanin}{%
-  \settextfont[Scale=1.12]{IRNazanin}%
-  \setdigitfont[Scale=1.12]{IRNazanin}%
+  \settextfont[Scale=1.25]{IRNazanin}%
+  \font\bl@probe="IRNazanin" at 10pt\relax
+  \iffontchar\bl@probe"066B
+    \setmathdigitfont[Scale=1.25]{IRNazanin}%
+  \else
+    \expandafter\setmathdigitfont\expandafter[\bl@nazli,Scale=1.2,AutoFakeBold=1.6,AutoFakeSlant=0.15]{nazli}%
+  \fi
 }{%
-  \settextfont[Path=Style/Fonts/,Extension=.ttf,Scale=1.08,AutoFakeBold=2.2]{nazli}%
-  \setdigitfont[Path=Style/Fonts/,Extension=.ttf,Scale=1.08,AutoFakeBold=2.2]{nazli}%
+  \IfFontExistsTF{B Nazanin}{%
+    \settextfont[Scale=1.25,AutoFakeBold=1.6]{B Nazanin}%
+    \expandafter\setmathdigitfont\expandafter[\bl@nazli,Scale=1.2,AutoFakeBold=1.6,AutoFakeSlant=0.15]{nazli}%
+  }{%
+    \expandafter\settextfont\expandafter[\bl@nazli,Scale=1.2,AutoFakeBold=2.0]{nazli}%
+    \expandafter\setmathdigitfont\expandafter[\bl@nazli,Scale=1.2,AutoFakeBold=1.6,AutoFakeSlant=0.15]{nazli}%
+  }%
 }
 \IfFontExistsTF{IRTitr}{%
-  \defpersianfont\titrfont[Scale=1.05]{IRTitr}%
+  \defpersianfont\titrfont[Scale=1.105]{IRTitr}%
 }{%
-  \defpersianfont\titrfont[Path=Style/Fonts/,Extension=.ttf]{titr}%
+  \IfFontExistsTF{B Titr}{%
+    \defpersianfont\titrfont[Scale=1.105]{B Titr}%
+  }{%
+    \defpersianfont\titrfont[Path=Style/Fonts/,Extension=.ttf,Scale=1.0]{titr}%
+  }%
+}
+\IfFontExistsTF{IRZar}{%
+  \defpersianfont\zarfont[Scale=1.79]{IRZar}%
+}{%
+  \IfFontExistsTF{B Zar}{%
+    \defpersianfont\zarfont[Scale=1.79]{B Zar}%
+  }{%
+    \let\zarfont\titrfont
+  }%
 }
 \IfFontExistsTF{IranNastaliq}{%
-  \defpersianfont\nastaliq[Scale=1.4]{IranNastaliq}%
+  \defpersianfont\nastaliq[Scale=2.0]{IranNastaliq}%
 }{%
   \let\nastaliq\titrfont
 }
 \IfFontExistsTF{Linux Libertine O}{%
-  \setlatintextfont[Scale=0.95]{Linux Libertine O}%
+  \setlatintextfont[Scale=1.1]{Linux Libertine O}%
 }{%
-  \setlatintextfont{Latin Modern Roman}%
+  \setlatintextfont[Scale=1.0]{Latin Modern Roman}%
 }
-\IfFontExistsTF{Amiri-Regular.ttf}{%
-  \defpersianfont\bismillahfont[Extension=.ttf]{Amiri-Regular}%
+%% The bismillah: the template's Besmellah2 (its glyph "f"), else the ligature of Amiri.
+\IfFontExistsTF{Besmellah2}{%
+  \newfontfamily\bl@besmellah{Besmellah2}\def\bl@bismillah{{\bl@besmellah f}}%
 }{%
-  \let\bismillahfont\titrfont
+  \IfFontExistsTF{B e s m e l l a h 2}{%
+    \newfontfamily\bl@besmellah{B e s m e l l a h 2}\def\bl@bismillah{{\bl@besmellah f}}%
+  }{%
+    \defpersianfont\bl@amiri[Extension=.ttf]{Amiri-Regular}\def\bl@bismillah{{\bl@amiri ﷽}}%
+  }%
 }
-\newcommand{\typefontR}[1]{{\titrfont #1}}
+\newcommand{\typefontR}[1]{{\zarfont #1}}
 \DeclareRobustCommand{\titlefont}{\titrfont\Large}
 
-\linespread{1.3}
-\setlength{\parindent}{1.5em}
-\setlength{\parskip}{0.25em}
+%% Line spacing of the template (22.7pt), single spacing in floats and footnotes (setspace).
+\setstretch{1.89}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
 \setlength{\emergencystretch}{2em}   % fewer overfull lines in justified Persian text
+\raggedbottom                        % no stretched gaps between paragraphs, items and headings
+
+%% Compact lists with plain bullets.
+\setlist{itemsep=0pt,parsep=0pt,topsep=0.25\baselineskip,partopsep=0pt}
+\setlist[itemize]{label=$\bullet$}
+
+%% Footnotes in two columns.
+\twocolumnfootnotes
 
 %% ---------------------------------------------------------------- thesis data
-\makeatletter
 \newcommand{\faculity}[1]{\gdef\@faculity{#1}}\faculity{}
 \newcommand{\group}[1]{\gdef\@group{#1}}\group{}
 \newcommand{\forwhat}[1]{\gdef\@forwhat{#1}}\forwhat{}
@@ -84,64 +128,74 @@
 %% Title page, laid out as the template's own.
 \newcommand{\thesisStyleO}{%
   \begin{titlepage}
-    \centering
+    \centering\singlespacing
     \includegraphics[width=\@logoScale]{\@logofile}\par
-    \vspace{0.4cm}
-    {\large \@faculity\par\vspace{0.15cm}\@group\par}
-    \vspace*{\stretch{1}}
-    {\titrfont\LARGE \@title\par}
-    \vspace*{\stretch{1}}
-    {\large \@forwhat\par\vspace{0.2cm}\@field\par}
-    \vspace*{\stretch{1}}
-    {\large\textbf{نام دانشجو:}\par\vspace{0.2cm}\@author\par}
-    \vspace{1cm}
-    {\large\textbf{استاد راهنما:}\par\vspace{0.2cm}\@supervisor\par}
-    \vspace*{\stretch{1}}
+    \vspace{0.25cm}
+    {\normalsize \@faculity\par\vspace{0.2cm}\@group\par}
+    \vspace{2.2cm}
+    {\titrfont\huge \@title\par}
+    \vspace{2.9cm}
+    {\large \@forwhat\par\vspace{0.6cm}\@field\par}
+    \vspace{2.8cm}
+    {\Large\bfseries \@author\par}
+    \vspace{1.9cm}
+    {\Large استاد راهنما:\par\vspace{0.6cm}\@supervisor\par}
+    \vfill
     {\large \@date\par}
   \end{titlepage}}
 
 %% In the name of God.
 \newcommand{\Godpage}{%
   \thispagestyle{empty}\vspace*{\stretch{1}}%
-  \begin{center}\resizebox{0.75\linewidth}{!}{\bismillahfont ﷽}\end{center}%
+  \begin{center}\resizebox{0.55\linewidth}{!}{\bl@bismillah}\end{center}%
   \vspace*{\stretch{2}}\clearpage}
 
 %% ---------------------------------------------------------------- chapters and pages
-%% Headings in Titr, or in bold Latin inside the latin environment.
-\newcommand{\bl@headfont}{\if@RTL\titrfont\else\bfseries\fi}
-\titleformat{\chapter}[display]{\bl@headfont\raggedleft}%
-  {\LARGE\chaptertitlename\ \thechapter}{0.6cm}{\Huge}
-\titlespacing*{\chapter}{0pt}{1.5cm}{1.2cm}
-\titleformat{\section}{\bl@headfont\Large}{\thesection}{0.6em}{}
-\titleformat{\subsection}{\bl@headfont\large}{\thesubsection}{0.6em}{}
+%% Headings in bold Nazanin (bold Latin inside the latin environment), sizes as in the template.
+\titleformat{\chapter}[display]{\bfseries\raggedleft\singlespacing}%
+  {\huge\chaptertitlename\ \thechapter}{1.35cm}{\Huge}
+\titlespacing*{\chapter}{0pt}{2.2cm}{1.8cm}
+\titleformat{\section}{\bfseries\Large}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\bfseries\large}{\thesubsection}{0.6em}{}
 \titleformat{\subsubsection}{\bfseries\normalsize}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{0.7\baselineskip}{0.45\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.65\baselineskip}{0.3\baselineskip}
+\titlespacing*{\subsubsection}{0pt}{0.5\baselineskip}{0.2\baselineskip}
+\titlespacing*{\paragraph}{0pt}{0.35\baselineskip}{0.8em}
 
 \fancypagestyle{mystyle}{%
   \fancyhf{}%
-  \fancyhead[LE,RO]{\small\thepage}%
-  \fancyhead[RE,LO]{\small\leftmark}%
+  \fancyhead[LE,RO]{\thepage}%
+  \fancyhead[RE,LO]{\leftmark}%
   \renewcommand{\headrulewidth}{0.4pt}}
-\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
 \renewcommand{\chaptermark}[1]{\markboth{\chaptertitlename\ \thechapter.\ #1}{}}
 
-%% Captions: bold label, a little smaller text.
+%% Chapter lines of the table of contents read "فصل ۱  مقدمه", as in the template.
+\AtBeginDocument{%
+  \let\bl@l@chapter\l@chapter
+  \renewcommand*{\l@chapter}[2]{%
+    \begingroup\let\numberline\bl@chapternumberline\bl@l@chapter{#1}{#2}\endgroup}}
+\newcommand*{\bl@chapternumberline}[1]{\chaptername~#1\hspace{0.75em}}
+
+%% Captions as in the template: 11.2pt, bold label.
 \captionsetup{font=small,labelfont=bf,labelsep=colon}
 
-%% A check mark for itemize, as in the template: \item -> \tick.
-\newcommand{\tick}{\item[\textcolor{green!45!black}{$\checkmark$}]}
+%% The template's check-mark items are plain bullets here.
+\newcommand{\tick}{\item}
 
 %% Persian fonts have no italic: \emph sets Persian text in bold.
 \DeclareRobustCommand{\emph}[1]{\if@RTL\textbf{#1}\else\textit{#1}\fi}
 
-%% Thumbnail of a figure in the list of figures: \caption{\lofimage{path}text}.
+%% Thumbnail of a figure in the list of figures: \caption[\lofimage{path}short]{long}.
 \newif\ifbl@inlof
 \DeclareRobustCommand{\lofimage}[1]{\ifbl@inlof
   \raisebox{-0.3em}{\includegraphics[height=1.3em,width=2.2em,keepaspectratio]{#1}}\hspace{0.5em}\fi}
 \let\bl@listoffigures\listoffigures
 \renewcommand{\listoffigures}{\begingroup\bl@inloftrue\bl@listoffigures\endgroup}
 
-%% Simple framed environments in the spirit of the template's.
-\newtheoremstyle{bltheorem}{0.8em}{0.8em}{}{}{\bfseries}{.}{0.5em}{}
+%% Definitions, numbered by chapter.
+\newtheoremstyle{bltheorem}{0.5em}{0.5em}{}{}{\bfseries}{.}{0.5em}{}
 \theoremstyle{bltheorem}
 \newtheorem{ntdefinition}{تعریف}[chapter]
 
@@ -150,11 +204,12 @@
 %% term in a footnote at its first use; \glspl{key} prints the plural. Keep ETC/words.tex in Persian
 %% alphabetical order: the Persian-English dictionary follows that order.
 %% \newacronym{key}{short}{long}: \gls{key} prints the short form, with the long form in a footnote at
-%% its first use. The list of abbreviations is sorted by the short form.
+%% its first use. The list of abbreviations is sorted by the short form, grouped by first letter.
 \ExplSyntaxOn
 \seq_new:N \g_bl_words_seq
 \seq_new:N \g_bl_used_words_seq
 \seq_new:N \g_bl_acronyms_seq
+\tl_new:N \l_bl_group_tl
 \NewDocumentCommand{\newword}{mmmm}
   {
     \tl_gset:cn {g_bl_word_en_#1_tl} {#2}
@@ -198,12 +253,37 @@
 \msg_new:nnn {boostanlite} {unknown} {Unknown~term~or~abbreviation~'#1'.}
 \NewDocumentCommand{\gls}{m}{ \bl_gls:nn {#1} {fa} }
 \NewDocumentCommand{\glspl}{m}{ \bl_gls:nn {#1} {pl} }
+%% \glsdisp{key}{text}: prints the given form of the term (e.g. with ezafe), with the same footnote.
+\NewDocumentCommand{\glsdisp}{mm}
+  {
+    #2
+    \bool_if_exist:cF {g_bl_used_#1_bool}
+      {
+        \bool_new:c {g_bl_used_#1_bool}
+        \tl_if_exist:cTF {g_bl_word_fa_#1_tl}
+          {
+            \seq_gput_right:Nn \g_bl_used_words_seq {#1}
+            \LTRfootnote{\tl_use:c {g_bl_word_en_#1_tl}}
+          }
+          { \LTRfootnote{\tl_use:c {g_bl_acr_long_#1_tl}} }
+      }
+  }
+
+%% A letter heading whenever the first letter changes, as in the template's lists.
+\cs_new_protected:Npn \bl_group:n #1
+  {
+    \tl_if_eq:NnF \l_bl_group_tl {#1}
+      {
+        \tl_set:Nn \l_bl_group_tl {#1}
+        \par\addvspace{0.6\baselineskip}
+        \noindent{\large\bfseries #1}\par\nopagebreak[4]
+      }
+  }
 
 %% The list of abbreviations, sorted by the short form.
 \NewDocumentCommand{\printabbreviation}{}
   {
     \chapter*{فهرست~اختصارها}
-    \addcontentsline{toc}{chapter}{فهرست~اختصارها}
     \seq_set_eq:NN \l_tmpa_seq \g_bl_acronyms_seq
     \seq_sort:Nn \l_tmpa_seq
       {
@@ -212,9 +292,11 @@
           { \tl_use:c {g_bl_acr_short_##2_tl} }
           { \sort_return_swapped: } { \sort_return_same: }
       }
+    \tl_clear:N \l_bl_group_tl
     \begin{latin}
       \seq_map_inline:Nn \l_tmpa_seq
         {
+          \bl_group:n { \tl_head:f { \tl_use:c {g_bl_acr_short_##1_tl} } }
           \noindent \tl_use:c {g_bl_acr_short_##1_tl} \dotfill \tl_use:c {g_bl_acr_long_##1_tl} \par
         }
     \end{latin}
@@ -226,10 +308,12 @@
   {
     \chapter*{واژه‌نامه~فارسی~به~انگلیسی}
     \addcontentsline{toc}{chapter}{واژه‌نامه~فارسی~به~انگلیسی}
+    \tl_clear:N \l_bl_group_tl
     \seq_map_inline:Nn \g_bl_words_seq
       {
         \bool_if_exist:cT {g_bl_used_##1_bool}
           {
+            \bl_group:n { \tl_head:f { \tl_use:c {g_bl_word_fa_##1_tl} } }
             \noindent \tl_use:c {g_bl_word_fa_##1_tl} \dotfill
             \lr{\tl_use:c {g_bl_word_en_##1_tl}} \par
           }
@@ -244,9 +328,11 @@
           { \tl_use:c {g_bl_word_en_##2_tl} }
           { \sort_return_swapped: } { \sort_return_same: }
       }
+    \tl_clear:N \l_bl_group_tl
     \begin{latin}
       \seq_map_inline:Nn \l_tmpa_seq
         {
+          \bl_group:n { \tl_head:f { \tl_use:c {g_bl_word_en_##1_tl} } }
           \noindent \tl_use:c {g_bl_word_en_##1_tl} \dotfill
           \rl{\tl_use:c {g_bl_word_fa_##1_tl}} \par
         }
