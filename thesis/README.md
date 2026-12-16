@@ -26,9 +26,11 @@ figures with thumbnails (`\lofimage`), terms with an English footnote at their f
 
 ## Fonts
 
-The template's IR fonts (IRNazanin, IRTitr, IranNastaliq) are used when they are installed. Otherwise
-the free FarsiWeb fonts in `Style/Fonts` (Nazli, Titr; GPL, see `FarsiWeb-COPYRIGHT.txt`) are used, so
-the thesis compiles anywhere. The bismillah page uses Amiri, which TeX Live includes.
+The stand-in follows the template's sizes (Nazanin at 1.25 times the class size, 12.45pt body text, 22.7pt
+between lines). Fonts, in order of preference: the template's IR fonts (IRNazanin, IRTitr, IRZar,
+IranNastaliq, Besmellah2) when installed, then the B fonts (B Nazanin, B Titr, B Zar), and otherwise the free
+FarsiWeb fonts in `Style/Fonts` (Nazli, Titr; GPL, see `FarsiWeb-COPYRIGHT.txt`), so the thesis compiles
+anywhere. Digits in math are set in Nazli, which has the Persian decimal separator the B fonts lack.
 
 ## Contents
 
@@ -37,6 +39,25 @@ the thesis compiles anywhere. The bismillah page uses Amiri, which TeX Live incl
 - `ETC/`: front pages, terms (`words.tex`, in Persian alphabetical order), abbreviations
   (`abbre.tex`) and the bibliography (`library.bib`, only works cited in the text).
 - `Pic/`: figures. The names of the student, the supervisor and the examiners are left empty.
+
+## Figures
+
+As in the template's `Pic` folder, each drawn figure is a standalone document: `Pic/<folder>/src/<name>.tex`
+(TikZ or pgfplots, sharing `Pic/figpreamble.tex`) is built into `Pic/<folder>/<name>.pdf`, which the chapters
+include. Build them from this folder, so that they use the thesis fonts:
+
+```bash
+sh Pic/build-figures.sh            # all figures
+sh Pic/build-figures.sh tokens     # one figure
+```
+
+The figures computed from numbers have their generators in `Pic/<folder>/gen` (Python 3, standard library):
+the token quotas, the head weighting, the geometric stage, the equivariance errors and the vector-neuron
+tables write their `src` files directly; the training curves, hit rates and edge sweep read the dossier's
+`data` folder. The overview and augmentation figures are the paper's (`paper/figures/src`) rebuilt without
+text (`Pic/Method/gen/vector_textless.py`, which needs numpy and fontTools, then `paper/figures/src/svg2pdf.js`
+for `<name>_bg.pdf`); their Persian labels (`persian_labels.py`) are set by XeLaTeX at the same places
+(`persian_overlay.py`).
 
 ## Figure 1 of chapter 5 (qualitative comparison)
 
