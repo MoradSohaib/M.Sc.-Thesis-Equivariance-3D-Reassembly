@@ -1,0 +1,16 @@
+\documentclass[border=2pt]{standalone}
+\input{Pic/figpreamble}
+\begin{document}
+\begin{tikzpicture}[lab/.style={font=\footnotesize, align=center, anchor=north}]
+% one object: image centred at (x, 1.1) and its two-line label below
+\newcommand{\obj}[4]{%
+  \node[inner sep=0pt] at (#1,1.1) {\includegraphics[width=2.62cm]{Pic/Intro/img/datasets_#2.png}};
+  \node[lab] at (#1,-0.05) {#3\\[-1pt]{\scriptsize\color{black!65}#4}};}
+\obj{15.15}{bb}{\lr{Breaking Bad}}{\rl{بطری، ۷ قطعه}}
+\obj{12.35}{synpig}{\rl{استخوان شبیه‌سازی‌شده}}{\rl{\lr{Fractura}، ۶ قطعه}}
+\obj{9.55}{fb00003}{\lr{Fantastic Breaks}}{\rl{فنجان، ۲ قطعه}}
+\obj{6.75}{bottle}{\rl{بطری سرامیکی واقعی}}{\rl{\lr{Fractura}، ۴ قطعه}}
+\obj{3.95}{vertebra}{\rl{مهره کمر واقعی}}{\rl{\lr{Fractura}، ۲ قطعه}}
+\obj{1.15}{pig19}{\rl{استخوان واقعی خوک}}{\rl{\lr{Fractura}، ۲ قطعه}}
+\end{tikzpicture}
+\end{document}

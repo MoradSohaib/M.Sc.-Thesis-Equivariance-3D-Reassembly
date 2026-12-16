@@ -1,0 +1,98 @@
+\documentclass[border=0pt]{standalone}
+\input{Pic/figpreamble}
+\newsavebox\fitbox
+\newcommand{\fitto}[2]{\sbox\fitbox{#2}\ifdim\wd\fitbox>#1\relax\resizebox{#1}{!}{\usebox\fitbox}\else\usebox\fitbox\fi}
+\begin{document}
+\begin{tikzpicture}[x=1pt, y=-1pt]
+\node[anchor=north west, inner sep=0pt] at (0,0) {\includegraphics{Pic/Method/augment_bg.pdf}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.84}{7.87}\selectfont\bfseries] at (34.00,8.00) {\fitto{26.6pt}{\rl{ذخیره‌شده}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.31}{6.11}\selectfont] at (34.00,15.60) {\fitto{34.1pt}{\rl{همان شبیه‌سازی}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (34.00,81.00) {\fitto{69.6pt}{\rl{همه رأس‌های شکست مشترک}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.84}{7.87}\selectfont\bfseries] at (101.40,8.00) {\fitto{41.4pt}{\rl{بازمش‌بندی‌شده}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.31}{6.11}\selectfont] at (101.40,15.60) {\fitto{58.5pt}{\rl{یال $\sim \mathcal{U}[0.012,0.018]$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (101.40,81.00) {\fitto{32.5pt}{\rl{$0.5$ درصد مشترک}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.84}{7.87}\selectfont\bfseries] at (168.80,8.00) {\fitto{30.9pt}{\rl{باز شده}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.31}{6.11}\selectfont] at (168.80,15.60) {\fitto{78.4pt}{\rl{فاصله $\le 0.003$، $\ell =0.026$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (168.80,81.00) {\fitto{52.1pt}{\rl{جابه‌جایی تا $0.0062$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.40}{7.36}\selectfont] at (168.80,90.50) {\fitto{44.8pt}{\lr{$\mathbf{x}_v\leftarrow \mathbf{x}_v-s_v\,\mathbf{d}_v$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.40}{7.36}\selectfont] at (168.80,99.10) {\fitto{54.6pt}{\lr{$s_v=m\,(1+\phi (\mathbf{x}_v))$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (168.80,110.50) {\fitto{71.1pt}{\rl{دو طرف از هم فاصله دارند}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (168.80,117.90) {\fitto{48.4pt}{\rl{و جاهایی به هم می‌رسند}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.84}{7.87}\selectfont\bfseries] at (236.20,8.00) {\fitto{23.2pt}{\rl{ساییده}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.31}{6.11}\selectfont] at (236.20,15.60) {\fitto{53.2pt}{\rl{$\le 1$ گام هموارسازی}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (236.20,81.00) {\fitto{52.1pt}{\rl{جابه‌جایی تا $0.0039$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.40}{7.36}\selectfont] at (236.20,90.50) {\fitto{68.4pt}{\lr{$\mathbf{x}_v\leftarrow \mathbf{x}_v+\lambda w_v(\mathbf{c}_v-\mathbf{x}_v)$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.76}{6.62}\selectfont] at (236.20,99.10) {\fitto{67.8pt}{\rl{$\mathbf{c}_v$ میانگین همسایه‌ها}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (236.20,110.50) {\fitto{64.7pt}{\rl{لبه‌ها گرد و ریزترین}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (236.20,117.90) {\fitto{40.8pt}{\rl{ناهمواری‌ها حذف}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.84}{7.87}\selectfont\bfseries] at (303.60,8.00) {\fitto{19.6pt}{\rl{خم‌شده}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.31}{6.11}\selectfont] at (303.60,15.60) {\fitto{52.0pt}{\rl{$\sigma \le 0.0004$، $\ell =0.3$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (303.60,81.00) {\fitto{52.1pt}{\rl{جابه‌جایی تا $0.0006$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.40}{7.36}\selectfont] at (303.60,90.50) {\fitto{46.5pt}{\lr{$\mathbf{x}\leftarrow \mathbf{x}+\sigma \,\mathbf{\phi }(\mathbf{x})$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.76}{6.62}\selectfont] at (303.60,99.10) {\fitto{50.6pt}{\rl{یک میدان برای هر محور}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (303.60,110.50) {\fitto{67.7pt}{\rl{هر اسکن با خطای}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (303.60,117.90) {\fitto{51.3pt}{\rl{کوچک خودش ثبت شده}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.84}{7.87}\selectfont\bfseries] at (371.00,8.00) {\fitto{31.8pt}{\rl{موج‌دار}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.31}{6.11}\selectfont] at (371.00,15.60) {\fitto{55.2pt}{\rl{$\sigma \le 0.0003$، $\ell =0.02$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (371.00,81.00) {\fitto{52.1pt}{\rl{جابه‌جایی تا $0.0011$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.40}{7.36}\selectfont] at (371.00,90.50) {\fitto{60.6pt}{\lr{$\mathbf{x}_v\leftarrow \mathbf{x}_v+\sigma \,\phi (\mathbf{x}_v)\,\mathbf{n}_v$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.76}{6.62}\selectfont] at (371.00,99.10) {\fitto{50.5pt}{\rl{در امتداد نرمال}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (371.00,110.50) {\fitto{49.7pt}{\rl{نویز همبسته}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (371.00,117.90) {\fitto{13.8pt}{\rl{اسکنر}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.84}{7.87}\selectfont\bfseries] at (438.40,8.00) {\fitto{32.0pt}{\rl{لرزانده}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.31}{6.11}\selectfont] at (438.40,15.60) {\fitto{62.0pt}{\rl{$\sigma =0.0005$، فقط شکست}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (438.40,81.00) {\fitto{52.1pt}{\rl{جابه‌جایی تا $0.0018$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.40}{7.36}\selectfont] at (438.40,90.50) {\fitto{37.6pt}{\lr{$\mathbf{x}_v\leftarrow \mathbf{x}_v+\boldsymbol{\varepsilon }_v$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.40}{7.36}\selectfont] at (438.40,99.10) {\fitto{39.8pt}{\lr{$\boldsymbol{\varepsilon }_v\sim \mathcal{N}(\mathbf{0},\sigma ^2\mathbf{I})$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (438.40,110.50) {\fitto{34.9pt}{\rl{نویز ریز}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (438.40,117.90) {\fitto{24.4pt}{\rl{روی شکست}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.84}{7.87}\selectfont\bfseries] at (505.80,8.00) {\fitto{50.3pt}{\rl{همه، به ترتیب}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.31}{6.11}\selectfont] at (505.80,15.60) {\fitto{64.9pt}{\rl{آنچه شبکه می‌خواند}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (505.80,81.00) {\fitto{52.1pt}{\rl{جابه‌جایی تا $0.0078$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.40}{6.21}\selectfont] at (67.70,90.50) {\fitto{100.3pt}{\rl{هر قطعه جداگانه بازمش‌بندی می‌شود،}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (67.70,98.50) {\fitto{81.8pt}{\rl{همسان‌گرد با ۳ تکرار. نزدیک‌ترین}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (67.70,106.50) {\fitto{85.8pt}{\rl{رأس آن طرف $0.0051$ ($0.33$ یال)}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.40}{6.21}\selectfont] at (505.80,90.50) {\fitto{49.1pt}{\rl{باز کردن، سایش، خم،}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.40}{6.21}\selectfont] at (505.80,98.50) {\fitto{35.6pt}{\rl{موج و لرزش.}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.40}{6.21}\selectfont] at (505.80,106.50) {\fitto{43.6pt}{\rl{برچسب‌ها و جفت‌ها}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.40}{6.21}\selectfont] at (505.80,114.50) {\fitto{34.3pt}{\rl{از پیش گرفته می‌شوند}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.76}{6.62}\selectfont] at (337.30,129.50) {\fitto{407.1pt}{\rl{$\phi $ میدان تصادفی هموار با واریانس یک است، $\phi (\mathbf{x})=(2/K)^{1/2}\sum _{k=1}^{K}\cos(\mathbf{\omega }_k^{\top }\mathbf{x}+\beta _k)$ با $\mathbf{\omega }_k\sim \mathcal{N}(\mathbf{0},\ell ^{-2}\mathbf{I})$ و $\beta _k\sim \mathcal{U}[0,2\pi )$، همبسته در طول $\ell $}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.13}{5.90}\selectfont] at (67.70,117.00) {\fitto{93.0pt}{\rl{رنگ، میزان جابه‌جایی هر رأس،}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.13}{5.90}\selectfont] at (67.70,123.40) {\fitto{76.9pt}{\rl{هر ستون با مقیاس خودش}}};
+\node[anchor=base east, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.20}{5.98}\selectfont] at (29.70,128.80) {\fitto{6.0pt}{\lr{$0$}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{4.68}{5.38}\selectfont] at (105.70,128.80) {\fitto{16.0pt}{\rl{بیشترین}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.84}{7.87}\selectfont\bfseries] at (6.00,147.50) {\fitto{323.2pt}{\rl{برش عرضی شکست\quad{\mdseries\fontsize{5.76}{6.40}\selectfont\color[RGB]{102,102,102} برشی از دو قطعه (آبی و نارنجی). نقطه‌ها محل برخورد برش با یال‌ها هستند}}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.76}{6.62}\selectfont\bfseries] at (60.67,159.00) {\fitto{22.4pt}{\rl{ذخیره‌شده}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.13}{5.90}\selectfont] at (60.67,215.00) {\fitto{84.9pt}{\rl{یک سطح، همه رأس‌ها مشترک}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{4.60}{5.29}\selectfont] at (102.72,204.00) {\fitto{8.7pt}{\lr{$0.01$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.76}{6.62}\selectfont\bfseries] at (176.00,159.00) {\fitto{34.8pt}{\rl{بازمش‌بندی‌شده}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.13}{5.90}\selectfont] at (176.00,215.00) {\fitto{70.1pt}{\rl{دو مش روی یک سطح}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{4.60}{5.29}\selectfont] at (218.06,204.00) {\fitto{8.7pt}{\lr{$0.01$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.76}{6.62}\selectfont\bfseries] at (291.33,159.00) {\fitto{39.5pt}{\rl{داده‌افزایی‌شده}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.13}{5.90}\selectfont] at (291.33,215.00) {\fitto{101.3pt}{\rl{فاصله $0.004$ تا $0.007$، خط‌چین پیش از تغییر}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{4.60}{5.29}\selectfont] at (333.39,204.00) {\fitto{8.7pt}{\lr{$0.01$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.76}{6.62}\selectfont\bfseries] at (118.33,227.00) {\fitto{158.1pt}{\rl{داده‌افزایی‌شده، کل شکست با نصف مقیاس}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.13}{5.90}\selectfont] at (118.33,283.00) {\fitto{121.8pt}{\rl{فاصله در طول شکست تغییر می‌کند، خط‌چین پیش از تغییر}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{4.60}{5.29}\selectfont] at (218.06,272.00) {\fitto{8.7pt}{\lr{$0.01$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.76}{6.62}\selectfont\bfseries] at (291.33,227.00) {\fitto{94.0pt}{\rl{یک شکست اسکن‌شده، بازمش‌بندی‌شده}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.13}{5.90}\selectfont] at (291.33,283.00) {\fitto{107.5pt}{\rl{فاصله $0.0000$ تا $0.0001$، میانه $0.0023$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{4.60}{5.29}\selectfont] at (333.39,272.00) {\fitto{8.7pt}{\lr{$0.01$}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.84}{7.87}\selectfont\bfseries] at (364.00,147.50) {\fitto{43.7pt}{\rl{در آموزش}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.31}{6.11}\selectfont] at (364.00,157.00) {\fitto{84.7pt}{\rl{هر گام بهینه‌سازی، ۱۲۸ شیء}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,196;green,84;blue,29}, font=\fontsize{5.40}{6.21}\selectfont] at (364.00,172.00) {\fitto{76.1pt}{\rl{۸۰ شیء بازمش‌بندی و تغییرداده‌شده}}};
+\node[anchor=base east, inner sep=0pt, text={rgb,255:red,107;green,107;blue,120}, font=\fontsize{5.40}{6.21}\selectfont] at (534.00,172.00) {\fitto{33.3pt}{\rl{۴۸ شیء ذخیره‌شده}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (364.00,180.50) {\fitto{130.6pt}{\rl{در اعتبارسنجی همه اشیا بازمش‌بندی و تغییر داده می‌شوند}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{5.94}{6.83}\selectfont\bfseries] at (364.00,193.00) {\fitto{120.0pt}{\rl{سازگاری با شیء ذخیره‌شده}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (364.00,201.00) {\fitto{137.6pt}{\rl{$\pi (v)$ رأس ذخیره‌شده‌ای که پیش از جابه‌جایی نزدیک‌ترین رأس به $v$ بود}}};
+\node[anchor=base east, inner sep=0pt, text={rgb,255:red,212;green,42;blue,60}, font=\fontsize{6.00}{6.90}\selectfont] at (404.56,224.44) {\fitto{11.7pt}{\lr{$\pi (v)$}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,212;green,42;blue,60}, font=\fontsize{6.40}{7.36}\selectfont] at (480.15,217.26) {\fitto{6.0pt}{\lr{$v$}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.04}{5.80}\selectfont] at (392.00,247.50) {\fitto{56.5pt}{\rl{ذخیره‌شده، بدون گرادیان}}};
+\node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.04}{5.80}\selectfont] at (462.00,247.50) {\fitto{28.4pt}{\rl{داده‌افزایی‌شده}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,224;green,123;blue,0}, font=\fontsize{6.00}{6.90}\selectfont] at (516.50,210.00) {\fitto{11.4pt}{\lr{$\mathbf{z}^{\mathrm{st}}_{\pi (v)}$}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,224;green,123;blue,0}, font=\fontsize{6.00}{6.90}\selectfont] at (516.50,232.00) {\fitto{6.0pt}{\lr{$\mathbf{z}_v$}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.60}{6.44}\selectfont] at (512.50,221.00) {\fitto{19.5pt}{\lr{$1-\cos$}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{7.00}{8.05}\selectfont] at (364.00,259.00) {\fitto{120.3pt}{\lr{$\mathcal{L}_{\mathrm{cons}}=\mathrm{mean}_{v\in \mathcal{B}}(1-\cos(\mathbf{z}_v,\mathrm{sg}[\mathbf{z}^{\mathrm{st}}_{\pi (v)}]))$}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.76}{6.62}\selectfont] at (364.00,267.60) {\fitto{147.5pt}{\rl{وزن $0.5$، $\mathcal{B}$ تا ۱۰۲۴ رأس شکست در هر گذر}}};
+\node[anchor=base west, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.67}{6.52}\selectfont] at (364.00,276.20) {\fitto{179.5pt}{\rl{برچسب شکست از قطعه ذخیره‌شده و جفت‌های $\mathcal{P}$ پیش از جابه‌جایی}}};
+\end{tikzpicture}
+\end{document}

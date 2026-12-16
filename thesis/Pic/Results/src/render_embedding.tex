@@ -1,0 +1,17 @@
+\documentclass[border=2pt]{standalone}
+\input{Pic/figpreamble}
+\begin{document}
+\begin{tikzpicture}[ttl/.style={font=\footnotesize\bfseries, anchor=south}, lab/.style={font=\scriptsize, text=black!70, anchor=south}]
+\def\W{4.55cm}
+% #1 y of the row centre, #2 image key, #3 title, #4 right label, #5 left label, #6 row height
+\newcommand{\row}[6]{%
+  \node[inner sep=0pt] at (7.35,#1) {\includegraphics[width=\W]{Pic/Results/img/emb_#2_a.png}};
+  \node[inner sep=0pt] at (2.4,#1) {\includegraphics[width=\W]{Pic/Results/img/emb_#2_b.png}};
+  \node[lab] at (7.35,#1+#6/2+0.02) {\rl{#4}};
+  \node[lab] at (2.4,#1+#6/2+0.02) {\rl{#5}};
+  \node[ttl] at (4.875,#1+#6/2+0.42) {\rl{#3}};}
+\row{9.6}{fb3}{\lr{Fantastic Breaks 00003}، اسکن واقعی، دقت قطعه $1.0$}{قطعه شکسته}{قطعه بازسازی‌شده}{2.8}
+\row{5.0}{pig19}{استخوان واقعی خوک ۱۹، اسکن واقعی، دقت قطعه $1.0$}{قطعه الف}{قطعه ب}{4.2}
+\row{0.0}{fb18}{\lr{Fantastic Breaks 18004}، نمونه ناموفق، دقت قطعه $0.0$}{قطعه شکسته}{قطعه بازسازی‌شده}{4.6}
+\end{tikzpicture}
+\end{document}

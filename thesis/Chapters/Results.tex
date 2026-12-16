@@ -206,11 +206,9 @@ $5^\circ$
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{/Results/training_rotation}
-\caption[\lofimage{/Results/training_rotation}روند آموزش]{\lofimage{/Results/training_rotation}%
-روند آموزش تا دوره ۲۶۲. چپ: دقت تطبیق هزینه تقابلی. وسط: سهم قطعه‌های اعتبارسنجی با خطای کمتر از ۵، ۱۰ و ۳۰ درجه و سهم قطعه‌هایی که زنجیر دوران به آن‌ها رسیده است. راست: میانگین و میانه خطای دوران و خطای اویلر. مقدار تصادفی
-$126.5$
-درجه است.}
+\includegraphics{/Results/training}
+\caption[\lofimage{/Results/training}روند آموزش]{\lofimage{/Results/training}%
+روند آموزش تا دوره ۲۶۲، روی داده آموزشی و داده اعتبارسنجی. خط‌چین نمودار سمت چپ، خطای دوران یک پیش‌بینی تصادفی است.}
 \label{fig:trainingcurves}
 \end{figure}
 
@@ -314,7 +312,7 @@ $83.05$
   ymin=0, ymax=105,
   xmin=-0.6, xmax=9.6,
   xtick={0,...,9},
-  xticklabels={2,3,4,5--6,7--9,10--14,15--20,21--30,31--50,51+},
+  xticklabels={\rl{۲},\rl{۳},\rl{۴},\rl{۵ تا ۶},\rl{۷ تا ۹},\rl{۱۰ تا ۱۴},\rl{۱۵ تا ۲۰},\rl{۲۱ تا ۳۰},\rl{۳۱ تا ۵۰},\rl{۵۱ و بیشتر}},
   tick label style={font=\small},
   xlabel={\rl{تعداد قطعه‌ها}},
   ylabel={\rl{دقت قطعه (درصد)}},
@@ -333,31 +331,31 @@ $83.05$
 \addplot[black, dotted, very thick, sharp plot, forget plot] coordinates {(-0.42,96.75) (6.42,96.75)};
 \addplot[black, dotted, very thick, sharp plot, line legend] coordinates {(6.58,83.05) (8.42,83.05)};
 \addlegendentry{\lr{SARe}}
-\node[font=\scriptsize, text=white] at (axis cs:0,6) {16};
-\node[font=\scriptsize, text=white] at (axis cs:1,6) {16};
-\node[font=\scriptsize, text=white] at (axis cs:2,6) {18};
-\node[font=\scriptsize, text=white] at (axis cs:3,6) {14};
-\node[font=\scriptsize, text=white] at (axis cs:4,6) {16};
-\node[font=\scriptsize, text=white] at (axis cs:5,6) {16};
-\node[font=\scriptsize, text=white] at (axis cs:6,6) {16};
-\node[font=\scriptsize, text=white] at (axis cs:7,6) {8};
-\node[font=\scriptsize, text=white] at (axis cs:8,6) {6};
-\node[font=\scriptsize, text=white] at (axis cs:9,6) {4};
+\node[font=\scriptsize, text=white] at (axis cs:0,6) {$16$};
+\node[font=\scriptsize, text=white] at (axis cs:1,6) {$16$};
+\node[font=\scriptsize, text=white] at (axis cs:2,6) {$18$};
+\node[font=\scriptsize, text=white] at (axis cs:3,6) {$14$};
+\node[font=\scriptsize, text=white] at (axis cs:4,6) {$16$};
+\node[font=\scriptsize, text=white] at (axis cs:5,6) {$16$};
+\node[font=\scriptsize, text=white] at (axis cs:6,6) {$16$};
+\node[font=\scriptsize, text=white] at (axis cs:7,6) {$8$};
+\node[font=\scriptsize, text=white] at (axis cs:8,6) {$6$};
+\node[font=\scriptsize, text=white] at (axis cs:9,6) {$4$};
 \end{axis}
 \end{tikzpicture}
 \end{latin}
 \caption[دقت قطعه بر حسب تعداد قطعه‌ها]{دقت قطعه بر حسب تعداد قطعه‌ها روی اشیای روزمره کنارگذاشته‌شده
 \lr{Breaking Bad}.
-ستون‌ها:
-\method{}،
-با تعداد ترکیب‌های ارزیابی‌شده در هر بازه. خط‌ها: دقت
+ستون‌ها دقت
+\method{}
+و عددهای سفید تعداد ترکیب‌های ارزیابی‌شده در هر بازه را نشان می‌دهند. خط‌ها دقت
 \lr{GARF}
 و
 \lr{SARe}
 برای ۲ تا ۲۰ و ۲۱ تا ۵۰ قطعه، به گزارش
 \lr{SARe}
-\cite{jia2026sare}.
-نتیجه اولیه: نمونه‌ای از هر بازه، با نسخه دوره ۲۵۶ مدل.}
+\cite{jia2026sare}
+هستند. این نتیجه اولیه است و روی نمونه‌ای از هر بازه و با نسخه دوره ۲۵۶ مدل به دست آمده است.}
 \label{fig:pieces}
 \end{figure}
 
@@ -686,9 +684,11 @@ $96.7$
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{/Results/results_edge_sweep}
-\caption[\lofimage{/Results/results_edge_sweep}دقت قطعه بر حسب طول یال بازمش‌بندی اسکن‌ها]{\lofimage{/Results/results_edge_sweep}%
-دقت قطعه بر حسب طول یال بازمش‌بندی اسکن‌ها، با نسخه دوره ۲۵۷ مدل. میله‌های خطا خطای استاندارد را نشان می‌دهند.}
+\includegraphics{/Results/edge_sweep}
+\caption[\lofimage{/Results/edge_sweep}دقت قطعه بر حسب طول یال بازمش‌بندی اسکن‌ها]{\lofimage{/Results/edge_sweep}%
+دقت قطعه بر حسب طول یال بازمش‌بندی اسکن‌ها، با نسخه دوره ۲۵۷ مدل. میله‌های خطا خطای استاندارد را نشان می‌دهند. ستاره بنفش نتیجه بازمش‌بند آموزش با طول یال
+$0.015$
+است و لوزی‌های آبی نمودار سمت چپ، نتیجه همه ۳۴۷ استخوان شبیه‌سازی‌شده با شکست پیش‌بینی‌شده‌اند.}
 \label{fig:edgesweep}
 \end{figure}
 
@@ -849,9 +849,9 @@ $1.3$
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{/Results/analysis_matchability}
-\caption[\lofimage{/Results/analysis_matchability}نرخ اصابت پس از هر لایه]{\lofimage{/Results/analysis_matchability}%
-نرخ اصابت پس از هر لایه با مقیاس لگاریتمی. نوارهای آبی لایه‌های میان‌قطعه‌ای را نشان می‌دهند. چپ: در اجرای عادی روش. راست: با توکن‌ها و نامزدهای گرفته‌شده از شکست واقعی. نسخه قبلی مدل.}
+\includegraphics{/Results/matchability}
+\caption[\lofimage{/Results/matchability}نرخ اصابت پس از هر لایه]{\lofimage{/Results/matchability}%
+نرخ اصابت پس از هر لایه با مقیاس لگاریتمی، (الف) در اجرای عادی روش و (ب) با توکن‌ها و نامزدهای گرفته‌شده از شکست واقعی. نوارهای آبی لایه‌های میان‌قطعه‌ای را نشان می‌دهند. این نتایج مربوط به نسخه قبلی مدل است.}
 \label{fig:matchability}
 \end{figure}
 
@@ -873,7 +873,7 @@ $1.5$
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.62\linewidth]{/Results/render_embedding}
+\includegraphics{/Results/render_embedding}
 \caption[\lofimage{/Results/render_embedding}توصیفگرهای مدل روی سطح شکست]{\lofimage{/Results/render_embedding}%
 توصیفگرهای ۳۲بعدی مدل روی سطح شکست واقعی، که به سه مؤلفه اصلی خود تصویر و به صورت رنگ نشان داده شده‌اند. سطح سالم خاکستری است. هر قطعه از بیرون شکست خودش دیده می‌شود، پس دو طرف مانند یک کتاب باز قرینه هم دیده می‌شوند. در ردیف بالا
 (\lr{Fantastic Breaks 00003})
