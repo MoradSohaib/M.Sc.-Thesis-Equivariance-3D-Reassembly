@@ -17,3 +17,5 @@ Pic/Teaser/*_jigsaw.png
 Pic/Teaser/*_pfpp.png
 Pic/Teaser/*_garf.png
 Pic/Teaser/*_gt.png
+# Python bytecode from the figure generators
+__pycache__/
