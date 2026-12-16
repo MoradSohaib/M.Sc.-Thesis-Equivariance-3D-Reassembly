@@ -1277,7 +1277,7 @@ $0.05$
 \renewcommand{\algorithmicensure}{\textbf{Output:}}
 \renewcommand{\algorithmiccomment}[1]{\hfill\textit{// #1}}
 \begin{algorithmic}[1]
-\REQUIRE for every fragment $f$: vertices $\mathbf{x}_v$, descriptors $\mathbf{z}_v$, break probabilities $p_v$; anchor fragment $a$
+\REQUIRE vertices $\mathbf{x}_v$, descriptors $\mathbf{z}_v$ and break probabilities $p_v$ of every fragment, anchor fragment $a$
 \ENSURE rotation $\mathbf{R}_f$ and translation $\mathbf{t}_f$ of every fragment
 \FOR{each fragment $f$}
   \STATE $\mathcal{C}_f\gets\{v\in f: p_v>0.5\}$, or all vertices of $f$ if empty \COMMENT{candidates}
@@ -1286,18 +1286,22 @@ $0.05$
 \STATE $\mathcal{M}\gets$ mutual nearest neighbours of $\mathbf{z}$ among candidates of different fragments \COMMENT{matching}
 \FOR{each fragment pair $(i,j)$ with $|\mathcal{M}_{ij}|\ge6$}
   \FOR{$k=1$ \TO $256$}
-    \STATE draw 3 matches of $\mathcal{M}_{ij}$ without replacement; fit $(\mathbf{R},\mathbf{t})$ by Kabsch
+    \STATE draw 3 matches of $\mathcal{M}_{ij}$ without replacement
+    \STATE fit $(\mathbf{R},\mathbf{t})$ to them by Kabsch
     \STATE count the matches with $\|\mathbf{R}\mathbf{p}+\mathbf{t}-\mathbf{q}\|<0.05$ \COMMENT{inliers}
   \ENDFOR
-  \STATE $(\mathbf{R}_{ij},\mathbf{t}_{ij})\gets$ best hypothesis, refitted twice on its inliers; $n_{ij}\gets$ its inlier count
+  \STATE $(\mathbf{R}_{ij},\mathbf{t}_{ij})\gets$ best hypothesis, refitted twice on its inliers
+  \STATE $n_{ij}\gets$ inlier count of $(\mathbf{R}_{ij},\mathbf{t}_{ij})$
 \ENDFOR
 \STATE $G\gets$ graph of the fragment pairs with $n_{ij}\ge6$, edge weights $n_{ij}$
-\STATE $T\gets$ maximum spanning tree of $G$ grown from $a$ (Prim); $\mathbf{R}_a\gets\mathbf{I}$
+\STATE $T\gets$ maximum spanning tree of $G$ grown from $a$ (Prim)
+\STATE $\mathbf{R}_a\gets\mathbf{I}$
 \FOR{each tree edge $(i\to j)$, from the root outwards}
   \STATE $\mathbf{R}_j\gets\mathbf{R}_i\mathbf{R}_{ij}^{\top}$ \COMMENT{chain rotations}
 \ENDFOR
 \STATE $K\gets$ pairs reached by $T$ with $n_{ij}\ge6$ and $\angle\bigl(\mathbf{R}_{ij},\,\mathbf{R}_j^{\top}\mathbf{R}_i\bigr)\le5^\circ$
-\STATE solve Eq.~(\ref{eq:placement}) over the inliers of $K$ with $\mathbf{t}_a=\mathbf{0}$; reweight 5 times with Huber
+\STATE solve Eq.~(\ref{eq:placement}) over the inliers of $K$ with $\mathbf{t}_a=\mathbf{0}$
+\STATE reweight and solve again 5 times with Huber weights
 \STATE place fragments not reached by $T$ from their matches, the others held fixed
 \RETURN $\{(\mathbf{R}_f,\mathbf{t}_f)\}$
 \end{algorithmic}

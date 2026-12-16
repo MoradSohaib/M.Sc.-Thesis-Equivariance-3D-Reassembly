@@ -270,13 +270,15 @@
   }
 
 %% A letter heading whenever the first letter changes, as in the template's lists.
+\tl_new:N \l_bl_letter_tl
 \cs_new_protected:Npn \bl_group:n #1
   {
-    \tl_if_eq:NnF \l_bl_group_tl {#1}
+    \tl_set:Nx \l_bl_letter_tl {#1}
+    \tl_if_eq:NNF \l_bl_group_tl \l_bl_letter_tl
       {
-        \tl_set:Nn \l_bl_group_tl {#1}
+        \tl_set_eq:NN \l_bl_group_tl \l_bl_letter_tl
         \par\addvspace{0.6\baselineskip}
-        \noindent{\large\bfseries #1}\par\nopagebreak[4]
+        \noindent{\large\bfseries \l_bl_letter_tl}\par\nopagebreak[4]
       }
   }
 
@@ -308,6 +310,7 @@
   {
     \chapter*{واژه‌نامه~فارسی~به~انگلیسی}
     \addcontentsline{toc}{chapter}{واژه‌نامه~فارسی~به~انگلیسی}
+    \markboth{واژه‌نامه~فارسی~به~انگلیسی}{واژه‌نامه~فارسی~به~انگلیسی}
     \tl_clear:N \l_bl_group_tl
     \seq_map_inline:Nn \g_bl_words_seq
       {
@@ -320,6 +323,7 @@
       }
     \chapter*{واژه‌نامه~انگلیسی~به~فارسی}
     \addcontentsline{toc}{chapter}{واژه‌نامه~انگلیسی~به~فارسی}
+    \markboth{واژه‌نامه~انگلیسی~به~فارسی}{واژه‌نامه~انگلیسی~به~فارسی}
     \seq_set_eq:NN \l_tmpa_seq \g_bl_used_words_seq
     \seq_sort:Nn \l_tmpa_seq
       {

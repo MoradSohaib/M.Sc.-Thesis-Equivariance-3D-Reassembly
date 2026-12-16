@@ -42,7 +42,7 @@ for i, (e, k, q) in enumerate(zip(eligible, n, quota)):
     if e > 0:
         txt = f"{fa(e)} رأس واجد شرایط، {fa(q)} توکن"
     else:
-        txt = f"بدون رأس واجد شرایط: {fa(k)} رأس محتمل‌تر، {fa(q)} توکن"
+        txt = f"بدون رأس واجد شرایط، {fa(k)} رأس محتمل‌تر، {fa(q)} توکن"
     out.append(f"\\node[lab, anchor=east] at ({x0 - max(k * w, 0.05) - 0.08:.3f},{y - 0.14:.3f}) {{\\rl{{{txt}}}}};")
 out.append(f"\\draw[black!40, line width=0.5pt] ({x0},{top + 0.12}) -- ({x0},{top - 3 * row - 0.4});")
 out.append(f"\\node[lab, anchor=north east, text width=9.4cm, rtl] at (10.6,{top - 3 * row - 0.45:.2f}) "

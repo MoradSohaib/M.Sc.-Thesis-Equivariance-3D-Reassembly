@@ -109,7 +109,7 @@ out.append(f"\\draw[lab, -{{Stealth[length=1.6mm]}}, black!55] ({x - 0.95:.3f},{
 out.append(f"\\node[font=\\small\\bfseries, text={COL['A']}!80!black] at (0.75,8.9) {{$a$}};")
 out.append(f"\\node[font=\\small\\bfseries, text={COL['B']}!80!black] at ({ox2 + 3.6 * S2:.2f},{oy2 + 0.55 * S2:.2f}) {{$b$}};")
 title(3.8, 10.05, "(ب) برازش جفت قطعه با \\lr{RANSAC}")
-steps = [r"۲۵۶ بار: سه تطبیق تصادفی (دایره‌های سیاه)", r"برازش یک تبدیل صلب با کابش",
+steps = [r"انتخاب سه تطبیق تصادفی (دایره‌های سیاه)، ۲۵۶ بار", r"برازش یک تبدیل صلب با کابش",
          r"شمارش جفت‌های سازگار با فاصله کمتر از $\tau$", r"برازش دوباره روی بهترین فرضیه"]
 prev = None
 for i, sline in enumerate(steps + [r"خروجی، دوران $\mathbf{R}_{ab}$ و تعداد جفت‌های سازگار $n_{ab}$"]):
