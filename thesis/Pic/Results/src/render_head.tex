@@ -6,15 +6,15 @@
 \def\W{2.42cm}
 % #1 x, #2 image key, #3 title, #4 precision, #5 recall
 \newcommand{\col}[5]{%
-  \node[inner sep=0pt] at (#1,2.35) {\includegraphics[width=\W]{Pic/Results/img/head_#2_t.png}};
-  \node[inner sep=0pt] at (#1,0.0) {\includegraphics[width=\W]{Pic/Results/img/head_#2_p.png}};
+  \node[inner sep=0pt] at (#1,2.35) {\includegraphics[width=\W,height=2.2cm,keepaspectratio]{Pic/Results/img/head_#2_t.png}};
+  \node[inner sep=0pt] at (#1,0.0) {\includegraphics[width=\W,height=2.2cm,keepaspectratio]{Pic/Results/img/head_#2_p.png}};
   \node[lab, font=\scriptsize] at (#1,3.5) {#3\\[2pt]{\color{black!70}\lr{$P=#4$, $R=#5$}}};}
-\col{14.05}{bb}{\lr{Breaking Bad}}{0.99}{1.00}
-\col{11.5}{synpig}{\rl{استخوان شبیه‌سازی‌شده}}{0.48}{0.96}
-\col{8.95}{fb}{\lr{Fantastic Breaks}}{0.63}{0.52}
-\col{6.4}{bottle}{\rl{بطری سرامیکی واقعی}}{0.42}{0.91}
-\col{3.85}{pig19}{\rl{استخوان واقعی خوک}}{0.21}{0.73}
-\col{1.3}{vert}{\rl{مهره کمر واقعی}}{0.08}{0.85}
+\col{14.05}{bb}{\lr{Breaking Bad}}{1.00}{1.00}
+\col{11.5}{synpig}{\rl{استخوان شبیه‌سازی‌شده}}{0.54}{1.00}
+\col{8.95}{fb}{\lr{Fantastic Breaks}}{0.55}{0.44}
+\col{6.4}{bottle}{\rl{بطری سرامیکی واقعی}}{0.43}{0.79}
+\col{3.85}{pig19}{\rl{استخوان واقعی خوک}}{0.20}{0.68}
+\col{1.3}{vert}{\rl{مهره کمر واقعی}}{0.09}{0.77}
 % row labels on the right
 \node[font=\scriptsize\bfseries, rotate=-90, anchor=south] at (15.35,2.35) {\rl{مقایسه با شکست واقعی}};
 \node[font=\scriptsize\bfseries, rotate=-90, anchor=south] at (15.35,0.0) {\rl{احتمال شکست}};
