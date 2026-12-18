@@ -1,17 +1,26 @@
 \documentclass[border=2pt]{standalone}
 \input{Pic/figpreamble}
+\definecolor{mgood}{RGB}{22,163,74}\definecolor{mbad}{RGB}{220,38,38}
 \begin{document}
 \begin{tikzpicture}[ttl/.style={font=\footnotesize\bfseries, anchor=south}, lab/.style={font=\scriptsize, text=black!70, anchor=south}]
-\def\W{4.55cm}
-% #1 y of the row centre, #2 image key, #3 title, #4 right label, #5 left label, #6 row height
+\def\W{4.3cm}\def\Hh{3.25cm}
+% #1 y of the row centre, #2 image key, #3 title, #4 label of piece A, #5 label of piece B, #6 share of hits
 \newcommand{\row}[6]{%
-  \node[inner sep=0pt] at (7.35,#1) {\includegraphics[width=\W]{Pic/Results/img/emb_#2_a.png}};
-  \node[inner sep=0pt] at (2.4,#1) {\includegraphics[width=\W]{Pic/Results/img/emb_#2_b.png}};
-  \node[lab] at (7.35,#1+#6/2+0.02) {\rl{#4}};
-  \node[lab] at (2.4,#1+#6/2+0.02) {\rl{#5}};
-  \node[ttl] at (4.875,#1+#6/2+0.42) {\rl{#3}};}
-\row{9.6}{fb3}{\lr{Fantastic Breaks 00003}، اسکن واقعی، دقت قطعه $1.0$}{قطعه شکسته}{قطعه بازسازی‌شده}{2.8}
-\row{5.0}{pig19}{استخوان واقعی خوک ۱۹، اسکن واقعی، دقت قطعه $1.0$}{قطعه الف}{قطعه ب}{4.2}
-\row{0.0}{fb18}{\lr{Fantastic Breaks 18004}، نمونه ناموفق، دقت قطعه $0.0$}{قطعه شکسته}{قطعه بازسازی‌شده}{4.6}
+  \node[inner sep=0pt] at (10.0,#1) {\includegraphics[width=\W,height=\Hh,keepaspectratio]{Pic/Results/img/emb_#2_a.png}};
+  \node[inner sep=0pt] at (5.4,#1) {\includegraphics[width=\W,height=\Hh,keepaspectratio]{Pic/Results/img/emb_#2_b.png}};
+  \node[inner sep=0pt] at (0.8,#1) {\includegraphics[width=\W,height=\Hh,keepaspectratio]{Pic/Results/img/emb_#2_m.png}};
+  \node[lab] at (10.0,#1+1.7) {\rl{#4}};
+  \node[lab] at (5.4,#1+1.7) {\rl{#5}};
+  \node[lab] at (0.8,#1+1.7) {\rl{جفت درست: #6 درصد}};
+  \node[ttl] at (5.4,#1+2.05) {\rl{#3}};}
+\row{15.3}{bb}{\lr{Breaking Bad}، شکست شبیه‌سازی‌شده، دقت قطعه $1.0$}{قطعه الف}{قطعه ب}{۹۹}
+\row{10.2}{fb3}{\lr{Fantastic Breaks 00003}، اسکن واقعی، دقت قطعه $1.0$}{قطعه شکسته}{قطعه بازسازی‌شده}{۲۱}
+\row{5.1}{pig19}{استخوان خوک ۱۹، دو قطعه جداگانه اسکن‌شده، دقت قطعه $0.0$}{قطعه الف}{قطعه ب}{۲}
+\row{0.0}{fb18}{\lr{Fantastic Breaks 18004}، اسکن واقعی، دقت قطعه $0.0$}{قطعه شکسته}{قطعه بازسازی‌شده}{۳}
+% the colours of the left column
+\fill[mgood] (6.3,-2.15) rectangle ++(0.36,0.18);
+\node[font=\scriptsize, anchor=east] at (6.24,-2.06) {\rl{نزدیک‌ترین توصیفگر روی قطعه دیگر، جفت واقعی است}};
+\fill[mbad] (12.0,-2.15) rectangle ++(0.36,0.18);
+\node[font=\scriptsize, anchor=east] at (11.94,-2.06) {\rl{جفت نیست}};
 \end{tikzpicture}
 \end{document}
