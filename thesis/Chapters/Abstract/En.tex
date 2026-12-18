@@ -16,8 +16,8 @@ robust least-squares solve then place every fragment. Because the architecture h
 training needs no rotation augmentation, and augmentation addresses changes to the fragments themselves:
 each fragment is remeshed and its break is perturbed. Trained only on simulated fractures of Breaking Bad's
 everyday objects, the model is evaluated without fine-tuning on held-out objects, unseen artifacts,
-simulated bone fractures and real scans. On held-out objects and simulated bones, it comes close to the
-accuracy of much larger models. A layer-by-layer analysis shows that what decides transfer to real scans is
+simulated bone fractures and real scans. On held-out objects it matches the accuracy of much larger models,
+and on simulated bones it comes close. A layer-by-layer analysis shows that what decides transfer to real scans is
 whether the two sides of a break are the same surface, not whether the fracture is real. These results
 suggest that built-in symmetry can substitute for model scale.
 

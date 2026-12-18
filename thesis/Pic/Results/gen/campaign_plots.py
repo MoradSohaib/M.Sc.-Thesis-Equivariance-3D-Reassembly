@@ -115,8 +115,9 @@ for i, (subset, title) in enumerate(PANELS):
     star = row("preparations", f"{subset}@{thin}+train0.015", "predicted")
     if star:
         out.append(f"\\addplot[only marks, mark=star, mark size=3pt, headD, line width=1pt, forget plot] coordinates {{(0.015,{star[0]:.3f})}};")
-    if subset == "bone_synthetic":
-        clean = row("scans", "bone_synthetic", "predicted")
+    if subset == "bone_synthetic":   # cleaning only, on the same 100 assemblies as the sweep
+        keep = {r["scene"] for r in P if r["set"] == "bone_synthetic@fractura_iso0.015" and r["labels"] == "predicted"}
+        clean = restricted("scans", "bone_synthetic", "predicted", keep)
         out.append(f"\\draw[outgreen, dashed, line width=0.7pt] (axis cs:0.0062,{clean[0]:.3f}) -- (axis cs:0.0213,{clean[0]:.3f});")
         out.append(f"\\node[font=\\scriptsize, text=outgreen!70!black, anchor=south] at (axis cs:0.0137,{clean[0] + 0.005:.3f}) {{\\rl{{پاک‌سازی بدون بازمش‌بندی}}}};")
     if i == 3:

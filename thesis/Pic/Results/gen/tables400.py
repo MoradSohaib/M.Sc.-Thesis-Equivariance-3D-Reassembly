@@ -88,7 +88,8 @@ for variant, labels, label in NAMES:
                           float(r["CD"]), head))
 print("%% tab:bbextra, 600-combination sample (CPU)")
 CPU = [("s600", "predicted", "پیش‌فرض"), ("s600", "true", "شکست واقعی"),
-       ("remeshed-s600", "predicted", "بازمش‌بندی هر قطعه"), ("remeshed-s600", "true", "بازمش‌بندی هر قطعه، شکست واقعی"),
+       ("remeshedclean-s600", "predicted", "بازمش‌بندی هر قطعه"), ("remeshedclean-s600", "true", "بازمش‌بندی هر قطعه، شکست واقعی"),
+       ("remeshed-s600", "predicted", "بازمش‌بندی، باز کردن و لرزش"), ("remeshed-s600", "true", "بازمش‌بندی، باز کردن و لرزش، شکست واقعی"),
        ("jitter0.01-s600", "predicted", "نویز $0.01$"), ("drop0.5-s600", "predicted", "حذف نیمی از رأس‌های شکست"),
        ("seed1-s600", "predicted", "بذر ۱"), ("seed2-s600", "predicted", "بذر ۲")]
 base = scenes("breaking_bad", "everyday_val", "2-20", "predicted", "s600")
