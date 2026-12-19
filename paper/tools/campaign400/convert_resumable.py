@@ -1,6 +1,9 @@
 """V8's scripts.convert_external, resumable after a machine restart (V8 unchanged: its own parser, task list,
 _convert, CSV layout and summary). Every converted assembly's report row is kept in OUT/.rows/<subset>/ as it is
 made, so a rerun converts only what is left; the CSV is written once every assembly has its row, in V8's order.
+The folders converting the same source at other densities (the output folder's siblings) each start at their own
+place in the list, evenly spaced (conversion has no randomness, so the order changes nothing in the output):
+parallel jobs then do not reach the largest scans at the same moment, and their memory peaks do not add up.
 
 usage: convert_resumable.py V8 [--pick N] SOURCE... --out OUT [convert_external's density flags]
   --pick N   only N evenly spread assemblies of each source (as convert_subset.py), for the sweeps
@@ -43,24 +46,32 @@ for source, subset in zip(sources, subsets):
         tasks = [tasks[i] for i in sorted(set(np.linspace(0, len(tasks) - 1, pick).round().astype(int)))]
     cache = out / ".rows" / subset
     cache.mkdir(parents=True, exist_ok=True)
+    key = lambda task: re.sub(r"[^A-Za-z0-9._-]+", "_", task[2]) + ".json"
     report = out / f"{subset}.csv"
     if report.is_file():          # an earlier, smaller run (--pick fewer): keep its assemblies, convert the rest
+        by_entry = {}             # a row names its task's entry, or (Fantastic Breaks) the entry and its pair
+        for task in tasks:
+            by_entry[task[2]] = by_entry[f"{task[2]}/{task[3]}"] = task
         for row in csv.DictReader(open(report, newline="")):
-            name = cache / (re.sub(r"[^A-Za-z0-9._-]+", "_", row["entry"]) + ".json")
-            if not name.is_file() and (out / subset / row.get("scene", "-")).is_dir():
-                name.write_text(json.dumps(row))
+            task = by_entry.get(row["entry"])
+            if task is not None and not (cache / key(task)).is_file() and (out / subset / row.get("scene", "-")).is_dir():
+                (cache / key(task)).write_text(json.dumps(row))
     print(f"\n{source} -> {out / subset}: {len(tasks)} assemblies", flush=True)
-    rows = []
-    for index, task in enumerate(tasks, 1):
-        name = cache / (re.sub(r"[^A-Za-z0-9._-]+", "_", task[2]) + ".json")
+    siblings = sorted(p.name for p in out.parent.iterdir() if (p / ".rows" / subset).is_dir())
+    start = siblings.index(out.name) * len(tasks) // len(siblings)
+    found = {}
+    for done, index in enumerate([*range(start, len(tasks)), *range(start)], 1):
+        task = tasks[index]
+        name = cache / key(task)
         if name.is_file():
-            rows.append(json.loads(name.read_text()))
+            found[index] = json.loads(name.read_text())
             continue
         row = ce._convert(task, str(out), subset, settings)
         name.write_text(json.dumps(row, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
-        rows.append(row)
-        print(f"\r  {index}/{len(tasks)}", end="", flush=True)
+        found[index] = row
+        print(f"\r  {done}/{len(tasks)}", end="", flush=True)
     print()
+    rows = [found[index] for index in range(len(tasks))]
     columns = list(dict.fromkeys(key for row in rows for key in row))
     with open(out / f"{subset}.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=columns)
