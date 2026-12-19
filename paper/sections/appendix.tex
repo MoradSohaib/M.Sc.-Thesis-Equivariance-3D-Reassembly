@@ -8,11 +8,10 @@
 % and edge lengths from the conversion summaries (scripts.convert_external
 % CSVs: fractura_real 27, bone_real 18, bone_synthetic, fantastic_breaks) and
 % 60 Breaking Bad objects as stored;
-% settings from the released configuration (config_model_v4) and V8's
-% constants (assembly/rotation.py, placement.py, scoring.py); per-category
-% results from the dossier's epoch-339 evaluation (assembly_by_category);
-% the four scanned scenes from the dossier's prediction dumps (public
-% checkpoint, epoch 256 as stored), rendered with figures/src/teaser.
+% settings from the released configuration (config_model_v4), the 400-epoch run's schedule and V8's
+% constants (assembly/rotation.py, placement.py, scoring.py); per-category results from the full GPU
+% evaluation at epoch 384 (notebook 3, assembly by category); the four scanned scenes predicted at epoch 384
+% (paper/tools/campaign400/predict400.py) and rendered with renders/render_appendix.py.
 \clearpage
 \appendix
 
@@ -76,8 +75,9 @@ sweep at an earlier checkpoint (Sec.~\ref{sec:results}).
     Parameters & 3.18M \\
     \midrule
     \multicolumn{2}{@{}l}{\emph{Training}} \\
-    Optimizer & AdamW, learning rate $5\times10^{-4}$, weight decay $10^{-4}$ \\
-    Schedule & cosine to $0.12\times$ over 360 epochs, no warm-up \\
+    Optimizer & AdamW, learning rate $4\times10^{-4}$, weight decay $10^{-4}$ \\
+    Schedule & constant for 300 epochs, then cosine to $0.2\times$ over 100, no warm-up \\
+    Epochs & 400 (reported checkpoint: epoch 384) \\
     Batch & 128 objects per step (32 passes of 4), 20 steps per epoch \\
     Loss weights & contrastive 1, break head 1 (focal, $\gamma=2$), consistency 0.5 \\
     Labels, contact radius & dihedral test (threshold 0.9), 0.015 \\
@@ -106,8 +106,8 @@ whole workflow, from downloading the data to every table and figure.
   \centering\scriptsize
   \setlength{\tabcolsep}{4pt}
   \caption{Missing and extraneous fragments, all metrics. Others: GARF's
-    Table~4~\cite{li2025garf}. Ours: preliminary, 60 assemblies (55 with an
-    extraneous variant), public checkpoint.}
+    Table~4~\cite{li2025garf}. Ours: 200 assemblies (192 with an extraneous
+    variant), spread evenly over the 1,801 eligible ones.}
   \label{tab:robustfull}
   \begin{tabular}{@{}l l rrrr@{}}
     \toprule
@@ -126,9 +126,9 @@ whole workflow, from downloading the data to every table and figure.
      & 20\% missing & 22.23 & 4.75 & 78.87 & 1.40 \\
      & 20\% extraneous & 22.70 & 4.62 & 79.21 & 1.29 \\
     \midrule
-    \method{} (ours) & Complete & 13.13 & 2.82 & 88.07 & -- \\
-     & 20\% missing & 22.04 & 3.91 & 80.43 & -- \\
-     & 20\% extraneous & 12.71 & 2.40 & 87.74 & -- \\
+    \method{} (ours) & Complete & 15.32 & 2.71 & 85.8 & -- \\
+     & 20\% missing & 20.61 & 4.20 & 79.5 & -- \\
+     & 20\% extraneous & 15.25 & 2.78 & 85.8 & -- \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -149,31 +149,33 @@ fragment it is given, and only the object's own fragments are scored. Table~\ref
   \centering\scriptsize
   \setlength{\tabcolsep}{3pt}
   \caption{Breaking Bad everyday by category (held-out objects, predicted
-    breaks). RE: mean rotation error.}
+    breaks). Pieces: mean number of scored pieces per assembly. The last
+    column keeps only the assemblies of 2--20 pieces.}
   \label{tab:categories}
-  \begin{tabular}{@{}l r r r@{\hspace{8pt}}l r r r@{}}
+  \begin{tabular}{@{}l r r r r@{\hspace{8pt}}l r r r r@{}}
     \toprule
-    Category & Assemblies & PA (\%) & RE (deg) & Category & Assemblies & PA (\%) & RE (deg) \\
+    Category & Assem. & Pieces & PA & PA$_{2-20}$ & Category & Assem. & Pieces & PA & PA$_{2-20}$ \\
     \midrule
-    Teapot          & 80   & 97.8 & 25.6 & DrinkingUtensil & 160 & 93.8 & 14.1 \\
-    WineBottle      & 240  & 95.8 & 10.8 & BeerBottle      & 80  & 92.3 & 18.4 \\
-    Statue          & 80   & 95.6 & 13.8 & Bottle          & 1,120 & 91.8 & 15.2 \\
-    Mug             & 640  & 95.0 & 10.3 & Cookie          & 80  & 91.7 & 15.6 \\
-    PillBottle      & 160  & 94.5 & 12.4 & DrinkBottle     & 80  & 91.2 & 17.8 \\
-    Vase            & 1,680 & 93.9 & 12.3 & ToyFigure      & 719 & 90.5 & 20.0 \\
-    Bowl            & 478  & 92.9 & 14.7 & Teacup          & 80  & 88.9 & 19.7 \\
-    WineGlass       & 80   & 92.8 & 14.4 & Mirror          & 720 & 87.3 & 21.5 \\
-    Cup             & 400  & 92.4 & 15.8 & Plate           & 240 & 78.2 & 33.0 \\
-                    &      &      &      & Ring            & 78  & 63.5 & 49.4 \\
-                    &      &      &      & Spoon           & 80  & 41.5 & 83.1 \\
+    Teapot          & 80    & 5.3  & 98.2 & 99.2 & ToyFigure   & 719   & 5.7  & 92.5 & 93.9 \\
+    WineBottle      & 240   & 9.3  & 96.3 & 98.4 & Bottle      & 1,120 & 8.4  & 92.3 & 94.6 \\
+    Statue          & 80    & 5.7  & 96.2 & 96.2 & DrinkBottle & 80    & 10.0 & 91.6 & 97.4 \\
+    Mug             & 640   & 9.4  & 96.1 & 99.3 & Cookie      & 80    & 15.7 & 91.6 & 98.2 \\
+    DrinkingUtensil & 160   & 15.0 & 95.2 & 98.3 & WineGlass   & 80    & 6.3  & 91.2 & 91.7 \\
+    Vase            & 1,680 & 12.4 & 95.0 & 98.6 & Teacup      & 80    & 16.3 & 90.1 & 96.9 \\
+    PillBottle      & 160   & 9.5  & 94.4 & 98.3 & Mirror      & 720   & 17.7 & 89.0 & 98.3 \\
+    Bowl            & 478   & 12.8 & 93.4 & 97.4 & Plate       & 240   & 21.7 & 80.3 & 96.6 \\
+    Cup             & 400   & 12.4 & 92.9 & 96.8 & Ring        & 78    & 12.2 & 69.9 & 84.6 \\
+    BeerBottle      & 80    & 7.9  & 92.6 & 97.6 & Spoon       & 80    & 29.1 & 46.9 & 68.4 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsection{By category}
 Table~\ref{tab:categories} breaks the held-out everyday results down by
-category. Accuracy is above 90\% for 15 of the 20 categories. The weakest are
-thin or flat and have many pieces per assembly: Plate, Ring and Spoon.
+category. Accuracy is above 90\% for 16 of the 20 categories. The weakest are
+thin or flat and have many pieces per assembly: Plate, Ring and Spoon. Restricted
+to 2--20 pieces, Plate and Mirror rise above 96\%, while Ring and Spoon stay
+below 85\%.
 
 \begin{figure}[h]
   \centering\scriptsize
@@ -183,12 +185,12 @@ thin or flat and have many pieces per assembly: Plate, Ring and Spoon.
     & \multicolumn{2}{c}{Fractura pig bones} & Fantastic Breaks & Fractura vertebra \\
     \cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(l){5-5}
     \rotatebox{90}{\hspace{0.6cm}\textbf{\method{}}} &
-    \includegraphics[height=\apph]{appendix/pig_19_ours} &
+    \includegraphics[height=\apph]{appendix/pig_3_ours} &
     \includegraphics[height=\apph]{appendix/pig_23_ours} &
     \includegraphics[height=\apph]{appendix/fb_18004_ours} &
     \includegraphics[height=\apph]{appendix/bone_vert6_ours} \\
     \rotatebox{90}{\hspace{0.4cm}Ground truth} &
-    \includegraphics[height=\apph]{appendix/pig_19_gt} &
+    \includegraphics[height=\apph]{appendix/pig_3_gt} &
     \includegraphics[height=\apph]{appendix/pig_23_gt} &
     \includegraphics[height=\apph]{appendix/fb_18004_gt} &
     \includegraphics[height=\apph]{appendix/bone_vert6_gt}
@@ -199,8 +201,11 @@ thin or flat and have many pieces per assembly: Plate, Ring and Spoon.
 
 \subsection{More scanned objects}
 Figure~\ref{fig:more} shows four scanned objects from Fractura and Fantastic
-Breaks. \method{} reassembles the first pig bone. On the second
-pig bone and on Fractura's vertebra, one fragment ends up turned far from its
-true pose, as the analysis of Sec.~\ref{sec:analysis} leads one to expect for
-independently scanned breaks. The Fantastic Breaks object fails although its
-two sides are the same surface.
+Breaks. \method{} reassembles the first pig bone, one of the 5 of 18 it
+reassembles with predicted breaks. On the second pig bone, on the Fantastic
+Breaks object and on Fractura's vertebra, the smaller fragment ends up turned
+far from its true pose. Given the true break, the vertebra and the Fantastic
+Breaks object are reassembled, while the second pig bone still fails, as the
+analysis of Sec.~\ref{sec:analysis} leads one to expect for independently
+scanned breaks. The Fantastic Breaks object thus fails at break detection,
+although its two sides are the same surface.

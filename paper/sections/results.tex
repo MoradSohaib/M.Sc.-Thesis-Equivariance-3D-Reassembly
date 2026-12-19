@@ -3,12 +3,12 @@
 % generalisation to other data and real scans, where the errors come from,
 % and the cost of training.
 %
-% Our numbers: dossier Table "main339" (epoch 339, one preparation per set;
-% PA, RMSE(T), CD, Euler RMSE = GARF's RMSE(R)), Sec. 14 (per category,
-% head precision/recall, oracle, chance at the 0.015 remesh from the epoch-257
-% campaign, the edge sweep on Fantastic Breaks, model_v3's 0.419 on stored
-% scenes), Sec. 11 (validation at epoch 257: acc@5 0.400 and 66% reached on
-% remeshed and perturbed scenes). Published numbers: GARF supp. Table III
+% Our numbers (the reported checkpoint, epoch 384): Breaking Bad from the full GPU evaluations of notebook 3
+% (thesis/Pic/Results/data/bb_eval_epoch384.csv: PA, RMSE(T), CD, Euler RMSE = GARF's RMSE(R), per category,
+% head precision/recall, true breaks, the untrained network, cosine, global, collision, cut-offs); the scans, the
+% pieces sample, the missing/extraneous test and the 600-assembly variants from the CPU campaign
+% (paper/tools/campaign400; campaign_summary.csv, campaign_scenes.csv); model_v3's 0.419 on stored scenes from the
+% dossier. Published numbers: GARF supp. Table III
 % (vanilla Breaking Bad; Jigsaw, PF++, GARF-mini trained on everyday; artifact
 % unseen), GARF Tables 2-3 (Fantastic Breaks 91.00; Fractura synthetic: GARF
 % 83.41, GARF-mini 76.25), SARe Table 1 (original release, K = 2-20 and 21-50;
@@ -19,10 +19,11 @@
 % Table 12, SARe implementation details, GARF-CH Sec. 4.1, SfS++ Sec. V.
 \section{Results}\label{sec:results}
 
-% Preliminary numbers of the missing/extraneous test (Table tab:robust),
-% written by the CPU check (scratch fill_prelim.py); notebook 7 replaces them.
-\newcommand{\robustN}{60}\newcommand{\robustNX}{55}
-\newcommand{\robustC}{88.1}\newcommand{\robustM}{80.4}\newcommand{\robustX}{87.7}
+% The missing/extraneous test (Table tab:robust): 200 assemblies of 5-17 pieces spread evenly over the
+% 1,801 of the volume-constrained held-out everyday objects, epoch 384, CPU (paper/tools/prelim/run_robust.py,
+% notebook 7's code); the extraneous column covers the 192 with a same-category donor.
+\newcommand{\robustN}{200}\newcommand{\robustNX}{192}
+\newcommand{\robustC}{85.8}\newcommand{\robustM}{79.5}\newcommand{\robustX}{85.8}
 
 \begin{table}[t]
   \centering\scriptsize
@@ -49,7 +50,9 @@
     SARe~\cite{jia2026sare}  & 2--20  & 96.75 & 10.11 & 1.24 & 0.33 & 96.10 & 8.19 & 1.30 & 0.62 \\
                              & 21--50 & 83.05 & 40.05 & 8.27 & 2.26 & 82.65 & 33.52 & 7.48 & 0.59 \\
     \midrule
-    \method{} (ours)         & 2+     & 91.1 & 11.0 & 2.01 & 2.00 & 82.8 & 16.7 & 4.07 & 4.53 \\
+    \method{} (ours)         & 2--20  & 96.8 & 5.3 & 0.74 & 0.15 & 85.4 & 14.4 & 3.50 & 2.13 \\
+                             & 21+    & 71.7 & 30.4 & 6.31 & 8.60 & 57.4 & 40.4 & 9.74 & 17.82 \\
+                             & 2+     & 92.2 & 9.9 & 1.76 & 1.69 & 81.7 & 17.8 & 4.33 & 4.21 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -59,59 +62,77 @@ Table~\ref{tab:bb} compares \method{} with published results, where RE and TE
 stand for RMSE(R) and RMSE(T). The published numbers are copied from the cited
 papers and follow their protocols, on point clouds and with the stated piece
 counts. Ours reads meshes and pools every pattern of two or more pieces
-(Sec.~\ref{sec:setup}). On the held-out
-everyday objects, \method{} places 91.1\% of the fragments correctly, with a
-rotation error of 11.0$^\circ$ and a translation error of 0.020. This is close
-to GARF-mini, which trains on the same everyday objects, and below SARe on
-assemblies of up to 20 pieces. Our test set also holds the patterns with more
-than 20 pieces, where SARe falls to 83.05\% and GARF to 51.80\%. Fragments are
-either placed almost exactly or not at all: the median rotation error over all
-84,143 scored fragments is 3.6$^\circ$, and 55\% of them are within
-5$^\circ$.
+(Sec.~\ref{sec:setup}). On all 7,275 assemblies of the held-out everyday
+objects, \method{} places 92.2\% of the fragments correctly, with a rotation
+error of 9.9$^\circ$ and a translation error of 0.018. On assemblies of 2--20
+pieces, the benchmark's range, part accuracy is 96.8\%. This is on par with
+SARe and above GARF and GARF-mini, with a lower rotation error, translation
+error and Chamfer distance than all three. This comparison is on the stored
+meshes, whose two sides of a break share vertices, and we measure the effect of
+that below. Beyond 20 pieces, accuracy is
+71.7\%. SARe and GARF report 83.05\% and 51.80\% on 21--50 pieces, but our
+set also holds patterns of more than 50 pieces. Fragments are either placed
+almost exactly or not at all: the median rotation error is 0.47$^\circ$ on
+2--20 pieces and 6.9$^\circ$ beyond, and 57\% of all 84,143 scored fragments
+are within 5$^\circ$.
 
-% Fig. pieces (figures/src/make_pieces.py): PRELIMINARY, a stratified sample of
-% the held-out everyday fractured_* patterns (16 per bin up to 20 pieces; 8, 6
-% and 4 for 21-30, 31-50 and 51+), scored with the public checkpoint (epoch
-% 256 as stored) on CPU: 100, 100, 93.8, 96.9, 90.0, 94.4, 92.7, 81.9, 87.1,
-% 71.5 % per bin (scratch run_counts.py, the notebook's scoring).
-% Notebook 7 writes pieces_everyday_val.csv from the full evaluation; rerun
-% make_pieces.py on it and update the sentence below.
+On the training objects, the same evaluation gives 93.4\%, so seen and unseen
+objects differ by about one point. An untrained network scores 1.7\% on the
+held-out assemblies of 2--20 pieces, and 14.1\% given the true breaks.
+
+% Fig. pieces (figures/src/make_pieces.py --sample): an even sample of each bin of the held-out everyday
+% patterns (--val_steps N on --min/--max_fragments), epoch 384, CPU: 100 per bin up to 20 pieces, then 80, 60
+% and 50 of 419, 483 and 427; per bin 99.0, 98.0, 96.0, 94.2, 94.9, 95.5, 89.0, 82.7, 76.8, 55.0 %. The CSV's
+% pieces column holds each bin's lower bound (the scored-fragment count of a few scenes differs from the
+% pattern's). Weighted by the bins' sizes: 96.5 (2-20) and 71.7 (21+), against 96.8 and 71.7 in full.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.8\linewidth]{pieces}
   \caption{Part accuracy against the number of fragments, on Breaking Bad's
     held-out everyday objects. Bars: \method{}, with the number of
-    assemblies scored. Lines: GARF and SARe as reported by
-    SARe~\cite{jia2026sare}. \todo{Preliminary: a sample of each bin, public
-    checkpoint.}}
+    assemblies scored, an even sample of each bin. Lines: GARF and SARe as
+    reported by SARe~\cite{jia2026sare}.}
   \label{fig:pieces}
 \end{figure}
 Figure~\ref{fig:pieces} shows how part accuracy changes with the number of
-fragments. \method{} stays above 90\% up to 20 fragments. In our sample it keeps
-82--87\% from 21 to 50 fragments, well above GARF's 51.80\% and close to
-SARe's 83.05\% on such assemblies~\cite{jia2026sare}, and about 72\% beyond.
+fragments. Each bar comes from an even sample of the assemblies in its bin.
+Accuracy stays above 94\% up to 14 fragments and is 89\% at 15--20. It is
+82.7\% from 21 to 30 fragments and 76.8\% from 31 to 50, so about 79.5\% over
+21--50 as a whole, well above GARF's 51.80\% and a little below SARe's
+83.05\% on such assemblies~\cite{jia2026sare}. Beyond 50 fragments it falls to
+55.0\%. Weighted by the number of assemblies per bin, the bars give 96.5\% for
+2--20 pieces and 71.7\% beyond, in line with the full evaluation of
+Table~\ref{tab:bb}.
 
 Two caveats apply. Stored Breaking Bad objects share their vertices across
-each break, and a mesh-based matcher can use this. Our training keeps 48
+each break, and a mesh-based matcher can use this. Methods that sample a point
+cloud per fragment do not have this advantage, and its effect is large. With
+every held-out piece remeshed on its own, so that the two sides of a break lie
+on one surface but share no vertices, part accuracy on a sample of 600
+assemblies of 2--20 pieces falls from 97.0\% to 78.5\%
+(Sec.~\ref{sec:bbextra}). Table~\ref{tab:bb} should be read with this in mind.
+Our training keeps 48
 stored objects per step (Sec.~\ref{sec:sim2real}), and an earlier run of ours
 trained only on remeshed objects reached 41.9\% on the same stored objects.
-Remeshed and perturbed, the held-out objects stay harder: at epoch 257, 40\% of
-their fragments were within 5$^\circ$. Second, $\mathrm{SE}(n)$-invariant flow
+Remeshed and perturbed, the held-out objects stay harder: at epoch 384, 43\%
+of their fragments were within 5$^\circ$ during validation. Second, $\mathrm{SE}(n)$-invariant flow
 matching reports 95.91\% (everyday) and 95.72\% (artifact) on the
 volume-constrained variant~\cite{heck2026senflow}, a different set of fracture
-patterns, so it is not listed.
+patterns, so it is not listed. On a sample of 600 held-out everyday assemblies
+of 2--20 pieces of this variant, \method{} reaches 99.1\%, and 99.9\% given
+the true breaks. On all its artifact assemblies of 2--20 pieces, which training
+never sees, it reaches 89.2\% and 99.6\%.
 
-On the artifact subset, which training never sees, \method{} keeps 82.8\%.
-Of the methods that also train on everyday objects only, GARF-mini keeps
-89.42\% on artifact assemblies of up to 20 pieces, while Jigsaw and
-PuzzleFusion++ fall below 50\%.
+On the artifact subset, which training never sees, \method{} keeps 81.7\% on
+all assemblies and 85.4\% on those of 2--20 pieces. Of the methods that also
+train on everyday objects only, GARF-mini keeps 89.42\% on artifact
+assemblies of up to 20 pieces, while Jigsaw and PuzzleFusion++ fall below
+50\%. Sec.~\ref{sec:errors} shows that most of the artifacts' error comes from
+the break head.
 
-% Fig. 1 scenes and our errors (public best.pt, epoch 256 as stored; TODO:
-% re-check with epoch 339): every fragment of more than 20 vertices is within
-% 3 degrees (all but one within 2; the bust's 129-vertex fragment: 2.7); the
-% misplaced ones have 6 (mug), 10 (cup), 6 and 8 (bowl), 20 (plate), 8, 10
-% and 12 (cat) and 18 (bust) vertices; the tube has none. GARF's own panels
-% show gaps or offsets on all five everyday objects, not on the two artifacts.
+% Fig. 1 scenes and our errors (epoch 384, CPU; figures/src/teaser/build.sh): part accuracy 1.0 (tube),
+% 0.75, 0.89, 0.86, 0.86, 0.57 (cat) and 0.88 (bust); every misplaced fragment is a sliver of 6-20 vertices.
+% GARF's own panels show gaps or offsets on all five everyday objects, not on the two artifacts.
 Figure~\ref{fig:teaser} shows seven of the assemblies in GARF's
 Fig.~4~\cite{li2025garf}, five held-out everyday objects and two artifacts,
 with our renders in GARF's views and fragment colours. Jigsaw and
@@ -127,7 +148,8 @@ share vertices.
   \centering\scriptsize
   \setlength{\tabcolsep}{3pt}
   \caption{Results of the same model on every test set, with predicted and
-    with true breaks.}
+    with true breaks. Chance is scored on 50 Fantastic Breaks objects and 100
+    synthetic bone assemblies.}
   \label{tab:cross}
   \begin{tabular}{@{}l r l rr rr c@{}}
     \toprule
@@ -136,15 +158,15 @@ share vertices.
     Test set & Assemblies & Prep. & PA$\uparrow$ & RE$\downarrow$ & PA$\uparrow$ & RE$\downarrow$ & Chance PA \\
              & & & \% & deg & \% & deg & \% \\
     \midrule
-    Breaking Bad everyday     & 7,275  & stored  & 91.1 & 11.0 & --   & --   & -- \\
-    Breaking Bad artifact     & 16,276 & stored  & 82.8 & 16.7 & --   & --   & -- \\
-    Fractura synthetic bones  & 347    & cleaned & 83.9 & 15.3 & 84.9 & 14.8 & -- \\
-    Fantastic Breaks          & 150    & 0.0075  & 71.3 & 26.5 & 96.0 & 5.4  & 1.3 / 16.0 \\
-    Fractura real             & 27     & 0.015   & 32.0 & 70.5 & 48.4 & 61.6 & 0.0 / 11.1 \\
-    \quad bones              & 16     &         & 21.9 &      & 46.9 &      & \\
-    \quad ceramics           & 8      &         & 64.4 &      & 65.6 &      & \\
-    \quad eggshells          & 3      &         & 0.0  &      & 11.1 &      & \\
-    Fractura pig bones        & 18     & 0.0125  & 18.5 & 74.3 & 68.5 & 43.2 & 5.6 / 14.8 \\
+    Breaking Bad everyday     & 7,275  & stored  & 92.2 & 9.9  & 93.3 & 9.2  & -- \\
+    Breaking Bad artifact     & 16,276 & stored  & 81.7 & 17.8 & 93.3 & 8.2  & -- \\
+    Fractura synthetic bones  & 347    & cleaned & 83.1 & 15.7 & 84.6 & 15.0 & 2.7 / 10.1 \\
+    Fantastic Breaks          & 150    & 0.0075  & 76.0 & 20.5 & 94.0 & 7.4  & 2.0 / 12.0 \\
+    Fractura real             & 27     & 0.015   & 40.0 & 62.2 & 62.3 & 46.6 & 3.7 / 13.0 \\
+    \quad bones              & 16     &         & 31.2 &      & 71.9 &      & \\
+    \quad ceramics           & 8      &         & 72.3 &      & 66.4 &      & \\
+    \quad eggshells          & 3      &         & 0.0  &      & 0.0  &      & \\
+    Fractura pig bones        & 18     & 0.0125  & 29.6 & 55.4 & 68.5 & 39.4 & 0.0 / 16.7 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -153,22 +175,23 @@ share vertices.
 Table~\ref{tab:cross} evaluates the same model on data it never saw in
 training. Its third column gives each set's preparation: as stored, cleaned,
 or remeshed to the given edge length. Chance is the part accuracy of an
-untrained network with predicted and with true breaks, at the 0.015 remesh. On Fractura's simulated bone fractures, \method{} reaches 83.9\%. GARF
-reports 83.41\% and GARF-mini 76.25\% on Fractura's synthetic test
-split~\cite{li2025garf}, which also holds other materials, so the sets are
-not the same. On Fantastic Breaks, \method{} reaches 71.3\%, below GARF's
-91.00\%~\cite{li2025garf} and SARe's 98.53\%~\cite{jia2026sare}. Given the
-true break, it reaches 96.0\%. On Fractura's independently scanned objects, accuracy drops to
-32.0\% and 18.5\%, and the eggshells fail even with the true break. Published
-work reports no part accuracy for these real subsets alone. SARe reports
-81.44\% on Fractura as a whole, which mixes simulated and real
-fractures~\cite{jia2026sare}. On the small real sets, the standard error over
-assemblies is 7 to 10 points.
+untrained network with predicted and with true breaks. On Fractura's simulated
+bone fractures, \method{} reaches 83.1\%. GARF reports 83.41\% and GARF-mini
+76.25\% on Fractura's synthetic test split~\cite{li2025garf}, which also holds
+other materials, so the sets are not the same. The 37 assemblies of this set
+with more than 20 pieces score 62.7\%. On Fantastic Breaks, \method{} reaches
+76.0\%, below GARF's 91.00\%~\cite{li2025garf} and SARe's
+98.53\%~\cite{jia2026sare}. Given the true break, it reaches 94.0\%. On
+Fractura's independently scanned objects, accuracy drops to 40.0\% and 29.6\%.
+With the true break, the bones of this set reach 71.9\% and the pig bones
+68.5\%, but the eggshells still fail. Published work reports no part accuracy
+for these real subsets alone. SARe reports 81.44\% on Fractura as a whole,
+which mixes simulated and real fractures~\cite{jia2026sare}. On the small real
+sets, the standard error over assemblies is 9 to 11 points.
 
 % Table robust: GARF's Table 4 (its own sample, 5-17 pieces, everyday) and
 % ours on the volume-constrained held-out everyday objects with 5-17 pieces.
-% PRELIMINARY: \robustN{} assemblies spread evenly over the 1,801 eligible ones,
-% public checkpoint, CPU (scratch run_robust.py = notebook 7's code); the
+% \robustN{} assemblies spread evenly over the 1,801 eligible ones, epoch 384, CPU; the
 % extraneous column covers the \robustNX of them with a same-category donor.
 \begin{table}[t]
   \centering\scriptsize
@@ -182,7 +205,7 @@ assemblies is 7 to 10 points.
     Jigsaw~\cite{lu2023jigsaw}                   & 28.34 & 28.85 & 24.03 \\
     PuzzleFusion++~\cite{wang2025puzzlefusionpp} & 49.38 & 44.71 & 40.59 \\
     GARF~\cite{li2025garf}                       & 83.39 & 78.87 & 79.21 \\
-    \method{} (ours)\todo{*}                     & \robustC & \robustM & \robustX \\
+    \method{} (ours)                            & \robustC & \robustM & \robustX \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -198,25 +221,132 @@ shares no break with the object, so few of its descriptors find a partner, and
 the object's own fragments keep their poses. Missing fragments cost more,
 probably because the protocol removes the largest fragments first, and with
 them many of the breaks through which the others are matched and chained.
-\todo{*Preliminary: \robustN{} assemblies, public checkpoint. Notebook 7 runs
-the full test.}
+Our numbers come from \robustN{} assemblies spread evenly over the 1,801 of 5 to
+17 pieces. For 8 of them no other object of the category had a suitable
+extraneous fragment, so that column covers \robustNX{}, on which the complete
+input scores 86.1\%. In all three settings \method{} is above GARF, which
+reports on its own sample.
 
-\subsection{Where the errors come from}
-The oracle runs separate the two learned tasks. On simulated breaks, the break
-head is nearly exact: on the stored everyday objects its precision is 0.984 and
-its recall 0.992, and true breaks change the synthetic bones by only one point.
-On the Fractura scans, the head still finds about two thirds of the break but
-also marks much rough intact surface, and its precision falls to 0.17--0.20. True breaks then raise
-Fantastic Breaks from 71.3\% to 96.0\% and the pig bones from 18.5\% to
-68.5\%. Break detection is thus the main source of error on scanned data
-whose two sides are the same surface. On Fractura's independently scanned
-objects, even the true break leaves accuracy below 50\%, which
+\subsection{Evaluation choices and stability}\label{sec:bbextra}
+Table~\ref{tab:bbextra} tests how much the result depends on the choices of the
+geometric stage and on changes to the input, on Breaking Bad's held-out
+everyday objects. The tests of the first block ran on all 5,946 scored
+assemblies of 2--20 pieces. Those of the second block ran on a sample of 600
+of them, spread evenly, and the default is repeated on the same sample. So
+that no setting is chosen on test data, every other result of this paper uses
+the default.
+
+\begin{table}[t]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Evaluation choices and changes to the input, on Breaking Bad's held-out everyday assemblies of 2--20
+    pieces. Head: the break head's precision and recall.}
+  \label{tab:bbextra}
+  \begin{tabular}{@{}l r rrrr c@{}}
+    \toprule
+    Test & Assem. & PA$\uparrow$ & RE$\downarrow$ & TE$\downarrow$ & CD$\downarrow$ & Head \\
+         & & \% & deg & $10^{-2}$ & $10^{-3}$ & P / R \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{All 5,946 assemblies}} \\
+    Default & 5,946 & 96.8 & 5.30 & 0.74 & 0.15 & 0.975 / 0.994 \\
+    True breaks & 5,946 & 97.6 & 4.82 & 0.57 & 0.09 &  \\
+    Cosine matching & 5,946 & 97.2 & 4.89 & 0.70 & 0.11 & 0.975 / 0.994 \\
+    Cosine, true breaks & 5,946 & 97.7 & 4.55 & 0.55 & 0.07 &  \\
+    Global placement & 5,946 & 96.8 & 5.30 & 0.79 & 0.16 & 0.975 / 0.994 \\
+    Pushing pieces apart & 5,946 & 9.1 & 5.30 & 23.45 & 82.23 & 0.975 / 0.994 \\
+    Head threshold 0.3 & 5,946 & 96.9 & 5.11 & 0.76 & 0.09 & 0.894 / 0.998 \\
+    Head threshold 0.7 & 5,946 & 96.5 & 6.34 & 0.83 & 0.20 & 0.995 / 0.983 \\
+    Untrained network & 5,946 & 1.7 & 83.64 & 24.91 & 20.18 & 0.156 / 0.344 \\
+    Untrained, true breaks & 5,946 & 14.1 & 82.15 & 16.35 & 16.11 &  \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{A sample of 600 assemblies}} \\
+    Default & 599 & 97.0 & 5.30 & 0.70 & 0.14 & 0.975 / 0.994 \\
+    True breaks & 599 & 97.8 & 4.79 & 0.50 & 0.08 &  \\
+    Pieces remeshed & 599 & 78.5 & 21.95 & 5.05 & 4.21 & 0.670 / 0.679 \\
+    Remeshed, opened, jittered & 599 & 77.1 & 23.58 & 5.61 & 4.89 & 0.709 / 0.873 \\
+    Remeshed, opened, jittered, true breaks & 599 & 79.5 & 23.35 & 4.38 & 4.40 &  \\
+    Noise 0.01 & 599 & 87.3 & 16.74 & 2.75 & 1.18 & 0.980 / 0.989 \\
+    Half the break vertices dropped & 599 & 94.9 & 9.21 & 1.16 & 0.33 & 0.975 / 0.994 \\
+    Seed 1 & 599 & 97.0 & 5.48 & 0.70 & 0.15 & 0.975 / 0.994 \\
+    Seed 2 & 599 & 97.1 & 5.37 & 0.71 & 0.15 & 0.976 / 0.994 \\
+    \midrule
+    \multicolumn{7}{@{}l}{\emph{Volume-constrained variant, a sample of 600 assemblies}} \\
+    Default & 600 & 99.1 & 1.45 & 0.21 & 0.04 & 0.943 / 0.977 \\
+    True breaks & 600 & 99.9 & 0.63 & 0.05 & 0.00 &  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+Matching by cosine instead of Euclidean distance raises part accuracy from
+96.8\% to 97.2\%, and from 97.6\% to 97.7\% with true breaks. The matching
+term compares normalised descriptors (Eq.~\eqref{eq:prox}), so it trains only
+their direction, and this small gain is expected. Global placement, one
+least-squares solve over every match instead of the checked pair fits
+(Sec.~\ref{sec:geometry}), gives the same part accuracy and a slightly larger
+translation error: on this data, 293 of the 302 matches per assembly already
+lie in pair fits that pass the check. An optional last step pushes apart
+fragments whose bounding spheres overlap, so that no two fragments interpenetrate.
+In a correct assembly, the bounding spheres of neighbouring fragments always
+overlap, so the step pulls correct placements apart too: the rotations do not
+change, but the translation error grows from 0.0074 to 0.23 and part accuracy
+falls to 9.1\%. It is off in every result. The break head's threshold, 0.5 by
+default, decides which vertices are matched. At 0.3 its precision falls from
+0.975 to 0.894 and its recall rises from 0.994 to 0.998; at 0.7 its precision
+reaches 0.995 and its recall falls to 0.983. Part accuracy stays between
+96.5\% and 96.9\%, so the result is not sensitive to the threshold.
+
+The second block changes the input. Remeshing every piece on its own, with
+an edge drawn between 0.012 and 0.018, leaves the two sides of each break on
+one surface but without shared vertices. Part accuracy then falls from 97.0\%
+to 78.5\%, and the break head's recall from 0.994 to 0.68. Opening the breaks
+by up to 0.003 and jittering their vertices by 0.0005 as well, the kind of
+change part of the training data sees (Sec.~\ref{sec:sim2real}) and the model
+was selected on, gives 77.1\%, and 79.5\% with true breaks, so most of the drop
+comes from the descriptors rather than the break head. Gaussian noise of 1\% of
+the largest piece's radius on every vertex separates the two sides of every
+break and lowers part accuracy to 87.3\%, while the break head's precision and
+recall stay nearly unchanged. Leaving half of the break vertices out of the
+matching at random costs only two points (94.9\%), so the matches are highly
+redundant. The seed sets every piece's input rotation and the RANSAC draws.
+With two other seeds part accuracy is 97.0\% and 97.1\%, against 97.0\% with
+the default, and two runs on the same assemblies differ by at most 0.1 points
+on average.
+
+Finally, we checked the equivariance of the trained model as a whole. Six
+held-out assemblies of 2 to 14 pieces, from evenly spread objects, were scored
+under three random rotations of their pieces with the same RANSAC seed. The
+match counts were identical, and no placed piece's rotation error changed by
+more than $3\times10^{-5}$ degrees, rounding error in 32-bit arithmetic. Only
+five pieces of two assemblies, which the chain of rotations does not reach,
+keep their input rotation, so their error changes with it.
+
+\subsection{Where the errors come from}\label{sec:errors}
+The runs with true breaks separate the two learned tasks. On everyday objects,
+the break head is nearly exact: on the held-out assemblies of 2--20 pieces its
+precision is 0.975 and its recall 0.994, and true breaks raise these objects'
+part accuracy only from 92.2\% to 93.3\%. On the synthetic bones, true breaks
+gain only 1.5 points. On the artifacts, whose breaks are also simulated, the
+head finds almost the whole break but also marks much intact surface: on
+assemblies of 2--20 pieces its recall is 0.995 and its precision only 0.28, so
+the marked region is about three and a half times the true break. True breaks
+raise the artifacts from 81.7\% to 93.3\%, so most of their error comes from
+the break head, not from the descriptors. On the Fractura scans, the head
+still finds about two thirds of the break but also marks much rough intact
+surface, and its precision falls to 0.17--0.22. True breaks raise Fantastic
+Breaks from 76.0\% to 94.0\%, the pig bones from 29.6\% to 68.5\% and
+Fractura's real objects from 40.0\% to 62.3\%. Break detection is thus the
+largest source of error on the scans too. Even with the true break, however,
+about a third of the bones and all eggshells are not reassembled, which
 Sec.~\ref{sec:analysis} traces to descriptors that never become matchable.
 
-Across Breaking Bad's categories, part accuracy ranges from 97.8\% (Teapot) to
-41.5\% (Spoon). The weakest categories are thin or flat and have many pieces:
-Spoon, Ring, Plate and Mirror average 12 to 29 scored pieces per assembly.
-How much thinness and piece count each contribute is not separated here.
+Across Breaking Bad's categories, part accuracy ranges from 98.2\% (Teapot) to
+46.9\% (Spoon) and is above 90\% for 16 of the 20 categories
+(App.~\ref{app:results}). The weakest categories are thin or flat and have
+many pieces: Spoon, Ring, Plate and Mirror average 12 to 29 scored pieces per
+assembly. On assemblies of 2--20 pieces, Plate and Mirror are above 96\%, so
+their weakness comes mostly from the many pieces, while Ring and Spoon stay
+below 85\% even there.
 
 The preparation of the scans matters. On Fantastic Breaks, part accuracy rises
 steadily as the remesh edge shrinks from 0.020 to 0.0075, from 48.7\% to
@@ -241,7 +371,7 @@ preparation.
     $\mathrm{SE}(n)$-FM~\cite{heck2026senflow} & as GARF & $4\times$ H100 (80\,GB) & 3 days$^\dagger$ & 288$^\dagger$ \\
     SARe~\cite{jia2026sare}                 & DiT, frozen encoder & $4\times$ A100 & n/a & n/a \\
     GARF-CH~\cite{balloni2026garfch}        & LoRA on GARF & $1\times$ RTX 3090 (24\,GB) & fine-tuning$^\ddagger$ & n/a \\
-    \method{} (ours)                        & 3.18M & $1\times$ RTX PRO 6000 (96\,GB) & 3.6 days & 87 \\
+    \method{} (ours)                        & 3.18M & $1\times$ RTX PRO 6000 (96\,GB) & 4.3 days & 102 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -251,7 +381,7 @@ Table~\ref{tab:cost} lists the training cost each method reports, with
 GPU-hours as the number of GPUs times the training time. GARF-CH fine-tunes a
 trained GARF for 100 epochs. \method{}
 has 3.18M parameters, about $18\times$ fewer than GARF, and trains on a single
-GPU in about 87 GPU-hours. GARF needs 480 GPU-hours on four H100 GPUs, and
+GPU in about 102 GPU-hours. GARF needs 480 GPU-hours on four H100 GPUs, and
 $\mathrm{SE}(n)$-invariant flow matching 288 for its flow model alone, on top
 of GARF's pretrained encoder. SARe trains on four A100 GPUs around a frozen,
 pretrained shape encoder, and GARF-CH fine-tunes a trained GARF on one GPU.

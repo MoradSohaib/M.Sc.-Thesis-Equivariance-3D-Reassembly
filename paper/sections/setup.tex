@@ -6,13 +6,14 @@
 % per epoch, Sec. 7 "Cost"; best.pt by validation acc@5 on remeshed and
 % perturbed scenes of the validation objects), Sec. 12 (protocol, scores,
 % oracle and chance, the differences from published protocols, Table
-% "testsets"), Sec. 13 (conversion of the scans), Sec. 14 (epoch 339: one
-% preparation per set, fixed from the epoch-257 campaign). Baseline numbers:
+% "testsets"), Sec. 13 (conversion of the scans), Sec. 14 (one preparation per set, fixed from the
+% epoch-257 campaign). Baseline numbers:
 % GARF main paper Tables 2-3 and supplement Table III (vanilla Breaking
 % Bad), SARe Tables 1 and 3, SE(n)-FM Table 7; compute: GARF Sec. 4.1 and
 % supp. Table II, SE(n)-FM Table 12, SARe implementation details, GARF-CH
 % Sec. 4.1, SfS++ Sec. V.
-% Training time: about 15 min per epoch, so about 87 h to epoch 339.
+% Training (notebook 3, 400-epoch run): best.pt at epoch 384, best acc@5 0.4295, 102.1 h,
+% 3,175,905 parameters; ~16 min per epoch; 640 passes per epoch, cosine from pass 192,000 to 256,000.
 \section{Experimental Setup}\label{sec:setup}
 
 \subhead{Datasets}
@@ -84,13 +85,17 @@ training cost only.
 The network uses $C=128$ vector channels, four attention heads, descriptors of
 dimension $d=32$ and the layer schedule of Sec.~\ref{sec:method}, with 3.18M
 parameters. We train it with AdamW~\cite{loshchilov2019adamw} at a learning
-rate of $5\times10^{-4}$ and weight decay $10^{-4}$, with a cosine schedule to
-$0.12$ times that rate over 360 epochs, no warm-up, gradient clipping at a norm
-of 1 and full precision. Each optimizer step holds 128 objects, accumulated
-over 32 forward passes of four objects, and an epoch has 20 steps. All layers
-use gradient checkpointing. Training runs on one \gpu{} at about 15 minutes per
-epoch, with a peak memory of \vram. We report the checkpoint of epoch 339,
-reached after about 87 hours. It was selected by rotation accuracy on remeshed
-and perturbed copies of the held-out everyday objects, which Breaking Bad also
-uses for testing, as prior work does. The geometric stage has no
+rate of $4\times10^{-4}$ and weight decay $10^{-4}$ for 400 epochs. The rate
+stays constant for 300 epochs and then follows a cosine schedule to $0.2$
+times its value over the last 100, with no warm-up. It is updated before every
+forward pass and depends only on the pass count, so resuming from a checkpoint
+reproduces it exactly, and training ran as two consecutive jobs of 300 and 100
+epochs. We clip gradients at a norm of 1 and train in full precision. Each
+optimizer step holds 128 objects, accumulated over 32 forward passes of four
+objects, and an epoch has 20 steps. All layers use gradient checkpointing.
+Training runs on one \gpu{} at about 16 minutes per epoch. We report the
+checkpoint of epoch 384, reached after about 102 hours. It was selected by
+rotation accuracy on remeshed and perturbed copies of the held-out everyday
+objects, which Breaking Bad also uses for testing, as prior work does: at
+epoch 384, 43\% of their fragments were within $5^\circ$. The geometric stage has no
 learnable parameters (Sec.~\ref{sec:geometry}).

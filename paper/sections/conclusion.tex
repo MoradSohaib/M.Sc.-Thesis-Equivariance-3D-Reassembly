@@ -16,16 +16,21 @@ only a pose-invariant descriptor and a break probability per vertex. An exactly
 $\mathrm{SO}(3)$-equivariant network computes them on fragment meshes, and
 classical geometry recovers every pose. Trained only on simulated fractures of
 everyday objects, on a single GPU, the same model reassembles held-out and
-unseen Breaking Bad objects, simulated bone fractures and Fantastic Breaks, at
-much lower training cost than current generative methods. It fails on
-independently scanned fractures. Our analysis shows that this failure lies in
-the data: the descriptors match whenever the two sides of a break are the same
+unseen Breaking Bad objects and simulated bone fractures close to the accuracy
+of much larger models, at much lower training cost. This comparison is on
+stored meshes whose two sides of a break share vertices. With every held-out
+piece remeshed on its own, part accuracy falls to about 79\%. On
+Fantastic Breaks it is less accurate, but reaches 94.0\% given the true break.
+On independently scanned fractures its accuracy falls to 30--40\%. Our analysis
+shows that this drop lies in the data: the descriptors match whenever the two sides of a break are the same
 surface, real texture included, and so does a hand-crafted descriptor.
 
 \subhead{Limitations}
 We compared with published numbers instead of rerunning other methods under
 one protocol. Our input meshes share vertices across stored Breaking Bad breaks,
-and our Breaking Bad sets pool every number of pieces. All results come from
+a large advantage: remeshing every held-out piece on its own lowers part
+accuracy from 97.0\% to 78.5\%. Our Breaking Bad sets also pool every number of
+pieces. All results come from
 one training run, and we did not ablate the cross-fragment layers, the
 consistency term or equivariance itself, for which the same network with plain
 layers and rotation augmentation would be the cleanest test. The real test
