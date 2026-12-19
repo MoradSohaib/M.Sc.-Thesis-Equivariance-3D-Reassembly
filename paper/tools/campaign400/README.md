@@ -76,3 +76,12 @@ objects, the missing/extra test on all 1,801 eligible assemblies, then the remai
 result to the Hugging Face repository at once, so nothing is lost when a session ends; a rerun continues. Pointed at
 notebook 3's evaluation folder (`--out .../output/eval`), it finds best.pt's finished evaluations there and only
 uploads them.
+
+## Phase 3: Breaking Bad on all instances, on CPU
+
+`bb_phase3_jobs.py` adds every Breaking Bad evaluation of both checkpoints on all instances to the same queue: the
+held-out everyday assemblies (per scene), every other test on all 5,946 held-out assemblies of 2-20 pieces, the
+volume-constrained held-out objects, the missing/extra test on all 1,801 eligible assemblies (`run_robust.py` now
+resumes from its own output), and last.pt's whole main table. `list_scenes.py` gives each job V8's own list of its
+patterns (official split, pattern filter, piece counts: 5,951 + 1,329 held-out everyday patterns, as V8 counts them).
+On four cores this phase takes about two weeks; `gpu_eval_all.py` does the same on a GPU in about 13 hours.

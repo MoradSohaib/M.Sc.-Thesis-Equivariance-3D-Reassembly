@@ -61,7 +61,12 @@ def donor_pool(i, rng, objects=4, patterns=1):
 
 
 rows = []
+if Path(out).is_file():         # resume after a restart: every row depends only on its scene and the seed
+    rows = json.load(open(out)).get("rows", [])
+done = {r["scene"] for r in rows}
 for i in chosen:
+    if dataset.key(i) in done:
+        continue
     rng = np.random.default_rng([seed, i])
     base = BreakingBadScenes.meshes(dataset, i)
     n = len(base)
