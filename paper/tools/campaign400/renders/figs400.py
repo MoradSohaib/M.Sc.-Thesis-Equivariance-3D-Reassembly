@@ -224,8 +224,8 @@ def embedding(dumpdir, outdir, names):
             if (name, k) in LIDS:
                 # Not part of the object: the dataset's mesh of this piece closes its inner side with a lid of long
                 # thin triangles (an edge over 4x the piece's median, a third of its area) that lies over the scanned
-                # wall, which is complete beneath it. The lid has no vertex of its own inside, so leaving its
-                # triangles out of the drawing hides no descriptor: every vertex is drawn on the real surface.
+                # wall, which is complete beneath it. It is left out of the drawing with the vertices only it uses
+                # (779 of 53,547 in fb_18004's piece, on the lid itself); every other vertex is drawn.
                 e = np.linalg.norm(v[f] - v[np.roll(f, 1, axis=1)], axis=2).max(1)
                 f = f[e <= 4.0 * np.median(np.linalg.norm(v[f] - v[np.roll(f, 1, axis=1)], axis=2))]
             normals = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
