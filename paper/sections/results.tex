@@ -181,7 +181,13 @@ bone fractures, \method{} reaches 83.1\%. GARF reports 83.41\% and GARF-mini
 other materials, so the sets are not the same. The 37 assemblies of this set
 with more than 20 pieces score 62.7\%. On Fantastic Breaks, \method{} reaches
 76.0\%, below GARF's 91.00\%~\cite{li2025garf} and SARe's
-98.53\%~\cite{jia2026sare}. Given the true break, it reaches 94.0\%. On
+98.53\%~\cite{jia2026sare}. Given the true break, it reaches 94.0\%. In 8 of
+these 150 objects, the dataset's mesh of the restoration piece has long, thin
+triangles over more than 1\% of its surface, and over more than 20\% in five of
+them. The isotropic remeshing of the preparation cannot rework these pieces, so
+the triangles stay in the network's input. None of the eight is reassembled with
+predicted breaks, while five are with true breaks. Without the five most
+affected objects, part accuracy is 78.6\%, and 95.2\% with true breaks. On
 Fractura's independently scanned objects, accuracy drops to 40.0\% and 29.6\%.
 With the true break, the bones of this set reach 71.9\% and the pig bones
 68.5\%, but the eggshells still fail. Published work reports no part accuracy
@@ -263,6 +269,7 @@ the default.
     Default & 599 & 97.0 & 5.30 & 0.70 & 0.14 & 0.975 / 0.994 \\
     True breaks & 599 & 97.8 & 4.79 & 0.50 & 0.08 &  \\
     Pieces remeshed & 599 & 78.5 & 21.95 & 5.05 & 4.21 & 0.670 / 0.679 \\
+    Pieces remeshed, true breaks & 599 & 80.8 & 22.32 & 4.08 & 3.93 &  \\
     Remeshed, opened, jittered & 599 & 77.1 & 23.58 & 5.61 & 4.89 & 0.709 / 0.873 \\
     Remeshed, opened, jittered, true breaks & 599 & 79.5 & 23.35 & 4.38 & 4.40 &  \\
     Noise 0.01 & 599 & 87.3 & 16.74 & 2.75 & 1.18 & 0.980 / 0.989 \\
@@ -299,7 +306,8 @@ reaches 0.995 and its recall falls to 0.983. Part accuracy stays between
 The second block changes the input. Remeshing every piece on its own, with
 an edge drawn between 0.012 and 0.018, leaves the two sides of each break on
 one surface but without shared vertices. Part accuracy then falls from 97.0\%
-to 78.5\%, and the break head's recall from 0.994 to 0.68. Opening the breaks
+to 78.5\%, and the break head's recall from 0.994 to 0.68. True breaks reach
+only 80.8\%. Opening the breaks
 by up to 0.003 and jittering their vertices by 0.0005 as well, the kind of
 change part of the training data sees (Sec.~\ref{sec:sim2real}) and the model
 was selected on, gives 77.1\%, and 79.5\% with true breaks, so most of the drop
@@ -312,6 +320,59 @@ redundant. The seed sets every piece's input rotation and the RANSAC draws.
 With two other seeds part accuracy is 97.0\% and 97.1\%, against 97.0\% with
 the default, and two runs on the same assemblies differ by at most 0.1 points
 on average.
+
+
+Table~\ref{tab:scanextra} repeats these choices on the scans. On Fantastic
+Breaks and the simulated bones they ran on evenly spread samples of 50 objects
+and 100 assemblies, with the default on the same samples, and on all of the two
+small real sets, where standard errors are 7 to 12 points and smaller
+differences are not significant. Unlike on Breaking Bad, global placement lowers
+part accuracy on every scan set. It falls from 84.8\% to 62.1\% on the simulated
+bones, from 40.0\% to 18.5\% on Fractura's real objects, and from 62.7\% to
+24.6\% on the 37 simulated bone assemblies of 21 pieces or more. On the scans the break
+head also marks much intact surface, with a precision of 0.17 to 0.56, so more
+matches are wrong. The check of the pair fits discards inconsistent pairs,
+while a global solve uses every match. Cosine matching changes Fantastic Breaks
+and the simulated bones only within their standard errors. It lowers
+Fractura's real objects from 40.0\% to 30.2\% and raises the pig bones from
+29.6\% to 44.4\%, both within the standard errors of these small sets. Pushing
+pieces apart again breaks correct placements, down to 0\% on Fantastic Breaks
+and on Fractura's real objects. The break head's threshold matters more here.
+At 0.3 part accuracy falls on all four sets, as the head marks more intact
+surface. At 0.7 the head's precision on the simulated bones rises from 0.56 to
+0.85 with almost unchanged recall, and part accuracy reaches 87.0\%, but on the
+real scans its recall falls to 0.13--0.25 and the pig bones drop to 11.1\%. No
+fixed threshold is best everywhere, and every result uses the default of 0.5.
+The untrained network stays at chance level on every scan set, with 0.0\% to
+3.7\%, and 10.1\% to 16.7\% with true breaks.
+
+\begin{table}[t]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Evaluation choices on the scans, part accuracy in \%. Fantastic Breaks and the simulated bones on evenly
+    spread samples of 50 objects and 100 assemblies, with the default on the same samples, the two real sets on all
+    assemblies. Standard errors are at most 7 points on Fantastic Breaks, 4 on the simulated bones and 12 on the
+    real sets.}
+  \label{tab:scanextra}
+  \begin{tabular}{@{}l rrrr@{}}
+    \toprule
+    Test & Fantastic & Simulated & Fractura & Pig \\
+         & Breaks & bones & real & bones \\
+    Assemblies & 50 & 100 & 27 & 18 \\
+    \midrule
+    Default & 76.0 & 84.8 & 40.0 & 29.6 \\
+    True breaks & 96.0 & 86.8 & 62.3 & 68.5 \\
+    Cosine matching & 78.0 & 85.1 & 30.2 & 44.4 \\
+    Cosine, true breaks & 92.0 & 87.1 & 62.0 & 51.9 \\
+    Global placement & 72.0 & 62.1 & 18.5 & 13.0 \\
+    Pushing pieces apart & 0.0 & 36.9 & 0.0 & 5.6 \\
+    Head threshold 0.3 & 68.0 & 73.7 & 26.5 & 25.9 \\
+    Head threshold 0.7 & 74.0 & 87.0 & 39.1 & 11.1 \\
+    Untrained network & 2.0 & 2.7 & 3.7 & 0.0 \\
+    Untrained, true breaks & 12.0 & 10.1 & 13.0 & 16.7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 Finally, we checked the equivariance of the trained model as a whole. Six
 held-out assemblies of 2 to 14 pieces, from evenly spread objects, were scored

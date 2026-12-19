@@ -22,6 +22,7 @@ RHO = 0.015
 TP, FP, FN, TN = (np.array(c) / 255.0 for c in ((185, 28, 28), (249, 115, 22), (250, 204, 21), (209, 213, 219)))
 GREY = np.array([0.80, 0.80, 0.82])
 GOOD, BAD = np.array([22, 163, 74]) / 255.0, np.array([220, 38, 38]) / 255.0
+LIDS = {("fb_18004", 1)}   # (dump, piece) whose long thin triangles form a lid that is not part of the object
 MAGMA = colormaps["magma"]
 
 
@@ -107,8 +108,6 @@ def write_job(jobdir, name, meshes, dvec, size=(600, 420), fov=14.0, pad=1.04, p
         expanded = []
         for v, f, col in meshes:
             fc = col[f].mean(1)
-            e = np.linalg.norm(v[f] - v[np.roll(f, 1, axis=1)], axis=2).max(1)
-            fc[e > 4.0 * np.median(e)] = GREY        # a long sliver: no vertex inside, nothing measured there
             expanded.append((v[f].reshape(-1, 3), np.arange(3 * len(f)).reshape(-1, 3), np.repeat(fc, 3, axis=0)))
         meshes = expanded
     for v, f, col in meshes:
@@ -222,6 +221,13 @@ def embedding(dumpdir, outdir, names):
         for tag, k, col in (("a", 0, colour), ("b", 1, colour), ("m", 0, check)):
             v, f = pieces[keep[k]]
             s = sel[k]
+            if (name, k) in LIDS:
+                # Not part of the object: the dataset's mesh of this piece closes its inner side with a lid of long
+                # thin triangles (an edge over 4x the piece's median, a third of its area) that lies over the scanned
+                # wall, which is complete beneath it. The lid has no vertex of its own inside, so leaving its
+                # triangles out of the drawing hides no descriptor: every vertex is drawn on the real surface.
+                e = np.linalg.norm(v[f] - v[np.roll(f, 1, axis=1)], axis=2).max(1)
+                f = f[e <= 4.0 * np.median(np.linalg.norm(v[f] - v[np.roll(f, 1, axis=1)], axis=2))]
             normals = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
             onf = truth[s][f].mean(1) > 0.5
             dvec = normals[onf].sum(0)

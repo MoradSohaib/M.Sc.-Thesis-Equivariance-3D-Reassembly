@@ -4,7 +4,9 @@ usage: python3 publish_data.py CAMPAIGN_DIR THESIS_DATA_DIR"""
 import glob, json, os, shutil, sys
 camp, data = sys.argv[1:3]
 os.makedirs(data, exist_ok=True)
-for src, dst in (("results/summary.csv", "campaign_summary.csv"), ("results/per_scene.csv", "campaign_scenes.csv")):
+for src, dst in (("results/summary.csv", "campaign_summary.csv"), ("results/per_scene.csv", "campaign_scenes.csv"),
+                 ("results_sampled/summary.csv", "campaign_summary_sampled.csv"),     # evenly spread samples (eval_sampled)
+                 ("results_sampled/per_scene.csv", "campaign_scenes_sampled.csv")):
     if os.path.exists(os.path.join(camp, src)):
         shutil.copy(os.path.join(camp, src), os.path.join(data, dst))
 merged = {}
