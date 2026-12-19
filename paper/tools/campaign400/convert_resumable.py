@@ -33,18 +33,26 @@ out.mkdir(parents=True, exist_ok=True)
 sources = [Path(s) for s in args.sources]
 subsets = args.subsets or [ce._subset_name(s) for s in sources]
 for source, subset in zip(sources, subsets):
-    if (out / f"{subset}.csv").is_file():
-        print(f"{subset}: converted before")
+    tasks_all = ce._tasks(source, args.split, args.limit)
+    wanted = len(tasks_all) if not pick else min(pick, len(tasks_all))
+    if (out / f"{subset}.csv").is_file() and sum(1 for _ in open(out / f"{subset}.csv")) - 1 >= wanted:
+        print(f"{subset}: converted before ({wanted} assemblies)")
         continue
-    tasks = ce._tasks(source, args.split, args.limit)
+    tasks = tasks_all
     if pick:
         tasks = [tasks[i] for i in sorted(set(np.linspace(0, len(tasks) - 1, pick).round().astype(int)))]
     cache = out / ".rows" / subset
     cache.mkdir(parents=True, exist_ok=True)
+    report = out / f"{subset}.csv"
+    if report.is_file():          # an earlier, smaller run (--pick fewer): keep its assemblies, convert the rest
+        for row in csv.DictReader(open(report, newline="")):
+            name = cache / (re.sub(r"[^A-Za-z0-9._-]+", "_", row["entry"]) + ".json")
+            if not name.is_file() and (out / subset / row.get("scene", "-")).is_dir():
+                name.write_text(json.dumps(row))
     print(f"\n{source} -> {out / subset}: {len(tasks)} assemblies", flush=True)
     rows = []
     for index, task in enumerate(tasks, 1):
-        name = cache / (re.sub(r"[^A-Za-z0-9._-]+", "_", f"{index:05d}_{task[2]}") + ".json")
+        name = cache / (re.sub(r"[^A-Za-z0-9._-]+", "_", task[2]) + ".json")
         if name.is_file():
             rows.append(json.loads(name.read_text()))
             continue

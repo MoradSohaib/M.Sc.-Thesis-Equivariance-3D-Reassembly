@@ -1,5 +1,5 @@
 """Collect every finished evaluation of the campaign: one summary row per evaluation folder and one row per scene.
-usage: python3 collect.py CAMPAIGN_DIR OUT_DIR
+usage: python3 collect.py CAMPAIGN_DIR OUT_DIR [EVAL_FOLDER]   (EVAL_FOLDER: eval, the default, or eval_last)
 Writes OUT_DIR/summary.csv (dataset, set, group, labels/variant, scenes, PA, PA s.e., RE (Euler, per scene), TE, CD,
 geodesic per scene, fragment acc@5, head precision and recall) and OUT_DIR/per_scene.csv."""
 import csv
@@ -10,10 +10,11 @@ import os
 import sys
 
 camp, out = sys.argv[1:3]
+EV = sys.argv[3] if len(sys.argv) > 3 else "eval"
 os.makedirs(out, exist_ok=True)
 summary, scenes = [], []
-for path in sorted(glob.glob(os.path.join(camp, "eval", "**", "*_metrics*.json"), recursive=True)):   # val_metrics_jitter0.01.json too
-    folder = os.path.relpath(os.path.dirname(path), os.path.join(camp, "eval"))
+for path in sorted(glob.glob(os.path.join(camp, EV, "**", "*_metrics*.json"), recursive=True)):   # val_metrics_jitter0.01.json too
+    folder = os.path.relpath(os.path.dirname(path), os.path.join(camp, EV))
     parts = folder.split(os.sep)
     if len(parts) < 4:
         continue

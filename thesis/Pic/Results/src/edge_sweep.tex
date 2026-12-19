@@ -4,31 +4,30 @@
 \begin{tikzpicture}
 
 \begin{groupplot}[group style={group size=4 by 1, horizontal sep=0.55cm, y descriptions at=edge left},
-  width=4.75cm, height=4.6cm, ymin=0, ymax=1.05, xmin=0.004, xmax=0.021, xtick={0.005,0.01,0.015,0.02},
-  xticklabels={$0.005$,$0.010$,$0.015$,$0.020$}, tick label style={font=\scriptsize},
+  width=4.75cm, height=4.6cm, ymin=0, ymax=1.05, xmin=0.0062, xmax=0.0213, xtick={0.0075,0.01,0.0125,0.015,0.0175,0.02},
+  xticklabels={$0.0075$,,$0.0125$,,$0.0175$,}, tick label style={font=\scriptsize},
   title style={font=\footnotesize\bfseries, align=center}, axis lines*=left, axis line style={black!50}, tick style={black!50},
   scaled x ticks=false, xlabel={\rl{طول یال بازمش‌بندی}}, xlabel style={font=\footnotesize},
   every axis plot/.append style={line width=0.8pt, mark size=1.5pt},
   error bars/y dir=both, error bars/y explicit, error bars/error bar style={line width=0.5pt}]
 \nextgroupplot[title={\rl{استخوان شبیه‌سازی‌شده}\\\rl{۱۰۰ شیء از ۳۴۷}}, ylabel={\rl{دقت قطعه}}, ylabel style={font=\footnotesize}]
-\addplot[eqblue, mark=*] coordinates {(0.005,0.605) +- (0,0.043) (0.0075,0.761) +- (0,0.035) (0.01,0.728) +- (0,0.037) (0.0125,0.744) +- (0,0.036) (0.015,0.714) +- (0,0.037) (0.0175,0.674) +- (0,0.039) (0.02,0.633) +- (0,0.039)};
-\addplot[invorange, mark=square*] coordinates {(0.005,0.851) +- (0,0.026) (0.0075,0.846) +- (0,0.027) (0.01,0.847) +- (0,0.027) (0.0125,0.817) +- (0,0.03) (0.015,0.814) +- (0,0.03) (0.0175,0.761) +- (0,0.035) (0.02,0.718) +- (0,0.035)};
-\addplot[only marks, mark=star, mark size=3pt, headD, line width=1pt, forget plot] coordinates {(0.015,0.7)};
-\draw[outgreen, dashed, line width=0.7pt] (axis cs:0.004,0.857) -- (axis cs:0.021,0.857);
-\node[font=\scriptsize, text=outgreen!70!black, anchor=south] at (axis cs:0.0125,0.86) {\rl{پاک‌سازی بدون بازمش‌بندی}};
-\addplot[only marks, mark=diamond*, mark size=1.8pt, eqblue!60, forget plot] coordinates {};
+\addplot[eqblue, mark=*] coordinates {(0.0075,0.760) +- (0,0.034) (0.01,0.779) +- (0,0.032) (0.0125,0.762) +- (0,0.034) (0.015,0.727) +- (0,0.035) (0.0175,0.702) +- (0,0.036) (0.02,0.629) +- (0,0.040)};
+\addplot[invorange, mark=square*] coordinates {(0.0075,0.831) +- (0,0.026) (0.01,0.842) +- (0,0.026) (0.0125,0.817) +- (0,0.028) (0.015,0.807) +- (0,0.028) (0.0175,0.778) +- (0,0.030) (0.02,0.739) +- (0,0.033)};
+\addplot[only marks, mark=star, mark size=3pt, headD, line width=1pt, forget plot] coordinates {(0.015,0.739)};
+\draw[outgreen, dashed, line width=0.7pt] (axis cs:0.0062,0.848) -- (axis cs:0.0213,0.848);
+\node[font=\scriptsize, text=outgreen!70!black, anchor=south] at (axis cs:0.0137,0.853) {\rl{پاک‌سازی بدون بازمش‌بندی}};
 \nextgroupplot[title={\rl{استخوان خوک \lr{Fractura}}\\\rl{۱۸ شیء}}]
-\addplot[eqblue, mark=*] coordinates {(0.005,0.167) +- (0,0.082) (0.0075,0.315) +- (0,0.103) (0.01,0.074) +- (0,0.058) (0.0125,0.093) +- (0,0.065) (0.015,0.296) +- (0,0.107) (0.0175,0.167) +- (0,0.09) (0.02,0.333) +- (0,0.108)};
-\addplot[invorange, mark=square*] coordinates {(0.005,0.481) +- (0,0.118) (0.0075,0.574) +- (0,0.114) (0.01,0.63) +- (0,0.107) (0.0125,0.667) +- (0,0.104) (0.015,0.519) +- (0,0.118) (0.0175,0.648) +- (0,0.113) (0.02,0.444) +- (0,0.121)};
-\addplot[only marks, mark=star, mark size=3pt, headD, line width=1pt, forget plot] coordinates {(0.015,0.222)};
+\addplot[eqblue, mark=*] coordinates {(0.0075,0.204) +- (0,0.090) (0.01,0.278) +- (0,0.102) (0.0125,0.296) +- (0,0.107) (0.015,0.463) +- (0,0.118) (0.0175,0.296) +- (0,0.107) (0.02,0.167) +- (0,0.090)};
+\addplot[invorange, mark=square*] coordinates {(0.0075,0.593) +- (0,0.110) (0.01,0.685) +- (0,0.106) (0.0125,0.685) +- (0,0.106) (0.015,0.667) +- (0,0.108) (0.0175,0.704) +- (0,0.104) (0.02,0.444) +- (0,0.121)};
+\addplot[only marks, mark=star, mark size=3pt, headD, line width=1pt, forget plot] coordinates {(0.015,0.296)};
 \nextgroupplot[title={\rl{اشیای واقعی \lr{Fractura}}\\\rl{۲۷ شیء}}]
-\addplot[eqblue, mark=*] coordinates {(0.005,0.263) +- (0,0.079) (0.0075,0.263) +- (0,0.082) (0.01,0.278) +- (0,0.079) (0.0125,0.221) +- (0,0.076) (0.015,0.227) +- (0,0.076) (0.0175,0.352) +- (0,0.084) (0.02,0.245) +- (0,0.081)};
-\addplot[invorange, mark=square*] coordinates {(0.005,0.465) +- (0,0.086) (0.0075,0.457) +- (0,0.082) (0.01,0.511) +- (0,0.089) (0.0125,0.554) +- (0,0.09) (0.015,0.55) +- (0,0.088) (0.0175,0.583) +- (0,0.092) (0.02,0.47) +- (0,0.09)};
-\addplot[only marks, mark=star, mark size=3pt, headD, line width=1pt, forget plot] coordinates {(0.015,0.356)};
-\nextgroupplot[title={\lr{Fantastic Breaks}\\\rl{۱۵۰ شیء}}, legend style={at={(0.03,0.03)}, anchor=south west, draw=none, fill=white, font=\scriptsize, cells={anchor=east}, legend cell align=right}]
-\addplot[eqblue, mark=*] coordinates {(0.0075,0.747) +- (0,0.036) (0.01,0.713) +- (0,0.037) (0.0125,0.64) +- (0,0.039) (0.015,0.607) +- (0,0.04) (0.0175,0.567) +- (0,0.041) (0.02,0.487) +- (0,0.041)};
-\addplot[invorange, mark=square*] coordinates {(0.0075,0.967) +- (0,0.015) (0.01,0.913) +- (0,0.023) (0.0125,0.84) +- (0,0.03) (0.015,0.773) +- (0,0.034) (0.0175,0.66) +- (0,0.039) (0.02,0.653) +- (0,0.039)};
-\addplot[only marks, mark=star, mark size=3pt, headD, line width=1pt, forget plot] coordinates {(0.015,0.567)};
+\addplot[eqblue, mark=*] coordinates {(0.0075,0.345) +- (0,0.082) (0.01,0.280) +- (0,0.076) (0.0125,0.295) +- (0,0.085) (0.015,0.400) +- (0,0.093) (0.0175,0.276) +- (0,0.078) (0.02,0.300) +- (0,0.089)};
+\addplot[invorange, mark=square*] coordinates {(0.0075,0.439) +- (0,0.085) (0.01,0.544) +- (0,0.086) (0.0125,0.548) +- (0,0.091) (0.015,0.623) +- (0,0.087) (0.0175,0.622) +- (0,0.085) (0.02,0.602) +- (0,0.087)};
+\addplot[only marks, mark=star, mark size=3pt, headD, line width=1pt, forget plot] coordinates {(0.015,0.375)};
+\nextgroupplot[title={\lr{Fantastic Breaks}\\\rl{۵۰ شیء از ۱۵۰}}, legend style={at={(0.03,0.03)}, anchor=south west, draw=none, fill=white, font=\scriptsize, cells={anchor=east}, legend cell align=right}]
+\addplot[eqblue, mark=*] coordinates {(0.0075,0.800) +- (0,0.057) (0.01,0.820) +- (0,0.055) (0.0125,0.760) +- (0,0.061) (0.015,0.740) +- (0,0.063) (0.0175,0.700) +- (0,0.065) (0.02,0.760) +- (0,0.061)};
+\addplot[invorange, mark=square*] coordinates {(0.0075,0.920) +- (0,0.039) (0.01,0.880) +- (0,0.046) (0.0125,0.860) +- (0,0.050) (0.015,0.760) +- (0,0.061) (0.0175,0.700) +- (0,0.065) (0.02,0.720) +- (0,0.064)};
+\addplot[only marks, mark=star, mark size=3pt, headD, line width=1pt, forget plot] coordinates {(0.015,0.680)};
 \addlegendentry{\rl{شکست پیش‌بینی‌شده}}
 \addlegendentry{\rl{شکست واقعی}}
 \end{groupplot}

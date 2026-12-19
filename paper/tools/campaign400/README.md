@@ -57,3 +57,22 @@ descriptor renders) and `renders/render_appendix.py` (the paper's scanned object
 Chromium (`renders/render_vc.mjs`; `npm install three@0.170.0` in `paper/figures/src/teaser/lib`).
 `thesis/Pic/Results/gen/tables400.py` and `campaign_plots.py` turn the published data into the thesis's table rows
 and plots.
+
+## Phase 2: every instance, both checkpoints
+
+`phase2_jobs.py` appends the second phase to the same job list: Fantastic Breaks' sweep preparations converted for all
+150 objects, every scan evaluation that ran on a sample (simulated bones 100 of 347, Fantastic Breaks 50 of 150) again on
+all instances for best.pt, and every scan evaluation, the equivariance check and the held-out everyday Breaking Bad
+assemblies for last.pt (into `campaign/eval_last`; `collect.py CAMPAIGN OUT eval_last` reads them). The sampled
+results move to `campaign/eval_sampled`. `chunked_eval2.py` generalises `chunked_eval.py` to the converted scans and to
+scene lists found on disk; on Breaking Bad and on the scans it reproduced single evaluations scene by scene.
+
+## Breaking Bad on a GPU
+
+The full Breaking Bad evaluations (about 100,000 assemblies per checkpoint with the training objects) would take
+weeks on four CPU cores. `gpu_eval_all.py` runs them on a GPU with V8's own `--evaluate`, for best.pt and last.pt, in
+order of importance (the held-out everyday sets, every other test on all of them, the volume-constrained held-out
+objects, the missing/extra test on all 1,801 eligible assemblies, then the remaining sets), and uploads each finished
+result to the Hugging Face repository at once, so nothing is lost when a session ends; a rerun continues. Pointed at
+notebook 3's evaluation folder (`--out .../output/eval`), it finds best.pt's finished evaluations there and only
+uploads them.

@@ -2,6 +2,7 @@
 usage: run_robust.py V8_REPO BB_ROOT CHECKPOINT OUT.json COUNT SEED DONOR_ROOT DONOR_SUBSET"""
 import dataclasses
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -15,10 +16,12 @@ from reassembly.data.scene import piece_count                            # noqa:
 from reassembly.training import BreakingBadScenes, Config, load_checkpoint  # noqa: E402
 import robustness as rb                                                  # noqa: E402
 
+DEVICE = os.environ.get("ROBUST_DEVICE", "cpu")      # cuda on a GPU machine (gpu_eval_all.py sets it)
+
 config = dataclasses.replace(Config(), root=root, subsets=["volume_constrained-everyday_compressed"],
                              mode_filter=None, max_fragments=None, official_subset="everyday")
 model, config, state, path = load_checkpoint(
-    checkpoint, config, "cpu", override=("subsets", "mode_filter", "max_fragments", "official_subset"))
+    checkpoint, config, DEVICE, override=("subsets", "mode_filter", "max_fragments", "official_subset"))
 config = dataclasses.replace(config, modes_per_scene=None)
 Scenes = rb.modified_dataset_class(BreakingBadScenes)
 dataset = Scenes(config, "val", epoch_seed=0)
@@ -65,15 +68,15 @@ for i in chosen:
     row = {"scene": dataset.key(i), "category": category(i), "pieces": n}
     t0 = time.time()
     dataset.plan = {}
-    row["complete"] = rb.run_scene(dataset, i, model, config, "cpu", own=n)
+    row["complete"] = rb.run_scene(dataset, i, model, config, DEVICE, own=n)
     drop = rb.plan_missing(base)
     dataset.plan = {i: ("missing", drop)}
-    row["missing"] = rb.run_scene(dataset, i, model, config, "cpu", own=n - len(drop))
+    row["missing"] = rb.run_scene(dataset, i, model, config, DEVICE, own=n - len(drop))
     row["missing_removed"] = len(drop)
     extra = rb.plan_extra(base, donor_pool(i, rng), rng)
     if extra:
         dataset.plan = {i: ("extra", extra)}
-        row["extra"] = rb.run_scene(dataset, i, model, config, "cpu", own=n)
+        row["extra"] = rb.run_scene(dataset, i, model, config, DEVICE, own=n)
     row["extra_added"] = len(extra)
     dataset.plan = {}
     row["seconds"] = round(time.time() - t0, 1)

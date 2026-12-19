@@ -348,12 +348,22 @@ assembly. On assemblies of 2--20 pieces, Plate and Mirror are above 96\%, so
 their weakness comes mostly from the many pieces, while Ring and Spoon stay
 below 85\% even there.
 
-The preparation of the scans matters. On Fantastic Breaks, part accuracy rises
-steadily as the remesh edge shrinks from 0.020 to 0.0075, from 48.7\% to
-74.7\% with predicted breaks and from 65.3\% to 96.7\% with true breaks, at an
-earlier checkpoint. Since each set's edge was fixed from this sweep, the
-numbers on the scans are best read as upper estimates for a fixed
-preparation.
+The preparation of the scans matters. With the final model, shorter remesh
+edges help on Fantastic Breaks and the simulated bones. On 50 Fantastic Breaks
+objects, part accuracy with predicted breaks rises from 70--76\% at edges of
+0.015--0.020 to 80--82\% at 0.0075 and 0.010, and with true breaks from 72\% to
+92\%. On 100 simulated bone assemblies it rises from 62.9\% at 0.020 to
+76--78\% at 0.0125 and below, but cleaning without remeshing is best, at
+84.8\%. Fractura's independently scanned sets show no clear trend, within
+standard errors of 8 to 12 points, and thinning to 0.015 followed by the
+training remesher is not clearly better than isotropic remeshing on any set.
+Each set's edge was fixed earlier, from the same sweep at an earlier checkpoint.
+With the final model, that choice is the best one for Fractura's real objects
+and the simulated bones and nearly the best for Fantastic Breaks, while the pig
+bones would reach 46.3\% at 0.015 instead of 29.6\% at the chosen 0.0125. So
+that no setting is chosen on test data, Table~\ref{tab:cross} keeps the earlier
+choices, but since they were made on the same data, the numbers on the scans are
+best read as slightly optimistic for a fixed preparation.
 
 \begin{table}[t]
   \centering\scriptsize
