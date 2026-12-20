@@ -73,17 +73,14 @@ def point(subset, edge, labels):
     paper = {"fractura_real": "fractura_iso0.015", "bone_real": "fractura_iso0.0125", "fantastic_breaks": "fb_iso0.0075"}
     prep = (f"fb_iso{edge}" if subset == "fantastic_breaks" else f"fractura_iso{edge}")
     if paper.get(subset) == prep:
-        if subset == "fantastic_breaks":   # the sweep's 50 objects, from the full evaluation's scenes
-            keep = {r["scene"] for r in P if r["set"] == f"{subset}@fb_iso0.015"}
-            return restricted("scans", subset, labels, keep)
         return row("scans", subset, labels)
     return row("preparations", f"{subset}@{prep}", labels)
 
 
-PANELS = [("bone_synthetic", r"\rl{استخوان شبیه‌سازی‌شده}\\\rl{%s شیء از %s}"),
+PANELS = [("bone_synthetic", r"\rl{استخوان شبیه‌سازی‌شده}\\\rl{%s ترکیب}"),
           ("bone_real", r"\rl{استخوان خوک \lr{Fractura}}\\\rl{%s شیء}"),
           ("fractura_real", r"\rl{اشیای واقعی \lr{Fractura}}\\\rl{%s شیء}"),
-          ("fantastic_breaks", r"\lr{Fantastic Breaks}\\\rl{%s شیء از %s}")]
+          ("fantastic_breaks", r"\lr{Fantastic Breaks}\\\rl{%s شیء}")]
 FA = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 out = [HEAD, r"""\begin{groupplot}[group style={group size=4 by 1, horizontal sep=0.55cm, y descriptions at=edge left},
   width=4.75cm, height=4.6cm, ymin=0, ymax=1.05, xmin=0.0062, xmax=0.0213, xtick={0.0075,0.01,0.0125,0.015,0.0175,0.02},
@@ -96,13 +93,8 @@ for i, (subset, title) in enumerate(PANELS):
     pred = [(float(e), *point(subset, e, "predicted")) for e in EDGES if point(subset, e, "predicted")]
     true = [(float(e), *point(subset, e, "true")) for e in EDGES if point(subset, e, "true")]
     n = max(p[3] for p in pred)
-    if subset == "bone_synthetic":
-        total = row("scans", "bone_synthetic", "predicted")[2]
-        title = title % (str(n).translate(FA), str(total).translate(FA))
-    elif subset == "fantastic_breaks":
-        title = title % (str(n).translate(FA), str(row("scans", subset, "predicted")[2]).translate(FA))
-    else:
-        title = title % str(n).translate(FA)
+    assert all(p[3] == n for p in pred + true), (subset, [p[3] for p in pred + true])   # every point on all of them
+    title = title % str(n).translate(FA)
     opts = f"title={{{title}}}"
     if i == 3:
         opts += r", legend style={at={(0.03,0.03)}, anchor=south west, draw=none, fill=white, font=\scriptsize, cells={anchor=east}, legend cell align=right}"
@@ -115,9 +107,8 @@ for i, (subset, title) in enumerate(PANELS):
     star = row("preparations", f"{subset}@{thin}+train0.015", "predicted")
     if star:
         out.append(f"\\addplot[only marks, mark=star, mark size=3pt, headD, line width=1pt, forget plot] coordinates {{(0.015,{star[0]:.3f})}};")
-    if subset == "bone_synthetic":   # cleaning only, on the same 100 assemblies as the sweep
-        keep = {r["scene"] for r in P if r["set"] == "bone_synthetic@fractura_iso0.015" and r["labels"] == "predicted"}
-        clean = restricted("scans", "bone_synthetic", "predicted", keep)
+    if subset == "bone_synthetic":   # cleaning only (the preparation of the results), on the same assemblies
+        clean = row("scans", "bone_synthetic", "predicted")
         out.append(f"\\draw[outgreen, dashed, line width=0.7pt] (axis cs:0.0062,{clean[0]:.3f}) -- (axis cs:0.0213,{clean[0]:.3f});")
         out.append(f"\\node[font=\\scriptsize, text=outgreen!70!black, anchor=south] at (axis cs:0.0137,{clean[0] + 0.005:.3f}) {{\\rl{{پاک‌سازی بدون بازمش‌بندی}}}};")
     if i == 3:

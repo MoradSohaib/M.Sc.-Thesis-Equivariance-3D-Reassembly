@@ -148,8 +148,7 @@ share vertices.
   \centering\scriptsize
   \setlength{\tabcolsep}{3pt}
   \caption{Results of the same model on every test set, with predicted and
-    with true breaks. Chance is scored on 50 Fantastic Breaks objects and 100
-    synthetic bone assemblies.}
+    with true breaks. Chance: the untrained network, with predicted / true breaks.}
   \label{tab:cross}
   \begin{tabular}{@{}l r l rr rr c@{}}
     \toprule
@@ -160,8 +159,8 @@ share vertices.
     \midrule
     Breaking Bad everyday     & 7,275  & stored  & 92.2 & 9.9  & 93.3 & 9.2  & -- \\
     Breaking Bad artifact     & 16,276 & stored  & 81.7 & 17.8 & 93.3 & 8.2  & -- \\
-    Fractura synthetic bones  & 347    & cleaned & 83.1 & 15.7 & 84.6 & 15.0 & 2.7 / 10.1 \\
-    Fantastic Breaks          & 150    & 0.0075  & 76.0 & 20.5 & 94.0 & 7.4  & 2.0 / 12.0 \\
+    Fractura synthetic bones  & 347    & cleaned & 83.1 & 15.7 & 84.6 & 15.0 & 2.5 / 8.1 \\
+    Fantastic Breaks          & 150    & 0.0075  & 76.0 & 20.5 & 94.0 & 7.4  & 0.7 / 16.7 \\
     Fractura real             & 27     & 0.015   & 40.0 & 62.2 & 62.3 & 46.6 & 3.7 / 13.0 \\
     \quad bones              & 16     &         & 31.2 &      & 71.9 &      & \\
     \quad ceramics           & 8      &         & 72.3 &      & 66.4 &      & \\
@@ -322,54 +321,51 @@ the default, and two runs on the same assemblies differ by at most 0.1 points
 on average.
 
 
-Table~\ref{tab:scanextra} repeats these choices on the scans. On Fantastic
-Breaks and the simulated bones they ran on evenly spread samples of 50 objects
-and 100 assemblies, with the default on the same samples, and on all of the two
-small real sets, where standard errors are 7 to 12 points and smaller
-differences are not significant. Unlike on Breaking Bad, global placement lowers
-part accuracy on every scan set. It falls from 84.8\% to 62.1\% on the simulated
-bones, from 40.0\% to 18.5\% on Fractura's real objects, and from 62.7\% to
-24.6\% on the 37 simulated bone assemblies of 21 pieces or more. On the scans the break
-head also marks much intact surface, with a precision of 0.17 to 0.56, so more
+Table~\ref{tab:scanextra} repeats these choices on every assembly of the four
+scan sets. On the two small real sets, standard errors are 7 to 12 points, and
+smaller differences are not significant there. Unlike on Breaking Bad, global
+placement lowers part accuracy on every scan set. It falls from 76.0\% to
+66.0\% on Fantastic Breaks, from 83.1\% to 62.7\% on the simulated bones, from
+40.0\% to 18.5\% on Fractura's real objects, and from 62.7\% to 24.6\% on the
+37 simulated bone assemblies of 21 pieces or more. On the scans the break head
+also marks much intact surface, with a precision of 0.17 to 0.57, so more
 matches are wrong. The check of the pair fits discards inconsistent pairs,
 while a global solve uses every match. Cosine matching changes Fantastic Breaks
 and the simulated bones only within their standard errors. It lowers
 Fractura's real objects from 40.0\% to 30.2\% and raises the pig bones from
 29.6\% to 44.4\%, both within the standard errors of these small sets. Pushing
-pieces apart again breaks correct placements, down to 0\% on Fantastic Breaks
-and on Fractura's real objects. The break head's threshold matters more here.
-At 0.3 part accuracy falls on all four sets, as the head marks more intact
-surface. At 0.7 the head's precision on the simulated bones rises from 0.56 to
-0.85 with almost unchanged recall, and part accuracy reaches 87.0\%, but on the
-real scans its recall falls to 0.13--0.25 and the pig bones drop to 11.1\%. No
-fixed threshold is best everywhere, and every result uses the default of 0.5.
-The untrained network stays at chance level on every scan set, with 0.0\% to
-3.7\%, and 10.1\% to 16.7\% with true breaks.
+pieces apart again breaks correct placements, down to 0.7\% on Fantastic Breaks
+and 0\% on Fractura's real objects. The break head's threshold matters more
+here. At 0.3 part accuracy falls on all four sets, as the head marks more
+intact surface. At 0.7 the head's precision on the simulated bones rises from
+0.57 to 0.86 with almost unchanged recall, and part accuracy reaches 85.2\%,
+but on the real scans its recall falls to 0.13--0.25 and the pig bones drop to
+11.1\%. No fixed threshold is best everywhere, and every result uses the
+default of 0.5. The untrained network stays at chance level on every scan set,
+with 0.0\% to 3.7\%, and 8.1\% to 16.7\% with true breaks.
 
 \begin{table}[t]
   \centering\scriptsize
   \setlength{\tabcolsep}{3pt}
-  \caption{Evaluation choices on the scans, part accuracy in \%. Fantastic Breaks and the simulated bones on evenly
-    spread samples of 50 objects and 100 assemblies, with the default on the same samples, the two real sets on all
-    assemblies. Standard errors are at most 7 points on Fantastic Breaks, 4 on the simulated bones and 12 on the
-    real sets.}
+  \caption{Evaluation choices on every assembly of the scans, part accuracy in \%. Standard errors are at most 4
+    points on Fantastic Breaks, 2 on the simulated bones and 12 on the real sets.}
   \label{tab:scanextra}
   \begin{tabular}{@{}l rrrr@{}}
     \toprule
     Test & Fantastic & Simulated & Fractura & Pig \\
          & Breaks & bones & real & bones \\
-    Assemblies & 50 & 100 & 27 & 18 \\
+    Assemblies & 150 & 347 & 27 & 18 \\
     \midrule
-    Default & 76.0 & 84.8 & 40.0 & 29.6 \\
-    True breaks & 96.0 & 86.8 & 62.3 & 68.5 \\
-    Cosine matching & 78.0 & 85.1 & 30.2 & 44.4 \\
-    Cosine, true breaks & 92.0 & 87.1 & 62.0 & 51.9 \\
-    Global placement & 72.0 & 62.1 & 18.5 & 13.0 \\
-    Pushing pieces apart & 0.0 & 36.9 & 0.0 & 5.6 \\
-    Head threshold 0.3 & 68.0 & 73.7 & 26.5 & 25.9 \\
-    Head threshold 0.7 & 74.0 & 87.0 & 39.1 & 11.1 \\
-    Untrained network & 2.0 & 2.7 & 3.7 & 0.0 \\
-    Untrained, true breaks & 12.0 & 10.1 & 13.0 & 16.7 \\
+    Default & 76.0 & 83.1 & 40.0 & 29.6 \\
+    True breaks & 94.0 & 84.6 & 62.3 & 68.5 \\
+    Cosine matching & 75.3 & 83.4 & 30.2 & 44.4 \\
+    Cosine, true breaks & 94.7 & 85.0 & 62.0 & 51.9 \\
+    Global placement & 66.0 & 62.7 & 18.5 & 13.0 \\
+    Pushing pieces apart & 0.7 & 35.0 & 0.0 & 5.6 \\
+    Head threshold 0.3 & 63.3 & 75.3 & 26.5 & 25.9 \\
+    Head threshold 0.7 & 72.0 & 85.2 & 39.1 & 11.1 \\
+    Untrained network & 0.7 & 2.5 & 3.7 & 0.0 \\
+    Untrained, true breaks & 16.7 & 8.1 & 13.0 & 16.7 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -410,18 +406,22 @@ their weakness comes mostly from the many pieces, while Ring and Spoon stay
 below 85\% even there.
 
 The preparation of the scans matters. With the final model, shorter remesh
-edges help on Fantastic Breaks and the simulated bones. On 50 Fantastic Breaks
-objects, part accuracy with predicted breaks rises from 70--76\% at edges of
-0.015--0.020 to 80--82\% at 0.0075 and 0.010, and with true breaks from 72\% to
-92\%. On 100 simulated bone assemblies it rises from 62.9\% at 0.020 to
-76--78\% at 0.0125 and below, but cleaning without remeshing is best, at
-84.8\%. Fractura's independently scanned sets show no clear trend, within
-standard errors of 8 to 12 points, and thinning to 0.015 followed by the
-training remesher is not clearly better than isotropic remeshing on any set.
+edges help on Fantastic Breaks and the simulated bones. On all 150 Fantastic
+Breaks objects, part accuracy with predicted breaks rises steadily from 54.7\%
+at an edge of 0.020 to 76.0\% at 0.0075, and with true breaks from 65.3\% to
+94.0\%. On all 347 simulated bone assemblies it rises from 64.0\% at 0.020 to
+73.7--76.1\% at 0.0125 and below, but cleaning without remeshing is best, at
+83.1\%. Fractura's independently scanned sets show no clear trend, within
+standard errors of 8 to 12 points. Thinning to 0.015 followed by the training
+remesher is not better than isotropic remeshing on any set, and worse on the
+pig bones. Thinning alone, without remeshing, is far worse on the three scanned
+sets, with 34.0\% on Fantastic Breaks, 12.8\% on Fractura's real objects and
+7.4\% on the pig bones, and the break head then finds only 0.20--0.35 of the
+break.
 Each set's edge was fixed earlier, from the same sweep at an earlier checkpoint.
-With the final model, that choice is the best one for Fractura's real objects
-and the simulated bones and nearly the best for Fantastic Breaks, while the pig
-bones would reach 46.3\% at 0.015 instead of 29.6\% at the chosen 0.0125. So
+With the final model, that choice is the best one for Fantastic Breaks,
+Fractura's real objects and the simulated bones, while the pig bones would
+reach 46.3\% at 0.015 instead of 29.6\% at the chosen 0.0125. So
 that no setting is chosen on test data, Table~\ref{tab:cross} keeps the earlier
 choices, but since they were made on the same data, the numbers on the scans are
 best read as slightly optimistic for a fixed preparation.
