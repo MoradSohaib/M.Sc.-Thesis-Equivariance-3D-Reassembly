@@ -16,7 +16,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PIDFILE = os.path.join(CAMPAIGN, "waiter.pid")
 GROUPS = [("best.pt held-out set in full", ("best_bb_full_",)),
           ("best.pt other tests", ("best_bbfull_",)),
-          ("best.pt volume-constrained and missing/extra tests", ("best_vcval_full_", "best_robust_full"))]
+          ("best.pt volume-constrained and missing/extra tests", ("best_vcval_full_", "best_robust_full")),
+          ("last.pt scan tests", ("last_",))]
 
 
 def alive(pid):
@@ -39,7 +40,7 @@ def group_of(job_id):
     for name, prefixes in GROUPS:
         if job_id.startswith(prefixes):
             return name
-    return "every scan test (both checkpoints)"
+    return "best.pt scan tests"
 
 
 def snapshot():
