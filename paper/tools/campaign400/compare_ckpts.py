@@ -109,16 +109,22 @@ if eq:
         lines.append(f"| {tag} | {len(rows_)} | {same} of {len(rows_)} | {worst:.1e} |")
     lines.append("")
 
-# what is still to come from this machine
+# what is still to come from this machine, and what was cancelled (cancelled_jobs.jsonl)
 jobs = [json.loads(x) for x in open(os.path.join(camp, "jobs.jsonl")) if x.strip()]
 state = set(os.listdir(os.path.join(camp, "state")))
 todo = [j["id"] for j in jobs if j["id"].startswith("last_") and f"{j['id']}.done" not in state]
+cpath = os.path.join(camp, "cancelled_jobs.jsonl")
+cancelled = [json.loads(x)["id"] for x in open(cpath) if x.strip()] if os.path.exists(cpath) else []
+cancelled = [c for c in cancelled if c.startswith("last_") and f"{c}.done" not in state]
 lines += ["## Not compared yet", ""]
 if todo:
     lines.append(f"- Scans, last.pt: {len(todo)} evaluations still running or queued on this machine:")
     lines += [f"  - {t[len('last_'):]}" for t in todo]
-else:
+elif not cancelled:
     lines.append("- Scans, last.pt: none, every scan evaluation is in the tables above.")
+if cancelled:
+    lines.append(f"- Scans, last.pt: {len(cancelled)} evaluations not run (cancelled, last.pt's evaluation was stopped):")
+    lines += [f"  - {t[len('last_'):]}" for t in cancelled]
 lines.append("")
 open(out, "w").write("\n".join(lines))
 print("\n".join(lines))
