@@ -1,7 +1,8 @@
 """Figure fig:pieces: part accuracy against the number of fragments (as GARF's Fig. 7), on Breaking Bad's
 held-out everyday objects with predicted breaks, with GARF's and SARe's published part accuracy for 2-20 and
 21-50 pieces (SARe's Table 1) as horizontal segments. Reads a CSV of scored scenes (scene, pieces, PA in [0, 1]):
-notebook 7 writes pieces_everyday_val.csv from the full evaluation. Writes ../pieces.pdf.
+thesis/Pic/Results/data/pieces_everyday_val.csv, every held-out assembly of the full evaluation with its break
+pattern's piece count as V8 counts it (paper/tools/campaign400/pieces_full.py). Writes ../pieces.pdf.
 
 usage: python3 make_pieces.py SCENES.csv [--sample]   (--sample: the bins hold a stratified sample)
 """

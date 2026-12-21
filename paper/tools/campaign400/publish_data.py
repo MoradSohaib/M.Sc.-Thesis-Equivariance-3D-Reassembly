@@ -6,7 +6,8 @@ camp, data = sys.argv[1:3]
 os.makedirs(data, exist_ok=True)
 for src, dst in (("results/summary.csv", "campaign_summary.csv"), ("results/per_scene.csv", "campaign_scenes.csv"),
                  ("results_sampled/summary.csv", "campaign_summary_sampled.csv"),     # evenly spread samples (eval_sampled)
-                 ("results_sampled/per_scene.csv", "campaign_scenes_sampled.csv")):
+                 ("results_sampled/per_scene.csv", "campaign_scenes_sampled.csv"),
+                 ("results/pieces_everyday_val.csv", "pieces_everyday_val.csv")):      # pieces_full.py
     if os.path.exists(os.path.join(camp, src)):
         shutil.copy(os.path.join(camp, src), os.path.join(data, dst))
 merged = {}

@@ -1,7 +1,7 @@
 """Prints the numbers of the results chapter that come from the CPU campaign of the reported model (epoch 384), as
 LaTeX rows to paste: the pieces figure, the missing/extra pieces table, the other Breaking Bad tests and the scan
 variants. Reads Pic/Results/data: bb_eval_epoch384.csv (the full evaluations), campaign_summary.csv and
-campaign_scenes.csv (every CPU evaluation and its scenes), robust400.json and equivariance400.json.
+campaign_scenes.csv (every CPU evaluation and its scenes), pieces_everyday_val.csv, robust400.json and\nequivariance400.json.
 usage: python3 Pic/Results/gen/tables400.py   (from the thesis folder)
 """
 import csv
@@ -42,16 +42,21 @@ def metrics_row(label, n, pa, re, te, cd, extra=""):
 
 
 # ---------------------------------------------------------------- pieces figure
+# Every held-out everyday assembly of the full evaluation (pieces_everyday_val.csv, made by
+# paper/tools/campaign400/pieces_full.py), binned by its break pattern's piece count as V8 counts it.
 print("%% fig:pieces")
-BINS = ["2-2", "3-3", "4-4", "5-6", "7-9", "10-14", "15-20", "21-30", "31-50", "51-0"]
+BINS = [(2, 2), (3, 3), (4, 4), (5, 6), (7, 9), (10, 14), (15, 20), (21, 30), (31, 50), (51, 10 ** 6)]
+FULL = list(csv.DictReader(open(f"{D}/pieces_everyday_val.csv")))
 coords, counts = [], []
-for i, b in enumerate(BINS):
-    r = summary("breaking_bad", "everyday_val_pieces", b, "predicted", "default")
-    if r:
-        coords.append(f"({i},{100 * float(r['PA']):.1f})")
-        counts.append(f"\\node[font=\\scriptsize, text=white] at (axis cs:{i},6) {{${r['scenes']}$}};")
-        print(f"%%   {b:6s} n={r['scenes']:>4s} PA {100 * float(r['PA']):5.1f} +- {100 * float(r['PA_se']):4.1f}"
-              f"  RE {float(r['RE']):6.2f}  median frag {float(r['frag_median_deg']):6.2f}")
+for i, (low, high) in enumerate(BINS):
+    pa = [float(r["PA"]) for r in FULL if low <= int(r["pieces"]) <= high]
+    if pa:
+        m, se = mean_se(pa)
+        coords.append(f"({i},{100 * m:.1f})")
+        counts.append(f"\\node[font=\\scriptsize, text=white] at (axis cs:{i},6) {{${len(pa)}$}};")
+        print(f"%%   {low}-{high if high < 1000 else ''} n={len(pa):>5d} PA {100 * m:5.1f} +- {100 * se:4.1f}")
+both = [float(r["PA"]) for r in FULL if 21 <= int(r["pieces"]) <= 50]
+print(f"%%   21-50 together: n={len(both)} PA {100 * sum(both) / len(both):.1f}")
 print("  " + " ".join(coords) + "};")
 print("\n".join(counts))
 

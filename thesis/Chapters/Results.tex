@@ -309,31 +309,33 @@ $10^{-3}$
 \end{table}
 
 \autoref{fig:pieces}
-نشان می‌دهد دقت قطعه با تعداد قطعه‌ها چگونه تغییر می‌کند. هر ستون روی نمونه‌ای از ترکیب‌های یک بازه به دست آمده است که به طور یکنواخت از همه ترکیب‌های آن بازه برداشته شده‌اند. دقت تا ۱۴ قطعه بالای ۹۴ درصد می‌ماند و در ۱۵ تا ۲۰ قطعه به ۸۹ درصد می‌رسد. از ۲۱ تا ۳۰ قطعه دقت
-$82.7$
+نشان می‌دهد دقت قطعه با تعداد قطعه‌ها چگونه تغییر می‌کند. این شکل روی همه ترکیب‌های کنارگذاشته‌شده به دست آمده است. دقت تا ۱۴ قطعه بالای ۹۴ درصد می‌ماند و در ۱۵ تا ۲۰ قطعه به
+$90.2$
+درصد می‌رسد. از ۲۱ تا ۳۰ قطعه دقت
+$84.4$
 و از ۳۱ تا ۵۰ قطعه
-$76.8$
-درصد است. پس روی همه ترکیب‌های ۲۱ تا ۵۰ قطعه، دقت حدود
-$79.5$
-درصد است که خیلی بالاتر از
+$76.3$
+درصد است. پس روی همه ترکیب‌های ۲۱ تا ۵۰ قطعه، دقت
+$80.1$
+درصد است. این عدد خیلی بالاتر از
 $51.80$
 درصد
 \lr{GARF}
-و کمی کمتر از
+و حدود سه واحد درصد کمتر از
 $83.05$
 درصد
 \lr{SARe}
 روی چنین ترکیب‌هایی است
 \cite{jia2026sare}.
 برای بیش از ۵۰ قطعه این عدد به
-$55.0$
-درصد می‌رسد. اگر میانگین ستون‌ها را با تعداد ترکیب‌های هر بازه وزن دهیم، برای ۲ تا ۲۰ قطعه
-$96.5$
-و برای ۲۱ قطعه و بیشتر
+$54.0$
+درصد می‌رسد. همه ترکیب‌های ۲ تا ۲۰ قطعه با هم دقت
+$96.8$
+و همه ترکیب‌های ۲۱ قطعه و بیشتر دقت
 $71.7$
-درصد به دست می‌آید که با ارزیابی کامل در
+درصد دارند که همان اعداد
 \autoref{tab:bb}
-سازگار است.
+هستند.
 
 \begin{figure}[t]
 \centering
@@ -356,7 +358,7 @@ $71.7$
   enlarge x limits=false,
 ]
 \addplot[fill=blue!55!cyan, draw=none, area legend] coordinates {
-  (0,99.0) (1,98.0) (2,96.0) (3,94.2) (4,94.9) (5,95.5) (6,89.0) (7,82.7) (8,76.8) (9,55.0)};
+  (0,99.3) (1,98.3) (2,97.5) (3,95.0) (4,94.5) (5,94.2) (6,90.2) (7,84.4) (8,76.3) (9,54.0)};
 \addlegendentry{\lr{RIVET}}
 \addplot[black, dashed, thick, sharp plot, forget plot] coordinates {(-0.42,93.22) (6.42,93.22)};
 \addplot[black, dashed, thick, sharp plot, line legend] coordinates {(6.58,51.80) (8.42,51.80)};
@@ -364,16 +366,16 @@ $71.7$
 \addplot[black, dotted, very thick, sharp plot, forget plot] coordinates {(-0.42,96.75) (6.42,96.75)};
 \addplot[black, dotted, very thick, sharp plot, line legend] coordinates {(6.58,83.05) (8.42,83.05)};
 \addlegendentry{\lr{SARe}}
-\node[font=\scriptsize, text=white] at (axis cs:0,6) {$100$};
-\node[font=\scriptsize, text=white] at (axis cs:1,6) {$100$};
-\node[font=\scriptsize, text=white] at (axis cs:2,6) {$100$};
-\node[font=\scriptsize, text=white] at (axis cs:3,6) {$100$};
-\node[font=\scriptsize, text=white] at (axis cs:4,6) {$100$};
-\node[font=\scriptsize, text=white] at (axis cs:5,6) {$100$};
-\node[font=\scriptsize, text=white] at (axis cs:6,6) {$100$};
-\node[font=\scriptsize, text=white] at (axis cs:7,6) {$80$};
-\node[font=\scriptsize, text=white] at (axis cs:8,6) {$60$};
-\node[font=\scriptsize, text=white] at (axis cs:9,6) {$50$};
+\node[font=\scriptsize, text=white] at (axis cs:0,6) {$2206$};
+\node[font=\scriptsize, text=white] at (axis cs:1,6) {$821$};
+\node[font=\scriptsize, text=white] at (axis cs:2,6) {$624$};
+\node[font=\scriptsize, text=white] at (axis cs:3,6) {$663$};
+\node[font=\scriptsize, text=white] at (axis cs:4,6) {$617$};
+\node[font=\scriptsize, text=white] at (axis cs:5,6) {$591$};
+\node[font=\scriptsize, text=white] at (axis cs:6,6) {$424$};
+\node[font=\scriptsize, text=white] at (axis cs:7,6) {$419$};
+\node[font=\scriptsize, text=white] at (axis cs:8,6) {$483$};
+\node[font=\scriptsize, text=white] at (axis cs:9,6) {$427$};
 \end{axis}
 \end{tikzpicture}
 \end{latin}
@@ -388,7 +390,7 @@ $71.7$
 برای ۲ تا ۲۰ و ۲۱ تا ۵۰ قطعه، به گزارش
 \lr{SARe}
 \cite{jia2026sare}
-هستند. هر ستون روی نمونه‌ای یکنواخت از ترکیب‌های آن بازه به دست آمده است.}
+هستند. ستون‌ها روی همه ترکیب‌های کنارگذاشته‌شده به دست آمده‌اند.}
 \label{fig:pieces}
 \end{figure}
 

@@ -80,29 +80,27 @@ On the training objects, the same evaluation gives 93.4\%, so seen and unseen
 objects differ by about one point. An untrained network scores 1.7\% on the
 held-out assemblies of 2--20 pieces, and 14.1\% given the true breaks.
 
-% Fig. pieces (figures/src/make_pieces.py --sample): an even sample of each bin of the held-out everyday
-% patterns (--val_steps N on --min/--max_fragments), epoch 384, CPU: 100 per bin up to 20 pieces, then 80, 60
-% and 50 of 419, 483 and 427; per bin 99.0, 98.0, 96.0, 94.2, 94.9, 95.5, 89.0, 82.7, 76.8, 55.0 %. The CSV's
-% pieces column holds each bin's lower bound (the scored-fragment count of a few scenes differs from the
-% pattern's). Weighted by the bins' sizes: 96.5 (2-20) and 71.7 (21+), against 96.8 and 71.7 in full.
+% Fig. pieces (figures/src/make_pieces.py on thesis/Pic/Results/data/pieces_everyday_val.csv): every held-out
+% everyday assembly of the full evaluation (epoch 384, CPU), binned by its break pattern's piece count as V8
+% counts it for --min/--max_fragments (tools/campaign400/pieces_full.py). Per bin n = 2206, 821, 624, 663, 617,
+% 591, 424, 419, 483, 427; PA 99.3, 98.3, 97.5, 95.0, 94.5, 94.2, 90.2, 84.4, 76.3, 54.0 %; 21-50: 80.1 on
+% 902. Together 96.8 (2-20) and 71.7 (21+), as Table tab:bb.
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.8\linewidth]{pieces}
   \caption{Part accuracy against the number of fragments, on Breaking Bad's
-    held-out everyday objects. Bars: \method{}, with the number of
-    assemblies scored, an even sample of each bin. Lines: GARF and SARe as
+    held-out everyday objects. Bars: \method{} on every held-out assembly,
+    with the number of assemblies in each bin. Lines: GARF and SARe as
     reported by SARe~\cite{jia2026sare}.}
   \label{fig:pieces}
 \end{figure}
 Figure~\ref{fig:pieces} shows how part accuracy changes with the number of
-fragments. Each bar comes from an even sample of the assemblies in its bin.
-Accuracy stays above 94\% up to 14 fragments and is 89\% at 15--20. It is
-82.7\% from 21 to 30 fragments and 76.8\% from 31 to 50, so about 79.5\% over
-21--50 as a whole, well above GARF's 51.80\% and a little below SARe's
-83.05\% on such assemblies~\cite{jia2026sare}. Beyond 50 fragments it falls to
-55.0\%. Weighted by the number of assemblies per bin, the bars give 96.5\% for
-2--20 pieces and 71.7\% beyond, in line with the full evaluation of
-Table~\ref{tab:bb}.
+fragments, over every held-out assembly. Accuracy stays above 94\% up to 14
+fragments and is 90.2\% at 15--20. It is 84.4\% from 21 to 30 fragments and
+76.3\% from 31 to 50, so 80.1\% over 21--50 as a whole. This is well above
+GARF's 51.80\% and about three points below SARe's 83.05\% on such
+assemblies~\cite{jia2026sare}. Beyond 50 fragments it falls to 54.0\%.
+Together the bars give the 96.8\% and 71.7\% of Table~\ref{tab:bb}.
 
 Two caveats apply. Stored Breaking Bad objects share their vertices across
 each break, and a mesh-based matcher can use this. Methods that sample a point
