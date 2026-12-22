@@ -160,9 +160,17 @@ def screen_dirs(vectors, rot):
     return d / np.linalg.norm(d, axis=1, keepdims=True)
 
 
+def label_dy(label, size):
+    """How far below its circle's centre a circled label's baseline goes, so that the glyph's ink is centred on
+    the circle: half the height of a Latin Modern bold capital (0.339 em) or figure (0.328 em), as measured on
+    the built PDF."""
+    return (0.328 if label.isdigit() else 0.339) * size
+
+
 def badge(cx, cy, letter, color, r=4.1):
+    size = 5.9 * r / 4.1                    # the letter scales with its circle: 5.9 pt in the panels' r = 4.1
     return (dot(cx, cy, r, color, "none", 0) +
-            rich(cx, cy + 2.15, letter, size=5.9, anchor="middle", fill="#ffffff", weight="bold"))
+            rich(cx, cy + label_dy(letter, size), letter, size=size, anchor="middle", fill="#ffffff", weight="bold"))
 
 
 def panel(x, y, w, h, kind, letter, title, sub):
@@ -176,7 +184,7 @@ def panel(x, y, w, h, kind, letter, title, sub):
 def step(x, y, n, text, color):
     """A numbered step label: a filled circle with the number, then the text."""
     return (dot(x + 3.0, y - 2.3, 3.1, color, "none", 0) +
-            rich(x + 3.0, y - 0.05, str(n), size=5.7, anchor="middle", fill="#ffffff", weight="bold") +
+            rich(x + 3.0, y - 2.3 + label_dy(str(n), 5.7), str(n), size=5.7, anchor="middle", fill="#ffffff", weight="bold") +
             rich(x + 8.4, y, text, size=TEXT, weight="bold", fill=INK))
 
 
@@ -721,7 +729,7 @@ def panel_geometry(x0, y0, w, h):
 
     def head_line(y, n, name, rest):
         res = [dot(tx + 3.0, y + 6.8, 3.0, GREEN, "none", 0),
-               rich(tx + 3.0, y + 8.9, str(n), size=5.4, anchor="middle", fill="#ffffff", weight="bold"),
+               rich(tx + 3.0, y + 6.8 + label_dy(str(n), 5.4), str(n), size=5.4, anchor="middle", fill="#ffffff", weight="bold"),
                rich(tx + 8.0, y + 9.0, name, size=TEXT, weight="bold", fill=INK)]
         x = tx + 8.0 + width(name, TEXT, "bold") + 2.5
         res.append(rich(x, y + 9.0, rest, size=fit(rest, SMALL, tx + room - x), fill=MUTED))

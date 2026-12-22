@@ -1,79 +1,100 @@
 \documentclass[border=3pt]{standalone}
 \input{Pic/figpreamble}
+%% The letters are the panels of the overview figure (Pic/Method/src/overview.tex), in its colours.
+\definecolor{panA}{HTML}{4B5563}
+\definecolor{panB}{HTML}{2160C4}
+\definecolor{panC}{HTML}{B8890B}
+\definecolor{panD}{HTML}{D42A3C}
+\definecolor{panE}{HTML}{8A5A00}
+\definecolor{panF}{HTML}{1F9A4C}
+%% \two{title}{line under it}: the two lines of a block, the second smaller and grey.
+\newcommand{\two}[2]{\rl{#1}\\[-0.4ex]{\footnotesize\color{black!70}\rl{#2}}}
 \begin{document}
 \begin{tikzpicture}[
   font=\small,
-  blk/.style={draw=eqblue, fill=eqbluel, rounded corners=3pt, minimum width=66mm, minimum height=9mm,
+  blk/.style={draw=eqblue, fill=eqbluel, rounded corners=3pt, minimum width=70mm, minimum height=10mm,
               align=center, inner sep=1.5pt, line width=0.7pt},
   xblk/.style={blk, draw=invorange, fill=invorangel},
-  outn/.style={draw=outgreen, fill=outgreenl, rounded corners=3pt, minimum height=9mm, align=center,
+  outn/.style={draw=outgreen, fill=outgreenl, rounded corners=3pt, minimum height=8mm, align=center,
                inner sep=2pt, line width=0.7pt},
-  geo/.style={draw=geomgray, fill=geomgrayl, rounded corners=3pt, minimum height=9mm, align=center,
+  geo/.style={draw=geomgray, fill=geomgrayl, rounded corners=3pt, minimum height=10mm, align=center,
               inner sep=2pt, line width=0.7pt, dashed},
   arr/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, black!70},
   param/.style={font=\footnotesize, text=black!60, anchor=east},
-  shp/.style={font=\scriptsize, text=eqblue!75!black, fill=white, inner sep=1pt},
+  shp/.style={font=\scriptsize, text=eqblue!75!black, fill=white, inner sep=1pt, anchor=west},
+  badge/.style={circle, fill=#1, text=white, font=\scriptsize\bfseries, inner sep=0pt, minimum size=4.6mm},
+  stage/.style={decorate, decoration={brace, amplitude=5pt}, line width=0.7pt, black!45},
+  stagelabel/.style={font=\footnotesize, text=black!60, rotate=90, anchor=north},
 ]
+%% ------------------------------------------------------------------ the main column
 \node[blk, draw=black!50, fill=black!4] (in) at (0,0)
-  {\rl{ورودی، مش هر قطعه با مرکز در مبدأ}\\
-   \rl{$\mathbf{x}_v,\mathbf{n}_v$ هر رأس، $\mathbf{E}_e$ هر یال، $\log r_f$ هر قطعه}};
-\node[blk, below=6mm of in] (emb)
-  {\rl{لایه ورودی و دروازه مقیاس}\\ \rl{دو بردار هر رأس به $128$ کانال برداری}};
-% six stacked intra layers
-\node[blk, below=4mm of emb] (intra6)
-  {\rl{شش لایه درون‌قطعه‌ای}\\ \rl{توجه گرافی برداری در امتداد یال‌های مش}};
+  {\two{ورودی، مش هر قطعه با مرکز در مبدأ}{$\mathbf{x}_v,\mathbf{n}_v$ هر رأس، $\mathbf{E}_e$ هر یال، $\log r_f$ هر قطعه}};
+\node[blk, below=8mm of in] (emb) {\two{لایه ورودی و دروازه مقیاس}{دو بردار هر رأس به $128$ کانال برداری}};
+\node[blk, below=8mm of emb] (intra6) {\two{شش لایه درون‌قطعه‌ای}{توجه گرافی برداری در امتداد یال‌های مش}};
 \begin{scope}[on background layer]
-  \foreach \k in {2,1} {\node[blk, minimum width=66mm, minimum height=9mm, fill=eqbluel!70]
+  \foreach \k in {2,1} {\node[blk, minimum width=70mm, minimum height=10mm, fill=eqbluel!70]
     at ($(intra6)+(\k*1.4pt,\k*1.4pt)$) {};}
 \end{scope}
-\node[blk, below=4mm of intra6] (head) {\rl{سر شکست}\\ $p_v=\mathrm{sigmoid}\bigl(\mathrm{MLP}_s(\mathrm{inv}_4(\mathbf{X}_v))\bigr)$};
-\node[blk, below=4mm of head] (ctx) {\rl{لایه زمینه قطعه}\\ \rl{خلاصه‌ای از کل قطعه به هر رأس آن داده می‌شود}};
-\node[xblk, below=4mm of ctx] (x1) {\rl{لایه میان‌قطعه‌ای ۱}\\ \rl{توکن‌ها فقط عددهای ناوردا را مبادله می‌کنند}};
-\node[blk, below=4mm of x1] (i7) {\rl{لایه درون‌قطعه‌ای ۷}\\ \rl{تغییر توکن‌ها را در مش پخش می‌کند}};
-\node[xblk, below=4mm of i7, minimum height=7mm] (x2) {\rl{لایه میان‌قطعه‌ای ۲}};
-\node[blk, below=4mm of x2, minimum height=7mm] (i8) {\rl{لایه درون‌قطعه‌ای ۸}};
-\node[xblk, below=4mm of i8, minimum height=7mm] (x3) {\rl{لایه میان‌قطعه‌ای ۳}};
-\node[blk, below=4mm of x3, minimum height=7mm] (i9) {\rl{لایه درون‌قطعه‌ای ۹}};
-\node[blk, below=4mm of i9] (read) {\rl{توصیفگر خروجی}\\ $\mathbf{z}_v=\mathrm{MLP}_z\bigl(\mathrm{inv}_4(\mathbf{X}_v)\bigr)$};
-\node[outn, below=6mm of read, minimum width=66mm] (z) {\rl{توصیفگر ناوردای هر رأس}، $\mathbf{z}_v\in\mathbb{R}^{32}$\\ \rl{به مرحله هندسی}};
-% main arrows with shapes
-\foreach \a/\b in {in/emb, emb/intra6, intra6/head, head/ctx, ctx/x1, x1/i7, i7/x2, x2/i8, i8/x3, x3/i9, i9/read, read/z}
+\node[blk, below=5mm of intra6] (head)
+  {\two{سر شکست}{$p_v=\mathrm{sigmoid}\bigl(\mathrm{MLP}_s(\mathrm{inv}_4(\mathbf{X}_v))\bigr)$}};
+\node[blk, below=5mm of head] (ctx) {\two{لایه \lr{Fragment Context}}{میانگین ویژگی‌های قطعه به هر رأس آن داده می‌شود}};
+\node[xblk, below=11mm of ctx] (x) {\two{لایه میان‌قطعه‌ای، فقط روی توکن‌ها}{فقط عددهای ناوردا از قطعه‌ای به قطعه دیگر می‌روند}};
+\node[blk, below=5mm of x] (i) {\two{لایه درون‌قطعه‌ای}{تغییر توکن‌ها را در مش پخش می‌کند}};
+\node[draw=black!45, dashed, rounded corners=4pt, inner xsep=3.5mm, inner ysep=3mm, line width=0.6pt,
+      fit=(x)(i)] (loop) {};
+\node[anchor=south east, inner sep=1pt, font=\footnotesize\bfseries, text=black!60] at ($(loop.north east)+(0,0.4mm)$)
+  {\rl{سه بار تکرار}};
+\node[blk, below=11mm of i] (read) {\two{توصیفگر خروجی}{$\mathbf{z}_v=\mathrm{MLP}_z\bigl(\mathrm{inv}_4(\mathbf{X}_v)\bigr)$}};
+\node[outn, below=8mm of read, minimum width=70mm] (z) {\rl{توصیفگر ناوردای هر رأس، $\mathbf{z}_v\in\mathbb{R}^{32}$}};
+\node[geo, below=6mm of z, minimum width=70mm] (geom) {\two{مرحله هندسی}{تطبیق‌ها، برازش جفت‌ها، دوران‌ها و جای‌گذاری}};
+\node[outn, below=6mm of geom, minimum width=70mm] (pose) {\rl{وضعیت هر قطعه، $T_f=(\mathbf{R}_f,\mathbf{t}_f)$}};
+\foreach \a/\b in {in/emb, emb/intra6, intra6/head, head/ctx, ctx/x, x/i, i/read, read/z, z/geom, geom/pose}
   \draw[arr] (\a.south) -- (\b.north);
-\node[shp, right=1mm] at ($(in.south)!0.5!(emb.north)$) {$N\times2\times3$};
-\node[shp, right=1mm] at ($(emb.south)!0.5!(intra6.north)$) {$N\times128\times3$};
-\node[shp, right=1mm] at ($(read.south)!0.5!(z.north)$) {$N\times32$};
-% fracture probability and token selection, on the left
-\node[outn, left=11mm of head, minimum width=36mm] (p) {\rl{احتمال شکست هر رأس، $p_v\in[0,1]$}\\ {\footnotesize\rl{به انتخاب توکن‌ها و مرحله هندسی}}};
-\draw[arr] (head.west) -- (p.east);
-\node[geo, text width=34mm, below=5mm of p, rtl] (tok) {\centering انتخاب توکن‌ها\\ {\footnotesize بدون گرادیان، حداکثر $2048$ توکن برای هر شیء}\par};
+%% shapes of the features, N vertices, T tokens
+\node[shp] at ($(in.south)!0.5!(emb.north)+(1mm,0)$) {$N\times2\times3$};
+\node[shp] at ($(emb.south)!0.5!(intra6.north)+(1mm,0)$) {$N\times128\times3$};
+\node[shp] at ($(read.south)!0.5!(z.north)+(1mm,0)$) {$N\times32$};
+%% panel letters of the overview figure
+\node[badge=panA] (bA) at (emb.west) {\lr{A}};
+\node[badge=panB] (bB) at (intra6.west) {\lr{B}};
+\node[badge=panC] (bC) at (head.west) {\lr{C}};
+\node[badge=panD] (bD) at (loop.west) {\lr{D}};
+\node[badge=panE] (bE) at (read.west) {\lr{E}};
+\node[badge=panF] (bF) at (geom.west) {\lr{F}};
+%% ------------------------------------------------------------------ break probability and tokens, on the left
+\node[outn, left=13mm of head, minimum width=36mm] (p) {\rl{احتمال شکست هر رأس}\\ $p_v\in[0,1]$};
+\draw[arr] (bC.west) -- (p.east);
+\node[geo, below=6mm of p, minimum width=36mm] (tok)
+  {\rl{انتخاب توکن‌ها، بدون گرادیان}\\[-0.4ex] {\footnotesize\color{black!70}\rl{حداکثر $2048$ توکن برای هر شیء}}};
 \draw[arr] (p.south) -- (tok.north);
-% token indices feed the three cross layers
-\coordinate (bus) at ($(tok.south)+(6mm,0)$);
-\draw[line width=0.8pt, invorange, densely dashed] (bus) -- (bus |- x3.west);
-\foreach \x in {x1,x2,x3} \draw[-{Stealth[length=2mm]}, line width=0.8pt, invorange] (bus |- \x.west) -- (\x.west);
-\node[font=\scriptsize, text=invorange!80!black, rotate=90, anchor=south] at ($(bus |- x1.west)!0.5!(bus |- x2.west)$)
-  {\rl{توکن‌ها، $T\le2048$}};
-% parameter counts on the right
-\node[param, font=\footnotesize\bfseries] (ph) at ($(in.east)+(27mm,0)$) {\rl{پارامترها}};
-\def\pc#1#2{\node[param] at ($(#1.east)+(27mm,0)$) {#2};}
+\draw[arr, invorange] (tok.south) |- (x.west)
+  node[pos=0.3, font=\scriptsize, text=invorange!80!black, rotate=90, anchor=south] {\rl{$T\le2048$ توکن}};
+\draw[arr] (p.west) -- ++(-4mm,0) |- (bF.west)
+  node[pos=0.75, font=\scriptsize, text=outgreen!80!black, anchor=south] {$p_v$};
+%% ------------------------------------------------------------------ the two stages, on the right
+\draw[stage] ($(emb.north east)+(5mm,0)$) -- ($(ctx.south east)+(5mm,0)$)
+  node[midway, xshift=6pt, stagelabel] {\rl{هر قطعه به تنهایی}};
+\draw[stage] ($(loop.north east)+(1.5mm,0)$) -- ($(loop.south east)+(1.5mm,0)$)
+  node[midway, xshift=6pt, stagelabel] {\rl{قطعه‌ها با هم}};
+%% ------------------------------------------------------------------ parameter counts
+\def\pc#1#2{\node[param] at ($(#1.east)+(34mm,0)$) {#2};}
+\node[param, font=\footnotesize\bfseries] at ($(in.east)+(34mm,0)$) {\rl{پارامترها}};
 \pc{emb}{$41{,}984$}
 \pc{intra6}{$6\times78{,}432$}
 \pc{head}{$41{,}729$}
 \pc{ctx}{$65{,}664$}
-\pc{x1}{$758{,}976$}
-\pc{i7}{$78{,}432$}
-\pc{x2}{$758{,}976$}
-\pc{i8}{$78{,}432$}
-\pc{x3}{$758{,}976$}
-\pc{i9}{$78{,}432$}
+\pc{x}{$3\times758{,}976$}
+\pc{i}{$3\times78{,}432$}
 \pc{read}{$43{,}712$}
-\node[param, font=\footnotesize\bfseries] at ($(z.east)+(27mm,0)$) {$3{,}175{,}905$};
-% legend
-\matrix[below=4mm of z, column sep=2.5mm, font=\footnotesize, anchor=north] {
-  \node[blk, minimum width=5mm, minimum height=3.5mm] {}; & \node{\rl{ویژگی‌های برداری هم‌وردا}}; &
-  \node[xblk, minimum width=5mm, minimum height=3.5mm] {}; & \node{\rl{تبادل میان قطعه‌ها}}; &
-  \node[outn, minimum width=5mm, minimum height=3.5mm] {}; & \node{\rl{خروجی ناوردا}}; &
-  \node[geo, minimum width=5mm, minimum height=3.5mm] {}; & \node{\rl{بدون پارامتر یادگرفتنی}}; \\
+\node[param, font=\footnotesize\bfseries] at ($(z.east)+(34mm,0)$) {\rl{مجموع $3{,}175{,}905$}};
+\pc{geom}{\rl{بدون پارامتر}}
+%% ------------------------------------------------------------------ legend, read from the right
+\matrix[below=5mm of pose, column sep=1.6mm, row sep=1.5mm, font=\footnotesize, anchor=north,
+        nodes={anchor=center}] {
+  \node[anchor=east]{\rl{تبادل میان قطعه‌ها، فقط عدد ناوردا}}; & \node[xblk, minimum width=5mm, minimum height=3.5mm] {}; &[6mm]
+  \node[anchor=east]{\rl{ویژگی برداری، با قطعه خود می‌چرخد}}; & \node[blk, minimum width=5mm, minimum height=3.5mm] {}; \\
+  \node[anchor=east]{\rl{بدون پارامتر یادگرفتنی}}; & \node[geo, minimum width=5mm, minimum height=3.5mm] {}; &[6mm]
+  \node[anchor=east]{\rl{خروجی ناوردا}}; & \node[outn, minimum width=5mm, minimum height=3.5mm] {}; \\
 };
 \end{tikzpicture}
 \end{document}

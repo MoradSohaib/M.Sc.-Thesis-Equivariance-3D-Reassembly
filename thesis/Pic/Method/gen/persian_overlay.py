@@ -44,8 +44,8 @@ out.append(r"""\documentclass[border=0pt]{standalone}
 \newsavebox\fitbox
 \newcommand{\fitto}[2]{\sbox\fitbox{#2}\ifdim\wd\fitbox>#1\relax\resizebox{#1}{!}{\usebox\fitbox}\else\usebox\fitbox\fi}
 \begin{document}
-\begin{tikzpicture}[x=1pt, y=-1pt]
-\node[anchor=north west, inner sep=0pt] at (0,0) {\includegraphics{Pic/Method/%s_bg.pdf}};""" % name)
+\begin{tikzpicture}[x=1bp, y=-1bp]   %% the recorded positions are in the SVG's units, PostScript points
+\node[anchor=north west, inner sep=0pt, outer sep=0pt] at (0,0) {\includegraphics{Pic/Method/%s_bg.pdf}};""" % name)
 for c in calls:
     s = c["s"]
     fa = FA.get(s)
@@ -72,6 +72,15 @@ for c in calls:
     anchor = {"start": "base west", "middle": "base", "end": "base east"}[c["anchor"]]
     font = rf"\fontsize{{{size:.2f}}}{{{size * 1.15:.2f}}}\selectfont" + (r"\bfseries" if c["weight"] == "bold" else "")
     room = max(c["w"] * 1.06, 6.0)
+    if c["anchor"] == "middle" and "fit_room" in c:   # a centred label in a box: the box's room
+        room = max(room, c["fit_room"])
+    if "xmax" in c:                          # inside a panel: never past its inner margin
+        room = min(room, max(c["xmax"] - c["x"], c["w"]))
+    if "cy" in c:
+        # a circled label: the glyph's box centred on the circle's centre, in the thesis's own Latin font
+        glyph = r"\lr{%s}" % c["s"]
+        out.append(f"\\node[anchor=center, inner sep=0pt, text={colour(c['fill'])}, font={font}] at ({c['x']:.2f},{c['cy']:.2f}) {{{glyph}}};")
+        continue
     out.append(f"\\node[anchor={anchor}, inner sep=0pt, text={colour(c['fill'])}, font={font}] at ({c['x']:.2f},{c['y']:.2f}) {{\\fitto{{{room:.1f}pt}}{{{txt}}}}};")
 out.append(r"\end{tikzpicture}")
 out.append(r"\end{document}")

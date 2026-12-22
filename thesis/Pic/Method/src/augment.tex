@@ -3,8 +3,8 @@
 \newsavebox\fitbox
 \newcommand{\fitto}[2]{\sbox\fitbox{#2}\ifdim\wd\fitbox>#1\relax\resizebox{#1}{!}{\usebox\fitbox}\else\usebox\fitbox\fi}
 \begin{document}
-\begin{tikzpicture}[x=1pt, y=-1pt]
-\node[anchor=north west, inner sep=0pt] at (0,0) {\includegraphics{Pic/Method/augment_bg.pdf}};
+\begin{tikzpicture}[x=1bp, y=-1bp]   % the recorded positions are in the SVG's units, PostScript points
+\node[anchor=north west, inner sep=0pt, outer sep=0pt] at (0,0) {\includegraphics{Pic/Method/augment_bg.pdf}};
 \node[anchor=base, inner sep=0pt, text={rgb,255:red,26;green,26;blue,26}, font=\fontsize{6.84}{7.87}\selectfont\bfseries] at (34.00,8.00) {\fitto{26.6pt}{\rl{ذخیره‌شده}}};
 \node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.31}{6.11}\selectfont] at (34.00,15.60) {\fitto{34.1pt}{\rl{همان شبیه‌سازی}}};
 \node[anchor=base, inner sep=0pt, text={rgb,255:red,102;green,102;blue,102}, font=\fontsize{5.22}{6.00}\selectfont] at (34.00,81.00) {\fitto{69.6pt}{\rl{همه رأس‌های شکست مشترک}}};

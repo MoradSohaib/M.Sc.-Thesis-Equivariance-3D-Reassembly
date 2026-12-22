@@ -2,47 +2,70 @@
 \input{Pic/figpreamble}
 \begin{document}
 \begin{tikzpicture}
-\begin{axis}[
-  width=12.0cm, height=8.4cm, xmode=log,
-  xmin=1e-17, xmax=1e2, x dir=reverse, ymin=-0.7, ymax=14.7,
-  ytick={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14}, yticklabels={{\rl{توجه برداری ساده، دوران قطعه دیگر}},{\rl{توجه برداری ساده، دوران قطعه خود}},{\rl{شبکه معمولی روی مختصات}},{\rl{نرمال‌سازی جداگانه هر مختصه}},{\rl{\lr{ReLU} روی هر مختصه}},{\rl{لایه خطی با بایاس}},{\rl{لایه میان‌قطعه‌ای، دوران قطعه دیگر}},{\rl{لایه میان‌قطعه‌ای، دوران قطعه خود}},{\rl{لایه درون‌قطعه‌ای}},{\rl{خروجی ناوردا (ناوردایی)}},{\rl{دروازه مقیاس}},{\rl{شبکه چندلایه برداری}},{\rl{نرمال‌ساز لایه‌ای برداری}},{\rl{تابع غیرخطی برداری}},{\rl{لایه خطی برداری}}}, yticklabel pos=right, y tick label style={font=\small, anchor=west},
+\begin{axis}[name=ax,
+  width=10.0cm, height=9.6cm, xmode=log,
+  xmin=1e-17, xmax=1e2, x dir=reverse, ymin=-18.00, ymax=0.60,
+  ytick={-1.00,-2.00,-3.00,-4.00,-5.00,-6.00,-7.00,-8.00,-9.00,-11.60,-12.60,-13.60,-14.60,-15.60,-16.60}, yticklabels={{\rl{لایه خطی برداری}},{\rl{تابع غیرخطی برداری}},{\rl{نرمال‌ساز لایه‌ای برداری}},{\rl{شبکه چندلایه برداری}},{\rl{دروازه مقیاس}},{\rl{خروجی ناوردا$^{\ast}$}},{\rl{لایه درون‌قطعه‌ای}},{\rl{لایه میان‌قطعه‌ای، دوران خود قطعه}},{\rl{لایه میان‌قطعه‌ای، دوران قطعه دیگر$^{\ast}$}},{\rl{لایه خطی با بایاس}},{\rl{\lr{ReLU} روی هر مختصه}},{\rl{نرمال‌سازی جداگانه هر مختصه}},{\rl{شبکه معمولی روی مختصات}},{\rl{توجه برداری معمولی، دوران خود قطعه}},{\rl{توجه برداری معمولی، دوران قطعه دیگر$^{\ast}$}}}, yticklabel pos=right, y tick label style={font=\small, anchor=west},
   xtick={1e-17,1e-14,1e-11,1e-8,1e-5,1e-2,1e1}, x tick label style={font=\footnotesize},
-  xlabel={\rl{بیشترین خطا، $\max\bigl|f(\mathbf{X}\mathbf{R}^\top)-f(\mathbf{X})\mathbf{R}^\top\bigr|$}},
+  xlabel={\rl{بیشترین خطا، مقیاس لگاریتمی}},
   xlabel style={font=\small}, axis x line*=bottom, axis y line*=right, axis line style={black!50}, tick style={black!50},
   enlarge y limits=false, clip=false,
 ]
-\fill[badred] (axis cs:1e-17,-0.32) rectangle (axis cs:4.1,0.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.255,0) {$4.1\times10^{0}$};
-\fill[badred] (axis cs:1e-17,0.6799999999999999) rectangle (axis cs:3.3,1.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:1.815,1) {$3.3\times10^{0}$};
-\fill[badred] (axis cs:1e-17,1.68) rectangle (axis cs:1.3,2.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:0.7150000000000001,2) {$1.3\times10^{0}$};
-\fill[badred] (axis cs:1e-17,2.68) rectangle (axis cs:0.07,3.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:0.038500000000000006,3) {$7.0\times10^{-2}$};
-\fill[badred] (axis cs:1e-17,3.68) rectangle (axis cs:1.9,4.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:1.045,4) {$1.9\times10^{0}$};
-\fill[badred] (axis cs:1e-17,4.68) rectangle (axis cs:4.3,5.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.365,5) {$4.3\times10^{0}$};
-\fill[eqblue] (axis cs:1e-17,5.68) rectangle (axis cs:8.9e-16,6.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:4.895000000000001e-16,6) {$8.9\times10^{-16}$};
-\fill[eqblue] (axis cs:1e-17,6.68) rectangle (axis cs:8.9e-16,7.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:4.895000000000001e-16,7) {$8.9\times10^{-16}$};
-\fill[eqblue] (axis cs:1e-17,7.68) rectangle (axis cs:5.2e-15,8.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.8600000000000003e-15,8) {$5.2\times10^{-15}$};
-\fill[eqblue] (axis cs:1e-17,8.68) rectangle (axis cs:3.6e-15,9.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:1.9800000000000002e-15,9) {$3.6\times10^{-15}$};
-\fill[eqblue] (axis cs:1e-17,9.68) rectangle (axis cs:6.7e-16,10.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:3.6850000000000007e-16,10) {$6.7\times10^{-16}$};
-\fill[eqblue] (axis cs:1e-17,10.68) rectangle (axis cs:7.6e-16,11.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:4.1800000000000004e-16,11) {$7.6\times10^{-16}$};
-\fill[eqblue] (axis cs:1e-17,11.68) rectangle (axis cs:4.4e-16,12.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.4200000000000004e-16,12) {$4.4\times10^{-16}$};
-\fill[eqblue] (axis cs:1e-17,12.68) rectangle (axis cs:1.8e-15,13.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:9.900000000000001e-16,13) {$1.8\times10^{-15}$};
-\fill[eqblue] (axis cs:1e-17,13.68) rectangle (axis cs:6.7e-16,14.32);
-\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:3.6850000000000007e-16,14) {$6.7\times10^{-16}$};
-\draw[black!55, dash pattern=on 2pt off 2pt, line width=0.6pt] (axis cs:1e-10,-0.7) -- (axis cs:1e-10,14.7);
-\node[font=\scriptsize, text=black!65, anchor=south west, align=left] at (axis cs:1e-10,14.7) {\rl{آستانه آزمون‌ها، $10^{-10}$}};
+\fill[eqblue] (axis cs:1e-17,-1.32) rectangle (axis cs:6.7e-16,-0.68);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:3.6850000000000007e-16,-1.00) {$6.7\times10^{-16}$};
+\fill[eqblue] (axis cs:1e-17,-2.32) rectangle (axis cs:1.8e-15,-1.68);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:9.900000000000001e-16,-2.00) {$1.8\times10^{-15}$};
+\fill[eqblue] (axis cs:1e-17,-3.32) rectangle (axis cs:4.4e-16,-2.68);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.4200000000000004e-16,-3.00) {$4.4\times10^{-16}$};
+\fill[eqblue] (axis cs:1e-17,-4.32) rectangle (axis cs:7.6e-16,-3.68);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:4.1800000000000004e-16,-4.00) {$7.6\times10^{-16}$};
+\fill[eqblue] (axis cs:1e-17,-5.32) rectangle (axis cs:6.7e-16,-4.68);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:3.6850000000000007e-16,-5.00) {$6.7\times10^{-16}$};
+\fill[eqblue] (axis cs:1e-17,-6.32) rectangle (axis cs:3.6e-15,-5.68);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:1.9800000000000002e-15,-6.00) {$3.6\times10^{-15}$};
+\fill[eqblue] (axis cs:1e-17,-7.32) rectangle (axis cs:5.2e-15,-6.68);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.8600000000000003e-15,-7.00) {$5.2\times10^{-15}$};
+\fill[eqblue] (axis cs:1e-17,-8.32) rectangle (axis cs:8.9e-16,-7.68);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:4.895000000000001e-16,-8.00) {$8.9\times10^{-16}$};
+\fill[eqblue] (axis cs:1e-17,-9.32) rectangle (axis cs:8.9e-16,-8.68);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:4.895000000000001e-16,-9.00) {$8.9\times10^{-16}$};
+\fill[badred] (axis cs:1e-17,-11.92) rectangle (axis cs:4.3,-11.28);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.365,-11.60) {$4.3\times10^{0}$};
+\fill[badred] (axis cs:1e-17,-12.92) rectangle (axis cs:1.9,-12.28);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:1.045,-12.60) {$1.9\times10^{0}$};
+\fill[badred] (axis cs:1e-17,-13.92) rectangle (axis cs:0.07,-13.28);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:0.038500000000000006,-13.60) {$7.0\times10^{-2}$};
+\fill[badred] (axis cs:1e-17,-14.92) rectangle (axis cs:1.3,-14.28);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:0.7150000000000001,-14.60) {$1.3\times10^{0}$};
+\fill[badred] (axis cs:1e-17,-15.92) rectangle (axis cs:3.3,-15.28);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:1.815,-15.60) {$3.3\times10^{0}$};
+\fill[badred] (axis cs:1e-17,-16.92) rectangle (axis cs:4.1,-16.28);
+\node[font=\scriptsize, anchor=east, text=black!75] at (axis cs:2.255,-16.60) {$4.1\times10^{0}$};
+\node[font=\small\bfseries, text=eqblue!80!black, anchor=west] at (axis cs:1e-17,0.00) {\rl{بلوک‌های شبکه پیشنهادی}};
+\node[font=\small\bfseries, text=badred!80!black, anchor=west] at (axis cs:1e-17,-10.60) {\rl{ساختارهای معمولی، برای مقایسه}};
+\draw[black!55, dash pattern=on 2pt off 2pt, line width=0.6pt] (axis cs:1e-10,-17.10) -- (axis cs:1e-10,-0.50);
+\node[font=\scriptsize, text=black!65, anchor=south] at (axis cs:1e-10,-0.50) {\rl{آستانه آزمون‌های خودکار، $10^{-10}$}};
+\node[font=\footnotesize, text=eqblue!80!black, align=center] at (axis cs:1e-4,-5.00) {\rl{خطا در حد گرد کردن}\\ \rl{عددهای ۶۴ بیتی، پس این بلوک‌ها}\\ \rl{دقیقاً هم‌وردا هستند}};
 \end{axis}
+\begin{scope}[shift={($(ax.north)+(0.9cm,1.95cm)$)}, every node/.style={font=\small},
+  lab/.style={font=\scriptsize, text=black!65, above, inner sep=1.5pt},
+  ar/.style={-{Stealth[length=2mm]}, line width=0.7pt, black!70}]
+\node (x1) at (-3.9,0.55) {$\mathbf{X}$};
+\node (r1) at (-1.5,0.55) {$\mathbf{X}\mathbf{R}^{\top}$};
+\node (f1) at (1.2,0.55) {$f(\mathbf{X}\mathbf{R}^{\top})$};
+\node (x2) at (-3.9,-0.55) {$\mathbf{X}$};
+\node (r2) at (-1.5,-0.55) {$f(\mathbf{X})$};
+\node (f2) at (1.2,-0.55) {$f(\mathbf{X})\,\mathbf{R}^{\top}$};
+\draw[ar] (x1) -- node[lab] {\rl{دوران}} (r1);
+\draw[ar] (r1) -- node[lab] {\rl{بلوک}} (f1);
+\draw[ar] (x2) -- node[lab] {\rl{بلوک}} (r2);
+\draw[ar] (r2) -- node[lab] {\rl{دوران}} (f2);
+\draw[{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}, badred, line width=0.6pt] ($(f1.south)+(0.3,0)$) -- ($(f2.north)+(0.3,0)$);
+\node[anchor=west, font=\footnotesize, text=black!75, align=right] at (2.3,0)
+  {\rl{خطا، بیشترین اختلاف این دو}\\ \rl{با ورودی و دوران تصادفی}};
+\node[font=\small\bfseries, text=black!75] at (-1.35,1.35) {\rl{آزمون هم‌وردایی، دو مسیر از ورودی تا خروجی}};
+\node[font=\footnotesize, text=black!70] at (-1.35,-1.35)
+  {\rl{$^{\ast}$ خروجی نباید تغییر کند، پس با $f(\mathbf{X})$ بدون دوران مقایسه می‌شود.}};
+\end{scope}
 \end{tikzpicture}
 \end{document}

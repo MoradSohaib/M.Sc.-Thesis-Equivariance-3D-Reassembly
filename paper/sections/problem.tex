@@ -58,9 +58,12 @@ where $\mathbf{x}^\star_v$ is the position of $v$ in the assembled object. The
 goal is to find, for every fragment, a rigid motion
 $T_f=(\mathbf{R}_f,\mathbf{t}_f)\in\mathrm{SE}(3)$, with
 $T_f(\mathbf{x})=\mathbf{R}_f\mathbf{x}+\mathbf{t}_f$, that puts the fragments
-back together. These motions are defined only up to one rigid motion of the
-whole object. We remove this freedom by keeping the largest fragment $a$
-fixed, $T_a=(\mathbf{I},\mathbf{0})$, and estimating every other pose relative
+back together. This answer is not unique. Moving or rotating the whole
+assembled object gives an assembly that is just as correct, so the shapes of
+the fragments determine only where the fragments sit relative to one another,
+not where the object sits in space. To obtain a single answer, we keep the
+largest fragment $a$ where it is in the input, $T_a=(\mathbf{I},\mathbf{0})$,
+and place every other fragment relative
 to it~\cite{li2025garf,wang2025puzzlefusionpp}. Here the size of fragment $f$
 is its radius $r_f$, the largest distance of a vertex from its centroid. We
 centre each fragment on its own centroid and divide the coordinates of all
@@ -88,10 +91,19 @@ descriptors of likely break vertices and registering the fragments
 (Sec.~\ref{sec:method}).
 
 \subhead{Symmetries}
-Descriptors are compared between fragments that are still in their unknown
-input poses, so they are only useful if they do not depend on these poses.
-Centring each fragment removes its translation. For rotations, we build the
-following property into the network. Let $\mathbf{A}\in\mathrm{SO}(3)$ be any
+The network sees every fragment in its input pose, which is random and says
+nothing about the assembled object. Matching vertices are found by comparing
+their descriptors, before the correct poses are known. If the descriptor of a
+vertex changed when its fragment moved or turned, the descriptors of two
+matching vertices would agree only if their fragments were already in the
+correct poses, which are exactly what is sought. The descriptors must
+therefore not depend on the input poses, neither on the pose of their own
+fragment nor on those of the others. A pose is a translation and a rotation,
+and we remove the two separately. Translation is simple. Each fragment is
+centred on its own centroid before it enters the network, so no input
+translation reaches the network. Rotation has no such simple fix, since a
+fragment has no standard orientation to which all fragments could reliably be
+turned. We therefore build the following property into the network. Let $\mathbf{A}\in\mathrm{SO}(3)$ be any
 rotation applied to the input of one fragment $f$, so that all of its vertex
 and edge features are rotated by $\mathbf{A}$. Then every vector
 $\mathbf{h}_f\in\mathbb{R}^3$ that the network computes for $f$ rotates by the
@@ -107,7 +119,13 @@ unchanged,
   \label{eq:symmetry}
 \end{equation}
 where $\mathcal{X}_f$ denotes the vertex and edge features of fragment $f$.
-This is the condition of Wu et~al.~\cite{wu2023leveraging}. The descriptors
-and break probabilities are computed from lengths and inner products of these
-vectors, so they do not change at all, whatever the rotations of the
-fragments.
+The first line says that the vector features of a fragment turn with that
+fragment, and the second that turning one fragment leaves the features of the
+others unchanged. The second line is needed because the fragments exchange
+information in the cross layers (Sec.~\ref{sec:cross}), through which the
+random rotation of one fragment would otherwise reach the descriptors of the
+others. This is the condition of Wu et~al.~\cite{wu2023leveraging}. Finally,
+the descriptors and break probabilities are computed only from lengths and
+inner products of these vectors, which rotations preserve. They therefore do
+not change at all, whatever the rotations of the fragments, and matching
+vertices can be compared in any pose.
