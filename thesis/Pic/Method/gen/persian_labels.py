@@ -14,7 +14,7 @@ FA = {
 'embedding': 'لایه ورودی',
 '6× intra': '۶ درون‌قطعه‌ای',
 'break head': 'سر شکست',
-'context': 'Fragment Context',
+'context': 'زمینه قطعه',
 '3× cross, intra': '۳ × میان، درون',
 'readout': 'خروجی',
 'geometry': 'هندسه',

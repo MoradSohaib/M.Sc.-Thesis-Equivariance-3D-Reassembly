@@ -37,7 +37,7 @@
 \end{scope}
 \node[blk, below=5mm of intra6] (head)
   {\two{سر شکست}{$p_v=\mathrm{sigmoid}\bigl(\mathrm{MLP}_s(\mathrm{inv}_4(\mathbf{X}_v))\bigr)$}};
-\node[blk, below=5mm of head] (ctx) {\two{لایه \lr{Fragment Context}}{میانگین ویژگی‌های قطعه به هر رأس آن داده می‌شود}};
+\node[blk, below=5mm of head] (ctx) {\two{لایه زمینه قطعه}{میانگین ویژگی‌های قطعه به هر رأس آن داده می‌شود}};
 \node[xblk, below=11mm of ctx] (x) {\two{لایه میان‌قطعه‌ای، فقط روی توکن‌ها}{فقط عددهای ناوردا از قطعه‌ای به قطعه دیگر می‌روند}};
 \node[blk, below=5mm of x] (i) {\two{لایه درون‌قطعه‌ای}{تغییر توکن‌ها را در مش پخش می‌کند}};
 \node[draw=black!45, dashed, rounded corners=4pt, inner xsep=3.5mm, inner ysep=3mm, line width=0.6pt,
