@@ -30,8 +30,8 @@
 %   384, inside the same three-to-five-day range, but on one GPU instead of
 %   four (about 3-5x fewer GPU-hours than SE(n)-FM and GARF).
 % "Close to the accuracy of much larger models" (epoch 384, part accuracy): held-out everyday, 2-20 pieces,
-%   96.8 on the stored meshes vs SARe 96.75, GARF 93.22 (SARe's run) and GARF-mini 92.77, but 78.5 with every
-%   piece remeshed on its own (600-assembly sample), as the stored meshes share break vertices; Fractura
+%   96.8 on the stored meshes vs SARe 96.75, GARF 93.22 (SARe's run) and GARF-mini 92.77, but 77.3 with every
+%   piece remeshed on its own (all 5,946 assemblies), as the stored meshes share break vertices; Fractura
 %   simulated bones 83.1 vs GARF 83.41. Not claimed for artifacts (85.4 on 2-20 vs GARF-mini 89.42) or scans.
 % "Memory-efficient": the cross layer builds one matrix per query token, not
 %   per pair, and recomputes its pair gathers (1,109 -> 86 bytes per pair);

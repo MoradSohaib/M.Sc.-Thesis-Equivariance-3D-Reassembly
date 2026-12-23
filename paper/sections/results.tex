@@ -6,7 +6,8 @@
 % Our numbers (the reported checkpoint, epoch 384): Breaking Bad from the full GPU evaluations of notebook 3
 % (thesis/Pic/Results/data/bb_eval_epoch384.csv: PA, RMSE(T), CD, Euler RMSE = GARF's RMSE(R), per category,
 % head precision/recall, true breaks, the untrained network, cosine, global, collision, cut-offs); the scans, the
-% pieces sample, the missing/extraneous test and the 600-assembly variants from the CPU campaign
+% pieces sample, the missing/extraneous test, the input changes and seeds on all 5,946 assemblies and the
+% 600-assembly sample of the volume-constrained variant from the CPU campaign
 % (paper/tools/campaign400; campaign_summary.csv, campaign_scenes.csv); model_v3's 0.419 on stored scenes from the
 % dossier. Published numbers: GARF supp. Table III
 % (vanilla Breaking Bad; Jigsaw, PF++, GARF-mini trained on everyday; artifact
@@ -106,8 +107,8 @@ Two caveats apply. Stored Breaking Bad objects share their vertices across
 each break, and a mesh-based matcher can use this. Methods that sample a point
 cloud per fragment do not have this advantage, and its effect is large. With
 every held-out piece remeshed on its own, so that the two sides of a break lie
-on one surface but share no vertices, part accuracy on a sample of 600
-assemblies of 2--20 pieces falls from 97.0\% to 78.5\%
+on one surface but share no vertices, part accuracy on all assemblies of
+2--20 pieces falls from 96.8\% to 77.3\%
 (Sec.~\ref{sec:bbextra}). Table~\ref{tab:bb} should be read with this in mind.
 Our training keeps 48
 stored objects per step (Sec.~\ref{sec:sim2real}), and an earlier run of ours
@@ -233,11 +234,11 @@ reports on its own sample.
 \subsection{Evaluation choices and stability}\label{sec:bbextra}
 Table~\ref{tab:bbextra} tests how much the result depends on the choices of the
 geometric stage and on changes to the input, on Breaking Bad's held-out
-everyday objects. The tests of the first block ran on all 5,946 scored
-assemblies of 2--20 pieces. Those of the second block ran on a sample of 600
-of them, spread evenly, and the default is repeated on the same sample. So
-that no setting is chosen on test data, every other result of this paper uses
-the default.
+everyday objects. The tests of the first two blocks ran on all 5,946 scored
+assemblies of 2--20 pieces, so each is compared with the default on the same
+assemblies. The third block shows the volume-constrained variant on an evenly
+spread sample of 600 assemblies. So that no setting is chosen on test data,
+every other result of this paper uses the default.
 
 \begin{table}[t]
   \centering\scriptsize
@@ -262,17 +263,15 @@ the default.
     Untrained network & 5,946 & 1.7 & 83.64 & 24.91 & 20.18 & 0.156 / 0.344 \\
     Untrained, true breaks & 5,946 & 14.1 & 82.15 & 16.35 & 16.11 &  \\
     \midrule
-    \multicolumn{7}{@{}l}{\emph{A sample of 600 assemblies}} \\
-    Default & 599 & 97.0 & 5.30 & 0.70 & 0.14 & 0.975 / 0.994 \\
-    True breaks & 599 & 97.8 & 4.79 & 0.50 & 0.08 &  \\
-    Pieces remeshed & 599 & 78.5 & 21.95 & 5.05 & 4.21 & 0.670 / 0.679 \\
-    Pieces remeshed, true breaks & 599 & 80.8 & 22.32 & 4.08 & 3.93 &  \\
-    Remeshed, opened, jittered & 599 & 77.1 & 23.58 & 5.61 & 4.89 & 0.709 / 0.873 \\
-    Remeshed, opened, jittered, true breaks & 599 & 79.5 & 23.35 & 4.38 & 4.40 &  \\
-    Noise 0.01 & 599 & 87.3 & 16.74 & 2.75 & 1.18 & 0.980 / 0.989 \\
-    Half the break vertices dropped & 599 & 94.9 & 9.21 & 1.16 & 0.33 & 0.975 / 0.994 \\
-    Seed 1 & 599 & 97.0 & 5.48 & 0.70 & 0.15 & 0.975 / 0.994 \\
-    Seed 2 & 599 & 97.1 & 5.37 & 0.71 & 0.15 & 0.976 / 0.994 \\
+    \multicolumn{7}{@{}l}{\emph{Changes to the input and seeds, all 5,946 assemblies}} \\
+    Pieces remeshed & 5,946 & 77.3 & 23.53 & 5.31 & 5.20 & 0.676 / 0.675 \\
+    Pieces remeshed, true breaks & 5,946 & 79.8 & 23.59 & 4.23 & 4.78 &  \\
+    Remeshed, opened, jittered & 5,946 & 76.5 & 24.58 & 5.55 & 5.54 & 0.716 / 0.875 \\
+    Remeshed, opened, jittered, true breaks & 5,946 & 78.9 & 24.32 & 4.47 & 5.06 &  \\
+    Noise 0.01 & 5,946 & 87.7 & 16.34 & 2.69 & 1.32 & 0.980 / 0.989 \\
+    Half the break vertices dropped & 5,946 & 95.2 & 8.87 & 1.15 & 0.35 & 0.975 / 0.994 \\
+    Seed 1 & 5,946 & 96.8 & 5.36 & 0.75 & 0.17 & 0.975 / 0.994 \\
+    Seed 2 & 5,946 & 96.7 & 5.31 & 0.77 & 0.15 & 0.975 / 0.994 \\
     \midrule
     \multicolumn{7}{@{}l}{\emph{Volume-constrained variant, a sample of 600 assemblies}} \\
     Default & 600 & 99.1 & 1.45 & 0.21 & 0.04 & 0.943 / 0.977 \\
@@ -302,21 +301,22 @@ reaches 0.995 and its recall falls to 0.983. Part accuracy stays between
 
 The second block changes the input. Remeshing every piece on its own, with
 an edge drawn between 0.012 and 0.018, leaves the two sides of each break on
-one surface but without shared vertices. Part accuracy then falls from 97.0\%
-to 78.5\%, and the break head's recall from 0.994 to 0.68. True breaks reach
-only 80.8\%. Opening the breaks
+one surface but without shared vertices. Part accuracy then falls from 96.8\%
+to 77.3\%, and the break head's recall from 0.994 to 0.675. True breaks reach
+only 79.8\%. Opening the breaks
 by up to 0.003 and jittering their vertices by 0.0005 as well, the kind of
 change part of the training data sees (Sec.~\ref{sec:sim2real}) and the model
-was selected on, gives 77.1\%, and 79.5\% with true breaks, so most of the drop
+was selected on, gives 76.5\%, and 78.9\% with true breaks, so most of the drop
 comes from the descriptors rather than the break head. Gaussian noise of 1\% of
 the largest piece's radius on every vertex separates the two sides of every
-break and lowers part accuracy to 87.3\%, while the break head's precision and
+break and lowers part accuracy to 87.7\%, while the break head's precision and
 recall stay nearly unchanged. Leaving half of the break vertices out of the
-matching at random costs only two points (94.9\%), so the matches are highly
+matching at random costs under two points (95.2\%), so the matches are highly
 redundant. The seed sets every piece's input rotation and the RANSAC draws.
-With two other seeds part accuracy is 97.0\% and 97.1\%, against 97.0\% with
-the default, and two runs on the same assemblies differ by at most 0.1 points
-on average.
+With two other seeds part accuracy is 96.8\% and 96.7\%, against 96.8\% with
+the default. On average each seed differs from the default by at most 0.1
+points. Each changes the result of about 200 of the 5,946 assemblies, about as
+many for the better as for the worse.
 
 
 Table~\ref{tab:scanextra} repeats these choices on every assembly of the four

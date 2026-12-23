@@ -91,13 +91,13 @@ for variant, labels, label in NAMES:
         head = f"& ${float(r['head_precision']):.3f}$ / ${float(r['head_recall']):.3f}$ " if labels == "predicted" else "& "
         print(metrics_row(label, r["scenes"], float(r["PA"]), float(r["RMSE_R_euler_deg"]), float(r["RMSE_T"]),
                           float(r["CD"]), head))
-print("%% tab:bbextra, 600-combination sample (CPU)")
-CPU = [("s600", "predicted", "پیش‌فرض"), ("s600", "true", "شکست واقعی"),
-       ("remeshedclean-s600", "predicted", "بازمش‌بندی هر قطعه"), ("remeshedclean-s600", "true", "بازمش‌بندی هر قطعه، شکست واقعی"),
-       ("remeshed-s600", "predicted", "بازمش‌بندی، باز کردن و لرزش"), ("remeshed-s600", "true", "بازمش‌بندی، باز کردن و لرزش، شکست واقعی"),
-       ("jitter0.01-s600", "predicted", "نویز $0.01$"), ("drop0.5-s600", "predicted", "حذف نیمی از رأس‌های شکست"),
-       ("seed1-s600", "predicted", "بذر ۱"), ("seed2-s600", "predicted", "بذر ۲")]
-base = scenes("breaking_bad", "everyday_val", "2-20", "predicted", "s600")
+print("%% tab:bbextra, the input changes and the seeds on every combination (CPU)")
+CPU = [("remeshedclean", "predicted", "بازمش‌بندی هر قطعه"), ("remeshedclean", "true", "بازمش‌بندی هر قطعه، شکست واقعی"),
+       ("remeshed", "predicted", "بازمش‌بندی، باز کردن و لرزش"), ("remeshed", "true", "بازمش‌بندی، باز کردن و لرزش، شکست واقعی"),
+       ("jitter0.01", "predicted", "نویز $0.01$"), ("drop0.5", "predicted", "حذف نیمی از رأس‌های شکست"),
+       ("seed1", "predicted", "بذر ۱"), ("seed2", "predicted", "بذر ۲")]
+# each test against the default of the same label setting, on the same combinations (the CPU's full evaluation)
+base = {labels: scenes("breaking_bad", "everyday_val", "2-20", labels, "default") for labels in ("predicted", "true")}
 for variant, labels, label in CPU:
     r = summary("breaking_bad", "everyday_val", "2-20", labels, variant)
     if not r:
@@ -108,10 +108,13 @@ for variant, labels, label in CPU:
         extra = f"& ${float(r['head_precision']):.3f}$ / ${float(r['head_recall']):.3f}$ "
     print(metrics_row(label, r["scenes"], float(r["PA"]), float(r["RE"]), float(r["TE"]), float(r["CD"]), extra))
     mine = scenes("breaking_bad", "everyday_val", "2-20", labels, variant)
-    common = sorted(set(mine) & set(base))
-    if variant != "s600" and common:
-        d = mean_se([float(mine[k]["PA"]) - float(base[k]["PA"]) for k in common])
-        print(f"%%     paired against the default on {len(common)} combinations: {100 * d[0]:+.1f} +- {100 * d[1]:.1f}")
+    common = sorted(set(mine) & set(base[labels]))
+    if common:
+        d = mean_se([float(mine[k]["PA"]) - float(base[labels][k]["PA"]) for k in common])
+        worse = sum(float(mine[k]["PA"]) < float(base[labels][k]["PA"]) - 1e-9 for k in common)
+        better = sum(float(mine[k]["PA"]) > float(base[labels][k]["PA"]) + 1e-9 for k in common)
+        print(f"%%     paired against the {labels} default on {len(common)} combinations: {100 * d[0]:+.1f} +- "
+              f"{100 * d[1]:.1f} (better {better}, worse {worse})")
 print("%% tab:bbextra, the volume-constrained held-out objects (CPU)")
 for group, labels, label in (("2-20", "predicted", "۲ تا ۲۰ قطعه"), ("2-20", "true", "۲ تا ۲۰ قطعه، شکست واقعی"),
                              ("21+", "predicted", "۲۱ قطعه و بیشتر"), ("21+", "true", "۲۱ قطعه و بیشتر، شکست واقعی")):
