@@ -7,7 +7,7 @@
 % (thesis/Pic/Results/data/bb_eval_epoch384.csv: PA, RMSE(T), CD, Euler RMSE = GARF's RMSE(R), per category,
 % head precision/recall, true breaks, the untrained network, cosine, global, collision, cut-offs); the scans, the
 % pieces sample, the missing/extraneous test, the input changes and seeds on all 5,946 assemblies and the
-% 600-assembly sample of the volume-constrained variant from the CPU campaign
+% volume-constrained variant's 6,222 held-out everyday assemblies of 2-20 pieces from the CPU campaign
 % (paper/tools/campaign400; campaign_summary.csv, campaign_scenes.csv); model_v3's 0.419 on stored scenes from the
 % dossier. Published numbers: GARF supp. Table III
 % (vanilla Breaking Bad; Jigsaw, PF++, GARF-mini trained on everyday; artifact
@@ -117,8 +117,8 @@ Remeshed and perturbed, the held-out objects stay harder: at epoch 384, 43\%
 of their fragments were within 5$^\circ$ during validation. Second, $\mathrm{SE}(n)$-invariant flow
 matching reports 95.91\% (everyday) and 95.72\% (artifact) on the
 volume-constrained variant~\cite{heck2026senflow}, a different set of fracture
-patterns, so it is not listed. On a sample of 600 held-out everyday assemblies
-of 2--20 pieces of this variant, \method{} reaches 99.1\%, and 99.9\% given
+patterns, so it is not listed. On all 6,222 held-out everyday assemblies of
+2--20 pieces of this variant, \method{} reaches 99.1\%, and 99.9\% given
 the true breaks. On all its artifact assemblies of 2--20 pieces, which training
 never sees, it reaches 89.2\% and 99.6\%.
 
@@ -236,8 +236,8 @@ Table~\ref{tab:bbextra} tests how much the result depends on the choices of the
 geometric stage and on changes to the input, on Breaking Bad's held-out
 everyday objects. The tests of the first two blocks ran on all 5,946 scored
 assemblies of 2--20 pieces, so each is compared with the default on the same
-assemblies. The third block shows the volume-constrained variant on an evenly
-spread sample of 600 assemblies. So that no setting is chosen on test data,
+assemblies. The third block shows the volume-constrained variant on all 6,222
+of its held-out assemblies of 2--20 pieces. So that no setting is chosen on test data,
 every other result of this paper uses the default.
 
 \begin{table}[t]
@@ -273,9 +273,9 @@ every other result of this paper uses the default.
     Seed 1 & 5,946 & 96.8 & 5.36 & 0.75 & 0.17 & 0.975 / 0.994 \\
     Seed 2 & 5,946 & 96.7 & 5.31 & 0.77 & 0.15 & 0.975 / 0.994 \\
     \midrule
-    \multicolumn{7}{@{}l}{\emph{Volume-constrained variant, a sample of 600 assemblies}} \\
-    Default & 600 & 99.1 & 1.45 & 0.21 & 0.04 & 0.943 / 0.977 \\
-    True breaks & 600 & 99.9 & 0.63 & 0.05 & 0.00 &  \\
+    \multicolumn{7}{@{}l}{\emph{Volume-constrained variant, all 6,222 assemblies}} \\
+    Default & 6,222 & 99.1 & 1.54 & 0.20 & 0.03 & 0.943 / 0.977 \\
+    True breaks & 6,222 & 99.9 & 0.53 & 0.06 & 0.01 &  \\
     \bottomrule
   \end{tabular}
 \end{table}

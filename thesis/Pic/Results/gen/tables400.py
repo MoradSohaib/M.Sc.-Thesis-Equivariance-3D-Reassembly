@@ -119,7 +119,7 @@ print("%% tab:bbextra, the volume-constrained held-out objects (CPU)")
 for group, labels, label in (("2-20", "predicted", "۲ تا ۲۰ قطعه"), ("2-20", "true", "۲ تا ۲۰ قطعه، شکست واقعی"),
                              ("21+", "predicted", "۲۱ قطعه و بیشتر"), ("21+", "true", "۲۱ قطعه و بیشتر، شکست واقعی")):
     r = next((x for x in S if x["dataset"] == "breaking_bad" and x["set"] == "vc_everyday_val" and x["group"] == group
-              and x["labels"] == labels), None)
+              and x["labels"] == labels and x["variant"] == "default"), None)      # the full set, not the sample
     if not r:
         print(f"%%   vc {group} {labels}: not yet")
         continue
