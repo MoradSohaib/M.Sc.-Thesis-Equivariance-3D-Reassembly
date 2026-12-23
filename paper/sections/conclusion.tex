@@ -1,6 +1,5 @@
 % Conclusion: summary, limitations, future work. Sources: dossier Secs. 16-18
-% (limitations; future work in expected order of effect; the ablations still
-% missing). The collision-free direction follows the author's suggestion:
+% (limitations; future work in expected order of effect). The collision-free direction follows the author's suggestion:
 % current methods check neither the final configuration nor the path for
 % interpenetration; dynamic optimal transport (Benamou-Brenier) gives
 % least-energy flows whose particle paths do not cross for the quadratic cost
@@ -19,7 +18,7 @@ everyday objects, on a single GPU, the same model reassembles held-out and
 unseen Breaking Bad objects and simulated bone fractures close to the accuracy
 of much larger models, at much lower training cost. This comparison is on
 stored meshes whose two sides of a break share vertices. With every held-out
-piece remeshed on its own, part accuracy falls to about 79\%. On
+piece remeshed on its own, part accuracy falls to about 77\%. On
 Fantastic Breaks it is less accurate, but reaches 94.0\% given the true break.
 On independently scanned fractures its accuracy falls to 30--40\%. Our analysis
 shows that this drop lies in the data: the descriptors match whenever the two sides of a break are the same
@@ -32,8 +31,7 @@ a large advantage: remeshing every held-out piece on its own lowers part
 accuracy from 96.8\% to 77.3\%. Our Breaking Bad sets also pool every number of
 pieces. All results come from
 one training run, and we did not ablate the cross-fragment layers, the
-consistency term or equivariance itself, for which the same network with plain
-layers and rotation augmentation would be the cleanest test. The real test
+consistency term or equivariance itself. The real test
 sets are small, and Fractura's assembled poses carry registration errors.
 Finally, \method{} returns a single assembly without uncertainty, and our test
 with missing and extraneous fragments covers a sample of simulated objects

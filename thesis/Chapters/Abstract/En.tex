@@ -6,7 +6,7 @@
 cultural-heritage restoration to orthopaedic surgery. Optimisation-based pipelines need no training but depend
 on clean breaks or on strong shape priors such as axial symmetry. Current learning-based methods are large
 generative models that learn rotation robustness from augmented data and take several high-end GPUs and days
-to train. This thesis proposes RIVET, a lightweight framework that trains on a single GPU. It builds rotation
+to train. This thesis aims to reduce that cost and proposes RIVET, a lightweight framework that trains on a single GPU. It builds rotation
 equivariance into the network, learns only what is needed for matching, and leaves the poses to classical
 geometry. On each fragment's mesh, an exactly SO(3)-equivariant Vector-Neuron graph attention network computes
 vertex descriptors that do not change when the fragment rotates, trained contrastively to agree across a

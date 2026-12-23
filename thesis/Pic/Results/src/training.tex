@@ -12,15 +12,15 @@
 \nextgroupplot[title={\rl{خطای دوران اعتبارسنجی (درجه)}}, ymin=0, ymax=145, legend style={at={(0.99,0.83)}, anchor=north east}]
 \addplot[badred] table[x expr=\thisrow{epoch}+1, y=geo_mean]{\T}; \addlegendentry{\rl{میانگین}}
 \addplot[eqblue] table[x expr=\thisrow{epoch}+1, y=geo_median]{\T}; \addlegendentry{\rl{میانه}}
-\addplot[outgreen] table[x expr=\thisrow{epoch}+1, y=euler]{\T}; \addlegendentry{\rl{خطای اویلر}}
+\addplot[outgreen] table[x expr=\thisrow{epoch}+1, y=euler]{\T}; \addlegendentry{\rl{خطای اویلر (\lr{RE})}}
 \draw[black!50, dashed, line width=0.6pt] (axis cs:0,126.5) -- (axis cs:405,126.5);
 \node[font=\scriptsize, text=black!60, anchor=south east, inner sep=1pt] at (axis cs:403,128) {$126.5^\circ$};
 \draw[black!35, densely dotted, line width=0.7pt] (axis cs:300,0) -- (axis cs:300,122);
 \nextgroupplot[title={\rl{سهم قطعه‌های اعتبارسنجی}}, ymin=0, ymax=1.38, ytick={0,0.2,0.4,0.6}, legend style={at={(0.99,0.995)}, anchor=north east, row sep=-2pt}]
-\addplot[black!45] table[x expr=\thisrow{epoch}+1, y=reached]{\T}; \addlegendentry{\rl{رسیده به زنجیر دوران}}
-\addplot[badred] table[x expr=\thisrow{epoch}+1, y=acc30]{\T}; \addlegendentry{\rl{خطای کمتر از $30^\circ$}}
-\addplot[outgreen] table[x expr=\thisrow{epoch}+1, y=acc10]{\T}; \addlegendentry{\rl{خطای کمتر از $10^\circ$}}
-\addplot[eqblue] table[x expr=\thisrow{epoch}+1, y=acc5]{\T}; \addlegendentry{\rl{خطای کمتر از $5^\circ$}}
+\addplot[black!45] table[x expr=\thisrow{epoch}+1, y=reached]{\T}; \addlegendentry{\rl{دوران محاسبه‌شده}}
+\addplot[badred] table[x expr=\thisrow{epoch}+1, y=acc30]{\T}; \addlegendentry{\rl{خطای دوران کمتر از $30^\circ$}}
+\addplot[outgreen] table[x expr=\thisrow{epoch}+1, y=acc10]{\T}; \addlegendentry{\rl{خطای دوران کمتر از $10^\circ$}}
+\addplot[eqblue] table[x expr=\thisrow{epoch}+1, y=acc5]{\T}; \addlegendentry{\rl{خطای دوران کمتر از $5^\circ$}}
 \draw[black!35, densely dotted, line width=0.7pt] (axis cs:300,0) -- (axis cs:300,0.78);
 \addplot[only marks, mark=*, mark size=1.8pt, eqblue, forget plot] coordinates {(384,0.4295)};
 \nextgroupplot[title={\rl{دقت تطبیق}}, ymin=0, ymax=1, legend pos=south east]
