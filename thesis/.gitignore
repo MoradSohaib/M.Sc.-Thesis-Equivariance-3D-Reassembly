@@ -19,3 +19,5 @@ Pic/Teaser/*_garf.png
 Pic/Teaser/*_gt.png
 # Python bytecode from the figure generators
 __pycache__/
+# The names and the student number on the front pages (the repository is public; ETC/people-default.tex is the template)
+ETC/people.tex

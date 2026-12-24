@@ -20,16 +20,21 @@
 \input{./ETC/words}
 \input{./ETC/abbre}
 
-\title{بازچینی سبک اشیای شکسته سه‌بعدی با توصیفگرهای رأسی ناوردا به دوران}
-\faculity{دانشکده ...............}
-\group{گروه ...............}
-\author{}
-\authorCode{}
+% The names and the student number: ETC/people.tex (not committed), else the placeholders of ETC/people-default.tex
+\IfFileExists{./ETC/people.tex}{\input{./ETC/people}}{\input{./ETC/people-default}}
+\newcommand{\thesisfield}{مهندسی کامپیوتر}
+\newcommand{\thesisgroup}{هوش مصنوعی و رباتیکز}
+
+\title{شبکه توجه گرافی هم‌وردا نسبت به گروه متعامد ویژه در فضای سه‌بعدی برای بازسازی سه‌بعدی اجسام شکسته}
+\faculity{دانشکده مهندسی کامپیوتر}
+\group{گروه هوش مصنوعی و رباتیکز}
+\author{\studentname}
+\authorCode{\studentcode}
 \forwhat{پایان‌نامه کارشناسی ارشد}
-\field{در رشته ...............}
+\field{در رشته مهندسی کامپیوتر}
 \logofile{Logo/Fa}
 \logoScale{0.25\linewidth}
-\supervisor{}
+\supervisor{\supervisorname}
 \date{آذر ۱۴۰۵}
 
 \graphicspath{{./Pic/}}
