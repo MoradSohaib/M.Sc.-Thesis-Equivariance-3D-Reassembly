@@ -1,4 +1,4 @@
-"""The appendix's full table for the missing/extraneous test: GARF's Table 4 and our preliminary CPU check.
+"""The appendix's full table for the missing/extraneous test: GARF's Table 4 and ours on every eligible assembly.
 usage: robust_table.py robust.json appendix.tex"""
 import json, re, sys
 rows = json.load(open(sys.argv[1]))["rows"]
@@ -20,13 +20,13 @@ for name, values in garf.items():
 for k, cond in enumerate(("complete", "missing", "extra")):
     re_, te, pa = ours[cond]
     label = "\\method{} (ours)" if k == 0 else ""
-    lines.append(f"    {label} & {inputs[k]} & {re_:.2f} & {te:.2f} & {pa:.2f} & -- \\\\")
+    lines.append(f"    {label} & {inputs[k]} & {re_:.2f} & {te:.2f} & {pa:.1f} & -- \\\\")
 table = """\\begin{table}[h]
   \\centering\\scriptsize
   \\setlength{\\tabcolsep}{4pt}
   \\caption{Missing and extraneous fragments, all metrics. Others: GARF's
-    Table~4~\\cite{li2025garf}. Ours: preliminary, %d assemblies (%d with an
-    extraneous variant), public checkpoint.}
+    Table~4~\\cite{li2025garf}. Ours: all %s eligible assemblies (%s with an
+    extraneous variant).}
   \\label{tab:robustfull}
   \\begin{tabular}{@{}l l rrrr@{}}
     \\toprule
@@ -37,7 +37,7 @@ table = """\\begin{table}[h]
     \\bottomrule
   \\end{tabular}
 \\end{table}
-""" % (len(done), len(extra), "\n".join(lines[:-0] if False else lines))
+""" % (f"{len(done):,}", f"{len(extra):,}", "\n".join(lines))
 t = open(sys.argv[2]).read()
 marker_start, marker_end = "% robust-table-begin\n", "% robust-table-end\n"
 block = marker_start + table + marker_end

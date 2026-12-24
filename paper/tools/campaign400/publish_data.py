@@ -18,7 +18,9 @@ for f in sorted(glob.glob(os.path.join(camp, "analysis", "ana_*.json"))):
     merged[key] = d
 if merged:
     json.dump(merged, open(os.path.join(data, "analysis400.json"), "w"), indent=1)
-for src, dst in (("eval/robust/robust.json", "robust400.json"), ("eval/equivariance/equivariance.json", "equivariance400.json")):
+# the missing/extra test on all 1,801 combinations replaces the 200-combination sample once it has finished
+robust = "eval/robust_full/robust.json" if os.path.exists(os.path.join(camp, "state", "best_robust_full.done")) else "eval/robust/robust.json"
+for src, dst in ((robust, "robust400.json"), ("eval/equivariance/equivariance.json", "equivariance400.json")):
     if os.path.exists(os.path.join(camp, src)):
         shutil.copy(os.path.join(camp, src), os.path.join(data, dst))
 print(sorted(os.listdir(data)))

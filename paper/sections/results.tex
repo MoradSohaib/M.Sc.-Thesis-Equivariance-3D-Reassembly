@@ -6,7 +6,7 @@
 % Our numbers (the reported checkpoint, epoch 384): Breaking Bad from the full GPU evaluations of notebook 3
 % (thesis/Pic/Results/data/bb_eval_epoch384.csv: PA, RMSE(T), CD, Euler RMSE = GARF's RMSE(R), per category,
 % head precision/recall, true breaks, the untrained network, cosine, global, collision, cut-offs); the scans, the
-% pieces sample, the missing/extraneous test, the input changes and seeds on all 5,946 assemblies and the
+% pieces figure's bins, the missing/extraneous test, the input changes and seeds on all 5,946 assemblies and the
 % volume-constrained variant's 6,222 held-out everyday assemblies of 2-20 pieces from the CPU campaign
 % (paper/tools/campaign400; campaign_summary.csv, campaign_scenes.csv); model_v3's 0.419 on stored scenes from the
 % dossier. Published numbers: GARF supp. Table III
@@ -20,11 +20,11 @@
 % Table 12, SARe implementation details, GARF-CH Sec. 4.1, SfS++ Sec. V.
 \section{Results}\label{sec:results}
 
-% The missing/extraneous test (Table tab:robust): 200 assemblies of 5-17 pieces spread evenly over the
-% 1,801 of the volume-constrained held-out everyday objects, epoch 384, CPU (paper/tools/prelim/run_robust.py,
-% notebook 7's code); the extraneous column covers the 192 with a same-category donor.
-\newcommand{\robustN}{200}\newcommand{\robustNX}{192}
-\newcommand{\robustC}{85.8}\newcommand{\robustM}{79.5}\newcommand{\robustX}{85.8}
+% The missing/extraneous test (Table tab:robust): all 1,801 assemblies of 5-17 pieces of the
+% volume-constrained held-out everyday objects, epoch 384, CPU (paper/tools/prelim/run_robust.py,
+% notebook 7's code); the extraneous column covers the 1,664 with a same-category donor.
+\newcommand{\robustN}{1,801}\newcommand{\robustNX}{1,664}
+\newcommand{\robustC}{85.1}\newcommand{\robustM}{78.8}\newcommand{\robustX}{85.4}
 
 \begin{table}[t]
   \centering\scriptsize
@@ -195,8 +195,8 @@ sets, the standard error over assemblies is 9 to 11 points.
 
 % Table robust: GARF's Table 4 (its own sample, 5-17 pieces, everyday) and
 % ours on the volume-constrained held-out everyday objects with 5-17 pieces.
-% \robustN{} assemblies spread evenly over the 1,801 eligible ones, epoch 384, CPU; the
-% extraneous column covers the \robustNX of them with a same-category donor.
+% all \robustN{} eligible assemblies, epoch 384, CPU; the extraneous column covers the
+% \robustNX{} of them with a same-category donor.
 \begin{table}[t]
   \centering\scriptsize
   \caption{Part accuracy (\%) with missing and extraneous fragments. Others:
@@ -225,11 +225,14 @@ shares no break with the object, so few of its descriptors find a partner, and
 the object's own fragments keep their poses. Missing fragments cost more,
 probably because the protocol removes the largest fragments first, and with
 them many of the breaks through which the others are matched and chained.
-Our numbers come from \robustN{} assemblies spread evenly over the 1,801 of 5 to
-17 pieces. For 8 of them no other object of the category had a suitable
-extraneous fragment, so that column covers \robustNX{}, on which the complete
-input scores 86.1\%. In all three settings \method{} is above GARF, which
-reports on its own sample.
+Our numbers cover all \robustN{} assemblies of 5 to 17 pieces. For 137 of them
+no other object of the category had a suitable extraneous fragment, so that
+column covers \robustNX{}, on which the complete input scores 85.6\%. On the
+same assemblies, extraneous fragments lower part accuracy by only 0.17 points
+on average, and missing fragments by 6.31. \method{} is above GARF with complete
+and extraneous inputs and level with it when fragments are missing (78.8\%
+against 78.87\%), with lower rotation and translation errors in all three
+settings (Table~\ref{tab:robustfull}). GARF reports on its own sample.
 
 \subsection{Evaluation choices and stability}\label{sec:bbextra}
 Table~\ref{tab:bbextra} tests how much the result depends on the choices of the

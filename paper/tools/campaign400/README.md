@@ -85,3 +85,4 @@ volume-constrained held-out objects, the missing/extra test on all 1,801 eligibl
 resumes from its own output), and last.pt's whole main table. `list_scenes.py` gives each job V8's own list of its
 patterns (official split, pattern filter, piece counts: 5,951 + 1,329 held-out everyday patterns, as V8 counts them).
 On four cores this phase takes about two weeks; `gpu_eval_all.py` does the same on a GPU in about 13 hours.
+Once `best_robust_full` has finished, `publish_data.py` publishes its 1,801 combinations in place of the 200-combination sample. When best.pt was chosen as the reported checkpoint (20 Dec), last.pt's jobs that had not yet run were cancelled (`campaign/CANCELLED_JOBS.txt`); the 302 jobs left in the queue all finished on 24 Dec.

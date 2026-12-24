@@ -69,10 +69,13 @@ if os.path.exists(f"{D}/robust400.json"):
         pa = mean_se([x["part_accuracy"] for x in v])
         re = sum(x["euler_rmse_deg"] for x in v) / len(v)
         te = sum(x["rmse_t"] for x in v) / len(v)
-        print(f"& {label} & ${re:.2f}$ & ${100 * te:.2f}$ & ${100 * pa[0]:.1f}$ \\\\   %% n={len(v)} PA s.e. {100 * pa[1]:.1f}")
+        print(f"& {label} & ${100 * pa[0]:.1f}$ & ${re:.2f}$ & ${100 * te:.2f}$ \\\\   %% n={len(v)} PA s.e. {100 * pa[1]:.1f}")
     both = [r for r in rows if isinstance(r.get("extra"), dict)]
     paired = [r["complete"]["part_accuracy"] for r in both]
     print(f"%%   complete on the {len(both)} combinations with extra pieces: PA {100 * sum(paired) / len(paired):.1f}")
+    for key, rs in (("extra", both), ("missing", [r for r in rows if isinstance(r.get("missing"), dict)])):
+        diff = [r[key]["part_accuracy"] - r["complete"]["part_accuracy"] for r in rs]
+        print(f"%%   {key} minus complete on the same {len(diff)} combinations: {100 * sum(diff) / len(diff):+.2f} points")
     removed = [r["missing_removed"] for r in rows]
     added = [r["extra_added"] for r in both]
     print(f"%%   removed per combination {sum(removed) / len(removed):.2f}, added {sum(added) / len(added):.2f}")
