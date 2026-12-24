@@ -95,4 +95,6 @@ with remeshing). Notebook 11 scored both on the same prepared scans in one GPU r
 evaluation folder and this campaign's (the preparation sweep of the reported model), pairs them assembly by assembly,
 and writes `thesis/Pic/Results/data/noaug400.csv`; given the two training histories it also writes
 `noaug400_epochs.csv`, the seconds of every epoch. `thesis/Pic/Results/gen/tables400.py` and `campaign_plots.py` read
-them for the thesis's table and the edge sweep's grey line.
+them for the thesis's table and the edge sweep's grey line. `noaug_bb.py` does the same for the run's full Breaking
+Bad evaluations against notebook 3's (`noaug400_bb.csv`, paired assembly by assembly on the held-out set, 2+ pooled
+by weighting each group with its assemblies as the tables do).

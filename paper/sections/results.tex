@@ -54,6 +54,11 @@
     \method{} (ours)         & 2--20  & 96.8 & 5.3 & 0.74 & 0.15 & 85.4 & 14.4 & 3.50 & 2.13 \\
                              & 21+    & 71.7 & 30.4 & 6.31 & 8.60 & 57.4 & 40.4 & 9.74 & 17.82 \\
                              & 2+     & 92.2 & 9.9 & 1.76 & 1.69 & 81.7 & 17.8 & 4.33 & 4.21 \\
+    \midrule
+    \multicolumn{10}{@{}l}{\emph{The same network trained without the augmentation (Sec.~\ref{sec:noaug})}} \\
+    \method{}                & 2--20  & 98.2 & 6.7 & 0.46 & 0.06 & 98.2 & 7.8 & 0.47 & 0.53 \\
+                             & 21+    & 82.5 & 27.4 & 3.80 & 3.40 & 72.0 & 34.4 & 6.38 & 12.39 \\
+                             & 2+     & 95.3 & 10.5 & 1.07 & 0.67 & 94.7 & 11.3 & 1.25 & 2.10 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -68,7 +73,10 @@ objects, \method{} places 92.2\% of the fragments correctly, with a rotation
 error of 9.9$^\circ$ and a translation error of 0.018. On assemblies of 2--20
 pieces, the benchmark's range, part accuracy is 96.8\%. This is on par with
 SARe and above GARF and GARF-mini, with a lower rotation error, translation
-error and Chamfer distance than all three. This comparison is on the stored
+error and Chamfer distance than all three. Trained without the augmentation,
+the same network reaches 98.2\% on both everyday and artifact assemblies of
+2--20 pieces, above every published number, but fails on scans
+(Sec.~\ref{sec:noaug}). This comparison is on the stored
 meshes, whose two sides of a break share vertices, and we measure the effect of
 that below. Beyond 20 pieces, accuracy is
 71.7\%. SARe and GARF report 83.05\% and 51.80\% on 21--50 pieces, but our
@@ -197,20 +205,26 @@ sets, the standard error over assemblies is 9 to 11 points.
 % consistency term, which V8 allows only with remeshing; best checkpoint epoch 306), scored with the reported model
 % in one GPU run of notebook 11 on the same prepared scans (thesis/Pic/Results/data/noaug400.csv from
 % paper/tools/campaign400/noaug_compare.py; seconds per epoch in noaug400_epochs.csv). The remeshed-bones row of the
-% reported model is the CPU campaign's preparation sweep.
+% reported model is the CPU campaign's preparation sweep. The Breaking Bad rows (2+, each group weighted by its
+% assemblies) and the tab:bb block come from the run's full GPU evaluations against notebook 3's
+% (thesis/Pic/Results/data/noaug400_bb.csv from paper/tools/campaign400/noaug_bb.py, paired on the held-out set).
 \begin{table}[t]
   \centering\scriptsize
   \setlength{\tabcolsep}{4pt}
   \caption{Part accuracy (\%) of the same network trained without and with
-    the augmentation, with predicted and with true breaks. Both models were
-    scored in one GPU run, except the reported model on the remeshed bones
-    (CPU).}
+    the augmentation, with predicted and with true breaks. Breaking Bad: every
+    assembly of two or more pieces, from each model's full GPU evaluation.
+    Scans and bones: one GPU run of both, except the reported model on the
+    remeshed bones (CPU).}
   \label{tab:noaug}
   \begin{tabular}{@{}l r rr rr@{}}
     \toprule
     & & \multicolumn{2}{c}{Without augmentation} & \multicolumn{2}{c}{With augmentation} \\
     \cmidrule(lr){3-4}\cmidrule(lr){5-6}
     Test set & Assemblies & Predicted & True & Predicted & True \\
+    \midrule
+    Breaking Bad everyday, held out   & 7,275  & 95.3 & 95.6 & 92.2 & 93.3 \\
+    Breaking Bad artifact             & 16,276 & 94.7 & 95.1 & 81.7 & 93.3 \\
     \midrule
     Fantastic Breaks                  & 150 & 0.7  & 22.7 & 72.7 & 94.0 \\
     Fractura real                     & 27  & 3.7  & 13.0 & 33.8 & 62.3 \\
@@ -239,7 +253,16 @@ to break it. Its fracture head finds 99.9\% of the break vertices on the bones'
 own meshing, under 5\% after remeshing and 3--5\% on the scans, where the
 reported model's head finds 40--64\%. Given the true breaks it fails as well,
 so its descriptors too depend on the long, thin triangles of the simulated
-meshes (Sec.~\ref{sec:remesh}). On the scans as stored, both models fail, with
+meshes (Sec.~\ref{sec:remesh}). On Breaking Bad's stored meshes, in contrast,
+the model without augmentation is better (Table~\ref{tab:bb}). On held-out
+everyday assemblies of 2--20 pieces it reaches 98.2\%, 1.4 points (s.e.\ 0.1)
+above the reported model on the same assemblies, and the gap grows to 10.8
+points beyond 20 pieces. On artifacts with predicted breaks the gap is 12.8
+points, mostly from the fracture head, whose precision there is 0.28 for the
+reported model and 0.88 without augmentation. Given the true breaks, the gaps
+on 2--20 pieces are under one point. The augmentation thus costs accuracy on
+the simulator's own meshes, but without it the network does not work on scans.
+On the scans as stored, both models fail, with
 at most 7.4\% given predicted breaks, so remeshing the scans helps only the
 model trained on remeshed objects. The augmentation and its consistency term
 also double the training time. The median epoch takes 907\,s with them and
