@@ -26,9 +26,10 @@
 % The two kinds of variation: rotation of a fragment (equivariant layers, no
 %   rotation augmentation) and change of the fragment itself (remeshing, gap,
 %   jitter, noise, smoothing, deformation of the break: Sec. 5).
-% Our own training time is NOT claimed shorter: ~102 h (4.3 days) to epoch
-%   384, inside the same three-to-five-day range, but on one GPU instead of
-%   four (about 3-5x fewer GPU-hours than SE(n)-FM and GARF).
+% Our own training time is NOT claimed shorter: ~106 h (4.4 days) for all 400
+%   epochs (102 h to the reported epoch 384), inside the same three-to-five-day
+%   range, but on one GPU instead of four (about 2.7-4.5x fewer GPU-hours than
+%   SE(n)-FM and GARF, whose times are also those of their whole training).
 % "Close to the accuracy of much larger models" (epoch 384, part accuracy): held-out everyday, 2-20 pieces,
 %   96.8 on the stored meshes vs SARe 96.75, GARF 93.22 (SARe's run) and GARF-mini 92.77, but 77.3 with every
 %   piece remeshed on its own (all 5,946 assemblies), as the stored meshes share break vertices; Fractura

@@ -12,7 +12,7 @@
 % Bad), SARe Tables 1 and 3, SE(n)-FM Table 7; compute: GARF Sec. 4.1 and
 % supp. Table II, SE(n)-FM Table 12, SARe implementation details, GARF-CH
 % Sec. 4.1, SfS++ Sec. V.
-% Training (notebook 3, 400-epoch run): best.pt at epoch 384, best acc@5 0.4295, 102.1 h,
+% Training (notebook 3, 400-epoch run): last.pt (epoch 400) 106.1 h; best.pt at epoch 384, best acc@5 0.4295, 102.1 h,
 % 3,175,905 parameters; ~16 min per epoch; 640 passes per epoch, cosine from pass 192,000 to 256,000.
 \section{Experimental Setup}\label{sec:setup}
 
@@ -94,8 +94,9 @@ reproduces it exactly, and training ran as two consecutive jobs of 300 and 100
 epochs. We clip gradients at a norm of 1 and train in full precision. Each
 optimizer step holds 128 objects, accumulated over 32 forward passes of four
 objects, and an epoch has 20 steps. All layers use gradient checkpointing.
-Training runs on one \gpu{} at about 16 minutes per epoch. We report the
-checkpoint of epoch 384, reached after about 102 hours. It was selected by
+Training runs on one \gpu{} at about 16 minutes per epoch, and all 400
+epochs take about 106 hours. We report the checkpoint of epoch 384, reached
+after about 102 hours. It was selected by
 rotation accuracy on remeshed and perturbed copies of the held-out everyday
 objects, which Breaking Bad also uses for testing, as prior work does: at
 epoch 384, 43\% of their fragments were within $5^\circ$. The geometric stage has no

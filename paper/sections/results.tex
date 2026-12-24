@@ -243,7 +243,7 @@ meshes (Sec.~\ref{sec:remesh}). On the scans as stored, both models fail, with
 at most 7.4\% given predicted breaks, so remeshing the scans helps only the
 model trained on remeshed objects. The augmentation and its consistency term
 also double the training time. The median epoch takes 907\,s with them and
-446\,s without, and 400 epochs took about 103 and 50 hours.
+446\,s without, and all 400 epochs took about 106 and 53 hours.
 
 With predicted breaks, the reported model's numbers in Table~\ref{tab:noaug}
 differ from those of Table~\ref{tab:cross}, a CPU run, by up to 6 points on the
@@ -488,7 +488,8 @@ best read as slightly optimistic for a fixed preparation.
 
 \begin{table}[t]
   \centering\scriptsize
-  \caption{Training cost as reported. $^\dagger$Flow model only, on GARF's
+  \caption{Training cost as reported, for the whole training run (ours: all
+    400 epochs). $^\dagger$Flow model only, on GARF's
     pretrained encoder. $^\ddagger$Fine-tuning of a trained GARF. n/a: not
     reported.}
   \label{tab:cost}
@@ -502,7 +503,7 @@ best read as slightly optimistic for a fixed preparation.
     $\mathrm{SE}(n)$-FM~\cite{heck2026senflow} & as GARF & $4\times$ H100 (80\,GB) & 3 days$^\dagger$ & 288$^\dagger$ \\
     SARe~\cite{jia2026sare}                 & DiT, frozen encoder & $4\times$ A100 & n/a & n/a \\
     GARF-CH~\cite{balloni2026garfch}        & LoRA on GARF & $1\times$ RTX 3090 (24\,GB) & fine-tuning$^\ddagger$ & n/a \\
-    \method{} (ours)                        & 3.18M & $1\times$ RTX PRO 6000 (96\,GB) & 4.3 days & 102 \\
+    \method{} (ours)                        & 3.18M & $1\times$ RTX PRO 6000 (96\,GB) & 4.4 days & 106 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -511,8 +512,8 @@ best read as slightly optimistic for a fixed preparation.
 Table~\ref{tab:cost} lists the training cost each method reports, with
 GPU-hours as the number of GPUs times the training time. GARF-CH fine-tunes a
 trained GARF for 100 epochs. \method{}
-has 3.18M parameters, about $18\times$ fewer than GARF, and trains on a single
-GPU in about 102 GPU-hours. GARF needs 480 GPU-hours on four H100 GPUs, and
+has 3.18M parameters, about $18\times$ fewer than GARF, and trains for its 400
+epochs on a single GPU in about 106 GPU-hours. GARF needs 480 GPU-hours on four H100 GPUs, and
 $\mathrm{SE}(n)$-invariant flow matching 288 for its flow model alone, on top
 of GARF's pretrained encoder. SARe trains on four A100 GPUs around a frozen,
 pretrained shape encoder, and GARF-CH fine-tunes a trained GARF on one GPU.

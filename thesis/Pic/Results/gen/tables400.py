@@ -200,5 +200,7 @@ print("%%   GPU against CPU for the reported model, scenes differing: " + ", ".j
     for r in NA if r["run"] == "reported" and r["gpu_cpu_scenes_differing"] != ""))
 EP = list(csv.DictReader(open(f"{D}/noaug400_epochs.csv")))
 med = [sorted(float(r[k]) for r in EP if r[k])[len([r for r in EP if r[k]]) // 2] for k in ("seconds_reported", "seconds_noaug")]
+# all 400 epochs as V8 records them in each run's last.pt (paper/tools/campaign400/ckpt_info.py): 106.1 h with the
+# augmentation (102.07 h at the reported epoch 384, best.pt) and 53.0 h without (40.62 h at its best epoch 306)
 print(f"%%   median seconds per epoch: reported {med[0]:.0f}, without augmentation {med[1]:.0f}; "
       f"400 epochs: {400 * med[0] / 3600:.0f} h against {400 * med[1] / 3600:.0f} h ({400 * (med[0] - med[1]) / 3600:.0f} h more)")
