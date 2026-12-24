@@ -86,3 +86,13 @@ resumes from its own output), and last.pt's whole main table. `list_scenes.py` g
 patterns (official split, pattern filter, piece counts: 5,951 + 1,329 held-out everyday patterns, as V8 counts them).
 On four cores this phase takes about two weeks; `gpu_eval_all.py` does the same on a GPU in about 13 hours.
 Once `best_robust_full` has finished, `publish_data.py` publishes its 1,801 combinations in place of the 200-combination sample. When best.pt was chosen as the reported checkpoint (20 Dec), last.pt's jobs that had not yet run were cancelled (`campaign/CANCELLED_JOBS.txt`); the 302 jobs left in the queue all finished on 24 Dec.
+
+## The model trained without augmentation
+
+The ablation of the thesis (section «اثر داده‌افزایی») and the paper (Sec. 7.3) compares the reported model with the
+same network trained for 400 epochs without the augmentation (and so without the consistency term, which V8 allows only
+with remeshing). Notebook 11 scored both on the same prepared scans in one GPU run. `noaug_compare.py` reads that run's
+evaluation folder and this campaign's (the preparation sweep of the reported model), pairs them assembly by assembly,
+and writes `thesis/Pic/Results/data/noaug400.csv`; given the two training histories it also writes
+`noaug400_epochs.csv`, the seconds of every epoch. `thesis/Pic/Results/gen/tables400.py` and `campaign_plots.py` read
+them for the thesis's table and the edge sweep's grey line.

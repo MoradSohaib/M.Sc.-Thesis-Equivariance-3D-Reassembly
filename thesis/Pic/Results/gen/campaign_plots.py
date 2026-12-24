@@ -1,6 +1,7 @@
 """Writes Pic/Results/src/matchability.tex and Pic/Results/src/edge_sweep.tex from the CPU campaign of the reported
 model (epoch 384): Pic/Results/data/analysis400.json (inside-the-network analysis, one entry per group) and
-Pic/Results/data/campaign_summary.csv / campaign_scenes.csv (every evaluation, and every scene of it).
+Pic/Results/data/campaign_summary.csv / campaign_scenes.csv (every evaluation, and every scene of it), and for the
+edge sweep's grey line Pic/Results/data/noaug400.csv (the model trained without augmentation, notebook 11's GPU run).
 usage: python3 Pic/Results/gen/campaign_plots.py   (from the thesis folder)
 """
 import csv
@@ -49,6 +50,14 @@ open("Pic/Results/src/matchability.tex", "w", encoding="utf-8").write("\n".join(
 S = list(csv.DictReader(open("Pic/Results/data/campaign_summary.csv")))
 P = list(csv.DictReader(open("Pic/Results/data/campaign_scenes.csv")))
 EDGES = ["0.0075", "0.010", "0.0125", "0.015", "0.0175", "0.020"]
+NOAUG = list(csv.DictReader(open("Pic/Results/data/noaug400.csv")))
+
+
+def noaug_point(subset, edge, labels):
+    """The model without augmentation at one edge length (its reported run where that is the set's preparation)."""
+    hits = [r for r in NOAUG if r["set"] == subset and r["labels"] == labels and r["edge"]
+            and abs(float(r["edge"]) - float(edge)) < 1e-9 and r["run"] in ("reported", r["preparation"])]
+    return (float(hits[0]["noaug_PA"]), float(hits[0]["noaug_PA_se"]), int(hits[0]["assemblies"])) if hits else None
 
 
 def row(dataset, name, labels, variant="default"):
@@ -97,12 +106,17 @@ for i, (subset, title) in enumerate(PANELS):
     title = title % str(n).translate(FA)
     opts = f"title={{{title}}}"
     if i == 3:
-        opts += r", legend style={at={(0.03,0.03)}, anchor=south west, draw=none, fill=white, font=\scriptsize, cells={anchor=east}, legend cell align=right}"
+        # above the grey line of the model without augmentation, below the reported model's lines
+        opts += r", legend style={at={(0.03,0.09)}, anchor=south west, draw=none, fill=white, fill opacity=0.85, text opacity=1, font=\scriptsize, cells={anchor=east}, legend cell align=right}"
     if i == 0:
         opts += r", ylabel={\rl{دقت قطعه}}, ylabel style={font=\footnotesize}"
     out.append(f"\\nextgroupplot[{opts}]")
     out.append("\\addplot[eqblue, mark=*] coordinates {" + " ".join(f"({e},{m:.3f}) +- (0,{s:.3f})" for e, m, s, _ in pred) + "};")
     out.append("\\addplot[invorange, mark=square*] coordinates {" + " ".join(f"({e},{m:.3f}) +- (0,{s:.3f})" for e, m, s, _ in true) + "};")
+    without = [(float(e), *noaug_point(subset, e, "predicted")) for e in EDGES if noaug_point(subset, e, "predicted")]
+    assert len(without) == len(EDGES) and all(p[3] == n for p in without), (subset, without)
+    out.append("\\addplot[black!45, densely dashed, mark=o, mark options={solid}] coordinates {"
+               + " ".join(f"({e},{m:.3f}) +- (0,{s:.3f})" for e, m, s, _ in without) + "};")
     thin = "fb_thin0.015" if subset == "fantastic_breaks" else "fractura_thin0.015"
     star = row("preparations", f"{subset}@{thin}+train0.015", "predicted")
     if star:
@@ -114,6 +128,7 @@ for i, (subset, title) in enumerate(PANELS):
     if i == 3:
         out.append(r"\addlegendentry{\rl{شکست پیش‌بینی‌شده}}")
         out.append(r"\addlegendentry{\rl{شکست واقعی}}")
+        out.append(r"\addlegendentry{\rl{بدون داده‌افزایی}}")
 out.append(r"\end{groupplot}")
 out.append(TAIL)
 open("Pic/Results/src/edge_sweep.tex", "w", encoding="utf-8").write("\n".join(out))

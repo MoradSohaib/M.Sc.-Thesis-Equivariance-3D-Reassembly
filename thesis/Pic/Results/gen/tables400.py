@@ -1,7 +1,9 @@
 """Prints the numbers of the results chapter that come from the CPU campaign of the reported model (epoch 384), as
 LaTeX rows to paste: the pieces figure, the missing/extra pieces table, the other Breaking Bad tests and the scan
 variants. Reads Pic/Results/data: bb_eval_epoch384.csv (the full evaluations), campaign_summary.csv and
-campaign_scenes.csv (every CPU evaluation and its scenes), pieces_everyday_val.csv, robust400.json and\nequivariance400.json.
+campaign_scenes.csv (every CPU evaluation and its scenes), pieces_everyday_val.csv, robust400.json,
+equivariance400.json, and noaug400.csv / noaug400_epochs.csv (the model trained without augmentation, from
+paper/tools/campaign400/noaug_compare.py).
 usage: python3 Pic/Results/gen/tables400.py   (from the thesis folder)
 """
 import csv
@@ -156,3 +158,47 @@ for variant, labels in VAR:
         cells.append(f"${100 * sum(vals) / len(vals):.1f}$" if vals else "--")
     print(f"{variant}/{labels} & " + " & ".join(cells) + " \\\\")
 print("%% scenes per set: " + ", ".join(f"{n} {g}: {len(ref[(n, g)])}" for n, g in SETS))
+
+# ---------------------------------------------------------------- the model trained without augmentation
+print("\n%% tab:noaug (PA in percent: without augmentation, predicted / true; the reported model, predicted / true)")
+NA = list(csv.DictReader(open(f"{D}/noaug400.csv")))
+
+
+def na(name, run, labels, prep=None):
+    hits = [r for r in NA if (r["set"], r["run"], r["labels"]) == (name, run, labels) and (prep is None or r["preparation"] == prep)]
+    return hits[0] if hits else None
+
+
+def pct(v):
+    return f"${100 * float(v):.1f}$"
+
+
+for name, label, run, prep in (("fantastic_breaks", "\\lr{Fantastic Breaks}", "reported", None),
+                               ("fractura_real", "اشیای واقعی \\lr{Fractura}", "reported", None),
+                               ("bone_real", "استخوان خوک \\lr{Fractura}", "reported", None),
+                               ("bone_synthetic", "استخوان شبیه‌سازی‌شده، پاک‌سازی‌شده", "reported", None),
+                               ("bone_synthetic", "استخوان شبیه‌سازی‌شده، بازمش‌بندی با یال $0.0125$", "fractura_iso0.0125", "fractura_iso0.0125")):
+    p, q = na(name, run, "predicted", prep), na(name, run, "true", prep)
+    ref = "reported_gpu_PA" if p["reported_gpu_PA"] else "reported_cpu_PA"
+    print(f"{label} & {fa(p['assemblies'])} & {pct(p['noaug_PA'])} & {pct(q['noaug_PA'])} & {pct(p[ref])} & {pct(q[ref])} \\\\"
+          f"   %% reported from the {ref.split('_')[1]} run; paired {100 * float(p['paired_difference']):+.1f} (s.e. {100 * float(p['paired_se']):.1f})")
+iso = [r for r in NA if r["set"] == "bone_synthetic" and r["edge"] and r["labels"] == "predicted"]
+iso_true = [r for r in NA if r["set"] == "bone_synthetic" and r["edge"] and r["labels"] == "true"]
+print(f"%%   simulated bones remeshed, every edge: without {min(100 * float(r['noaug_PA']) for r in iso):.1f}-"
+      f"{max(100 * float(r['noaug_PA']) for r in iso):.1f} (true {min(100 * float(r['noaug_PA']) for r in iso_true):.1f}-"
+      f"{max(100 * float(r['noaug_PA']) for r in iso_true):.1f}), reported {min(100 * float(r['reported_cpu_PA']) for r in iso):.1f}-"
+      f"{max(100 * float(r['reported_cpu_PA']) for r in iso):.1f}; head recall without {max(float(r['noaug_head_recall']) for r in iso):.3f} at most")
+scans = [na(s, "reported", "predicted") for s in ("fantastic_breaks", "fractura_real", "bone_real")]
+print("%%   head recall on the scans: without " + ", ".join(f"{float(r['noaug_head_recall']):.3f}" for r in scans)
+      + "; reported " + ", ".join(f"{float(r['reported_gpu_head_recall']):.3f}" for r in scans)
+      + f"; cleaned simulated bones without {float(na('bone_synthetic', 'reported', 'predicted')['noaug_head_recall']):.3f}")
+stored = [na(s, "stored", lab) for s in ("fantastic_breaks", "fractura_real", "bone_real") for lab in ("predicted", "true")]
+print("%%   stored scans (without / reported): " + ", ".join(f"{r['set']} {r['labels']} {100 * float(r['noaug_PA']):.1f}/"
+                                                     f"{100 * float(r['reported_gpu_PA']):.1f}" for r in stored))
+print("%%   GPU against CPU for the reported model, scenes differing: " + ", ".join(
+    f"{r['set']} {r['labels']} {r['gpu_cpu_scenes_differing']} ({100 * float(r['reported_gpu_PA']):.1f} vs {100 * float(r['reported_cpu_PA']):.1f})"
+    for r in NA if r["run"] == "reported" and r["gpu_cpu_scenes_differing"] != ""))
+EP = list(csv.DictReader(open(f"{D}/noaug400_epochs.csv")))
+med = [sorted(float(r[k]) for r in EP if r[k])[len([r for r in EP if r[k]]) // 2] for k in ("seconds_reported", "seconds_noaug")]
+print(f"%%   median seconds per epoch: reported {med[0]:.0f}, without augmentation {med[1]:.0f}; "
+      f"400 epochs: {400 * med[0] / 3600:.0f} h against {400 * med[1] / 3600:.0f} h ({400 * (med[0] - med[1]) / 3600:.0f} h more)")

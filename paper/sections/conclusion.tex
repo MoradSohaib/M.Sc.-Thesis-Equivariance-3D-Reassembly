@@ -23,15 +23,17 @@ Fantastic Breaks it is less accurate, but reaches 94.0\% given the true break.
 On independently scanned fractures its accuracy falls to 30--40\%. Our analysis
 shows that this drop lies in the data: the descriptors match whenever the two sides of a break are the same
 surface, real texture included, and so does a hand-crafted descriptor.
+Trained without the augmentation, the same network stays at the level of an
+untrained one on every real set.
 
 \subhead{Limitations}
 We compared with published numbers instead of rerunning other methods under
 one protocol. Our input meshes share vertices across stored Breaking Bad breaks,
 a large advantage: remeshing every held-out piece on its own lowers part
 accuracy from 96.8\% to 77.3\%. Our Breaking Bad sets also pool every number of
-pieces. All results come from
-one training run, and we did not ablate the cross-fragment layers, the
-consistency term or equivariance itself. The real test
+pieces. Each model was
+trained once, and we did not ablate the cross-fragment layers, the
+consistency term on its own or equivariance itself. The real test
 sets are small, and Fractura's assembled poses carry registration errors.
 Finally, \method{} returns a single assembly without uncertainty, and our test
 with missing and extraneous fragments covers simulated objects only.

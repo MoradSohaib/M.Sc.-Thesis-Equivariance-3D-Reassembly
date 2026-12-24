@@ -193,6 +193,65 @@ for these real subsets alone. SARe reports 81.44\% on Fractura as a whole,
 which mixes simulated and real fractures~\cite{jia2026sare}. On the small real
 sets, the standard error over assemblies is 9 to 11 points.
 
+% Table noaug: the same network trained for 400 epochs without the augmentation (hence without the
+% consistency term, which V8 allows only with remeshing; best checkpoint epoch 306), scored with the reported model
+% in one GPU run of notebook 11 on the same prepared scans (thesis/Pic/Results/data/noaug400.csv from
+% paper/tools/campaign400/noaug_compare.py; seconds per epoch in noaug400_epochs.csv). The remeshed-bones row of the
+% reported model is the CPU campaign's preparation sweep.
+\begin{table}[t]
+  \centering\scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Part accuracy (\%) of the same network trained without and with
+    the augmentation, with predicted and with true breaks. Both models were
+    scored in one GPU run, except the reported model on the remeshed bones
+    (CPU).}
+  \label{tab:noaug}
+  \begin{tabular}{@{}l r rr rr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Without augmentation} & \multicolumn{2}{c}{With augmentation} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+    Test set & Assemblies & Predicted & True & Predicted & True \\
+    \midrule
+    Fantastic Breaks                  & 150 & 0.7  & 22.7 & 72.7 & 94.0 \\
+    Fractura real                     & 27  & 3.7  & 13.0 & 33.8 & 62.3 \\
+    Fractura pig bones                & 18  & 3.7  & 20.4 & 35.2 & 68.5 \\
+    Fractura synthetic bones, cleaned & 347 & 85.9 & 86.8 & 83.3 & 84.6 \\
+    \quad remeshed at 0.0125          & 347 & 2.2  & 10.1 & 74.5 & 79.8 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Without the augmentation}\label{sec:noaug}
+To see what the augmentation of Sec.~\ref{sec:sim2real} does, we trained the
+same network with the same settings for 400 epochs without it. The consistency
+term compares each perturbed object with itself as stored, so it goes as well.
+The best checkpoint of this run is from epoch 306. Both models were scored in
+one GPU run on the same prepared scans (Table~\ref{tab:noaug}). Without the
+augmentation, the network stays at the level of the untrained one
+(Table~\ref{tab:cross}) on all three real sets. With predicted breaks, its part
+accuracy is 0.7\% on Fantastic Breaks and 3.7\% on Fractura's real objects and
+pig bones, and with true breaks it stays at or below 22.7\%. On the simulated
+bones, cleaned but kept in their own meshing, it reaches 85.9\%, 2.6 points
+(s.e.\ 0.4) above the reported model. Remeshed isotropically to any edge length
+from 0.0075 to 0.020, the same bones fall to 2.2--2.7\%, while the reported
+model keeps 64.0--76.1\% (Sec.~\ref{sec:errors}). Remeshing alone is thus enough
+to break it. Its fracture head finds 99.9\% of the break vertices on the bones'
+own meshing, under 5\% after remeshing and 3--5\% on the scans, where the
+reported model's head finds 40--64\%. Given the true breaks it fails as well,
+so its descriptors too depend on the long, thin triangles of the simulated
+meshes (Sec.~\ref{sec:remesh}). On the scans as stored, both models fail, with
+at most 7.4\% given predicted breaks, so remeshing the scans helps only the
+model trained on remeshed objects. The augmentation and its consistency term
+also double the training time. The median epoch takes 907\,s with them and
+446\,s without, and 400 epochs took about 103 and 50 hours.
+
+With predicted breaks, the reported model's numbers in Table~\ref{tab:noaug}
+differ from those of Table~\ref{tab:cross}, a CPU run, by up to 6 points on the
+small real sets. Small numerical differences between the two runs change the
+outcome of a few assemblies, 15 of the 150 on Fantastic Breaks. The fracture
+head's precision and recall agree to three decimals, and so does the mean part
+accuracy given the true breaks.
+
 % Table robust: GARF's Table 4 (its own sample, 5-17 pieces, everyday) and
 % ours on the volume-constrained held-out everyday objects with 5-17 pieces.
 % all \robustN{} eligible assemblies, epoch 384, CPU; the extraneous column covers the

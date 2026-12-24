@@ -61,7 +61,8 @@ This design separates two kinds of variation in the training data. Changes in
 a fragment's pose are handled by the architecture, so training needs no
 rotation augmentation. Changes to the fragments themselves, such as a
 different surface sampling or an eroded break, cannot be built in, so our
-augmentation remeshes the fragments and perturbs their breaks.
+augmentation remeshes the fragments and perturbs their breaks. Without it,
+the network fails on all scans.
 % (5) Evaluation and impact
 We train \method{} only on simulated fractures of Breaking Bad's everyday
 objects and evaluate it without fine-tuning on held-out objects, unseen

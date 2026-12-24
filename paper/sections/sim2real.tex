@@ -91,7 +91,9 @@ An intra-fragment layer reaches one ring of the mesh (Sec.~\ref{sec:intra}), so
 the receptive field in world units is the number of layers times the edge
 length. Breaking Bad's simulated meshes have long, thin triangles, while scans
 are meshed evenly and much more finely. Remeshed to one edge length,
-which for a scan is a downsampling, both are seen at one scale.
+which for a scan is a downsampling, both are seen at one scale. Trained
+without this augmentation, the network fails on every remeshed or scanned
+input (Sec.~\ref{sec:noaug}).
 
 On the figurine of Fig.~\ref{fig:augment}, remeshing leaves almost none of one
 fragment's break vertices on a vertex of the other fragment, against all of
