@@ -44,6 +44,17 @@ scene takes 22 to 102 ms. A vertex of another piece within 0.015 then finds
 96% to 100% of each scene's break (the vertices nearest a coincident one
 before), and 66% to 96% of the vertices it finds lie on it
 (:func:`reassembly.mesh.correspondence.contact_vertices`).
+
+V9 adds texture-blind training (:func:`roughen_pieces`, ``--remesh_rough``).
+The fracture head reads roughness as break. Measured as 1 minus the mean
+cosine between a vertex normal and its neighbours' (:func:`roughness`, the
+fracture-head probe's measure), at an edge of about 0.015, Breaking Bad's
+intact surface reads 0.0036 and its break 0.100, 28 times rougher. Real
+bone's intact surface reads 0.018 to 0.029 and its break 0.069 to 0.113, only
+3 to 4 times rougher, and a head trained on the first marks a third or more of
+the intact bone, the more the rougher. :func:`roughen_pieces` takes that cue
+away: each piece's intact surface is made rougher by a share of the way to
+its own break's roughness, drawn per piece from none to all of it.
 """
 from __future__ import annotations
 
@@ -67,8 +78,10 @@ class Remesh(NamedTuple):
     that many smoothing steps (:func:`smooth_pieces`); with ``deform``, bent
     by a slow field of up to that amplitude (:func:`deform_pieces`); then, after
     the fracture labels are read, with ``noise``, rippled along the normal by
-    a spatially correlated field (:func:`noise_pieces`); and every break vertex
-    moved by Gaussian noise of ``jitter``.
+    a spatially correlated field (:func:`noise_pieces`); every break vertex
+    moved by Gaussian noise of ``jitter``; and last, with ``rough``, the intact
+    surface roughened toward the break's roughness by a share drawn per piece
+    from ``[0, rough]`` (:func:`roughen_pieces`, V9).
 
     ``remesh_probability`` and ``augment_probability`` are the shares of the
     scenes remeshed and perturbed (one number per scene and epoch decides both:
@@ -87,11 +100,13 @@ class Remesh(NamedTuple):
     deform: float = 0.0
     remesh_probability: float = 1.0
     augment_probability: float = 1.0
+    rough: float = 0.0
 
     @property
     def perturbs(self) -> bool:
         """Whether anything moves the vertices once the pieces are remeshed."""
-        return bool(self.jitter or self.gap or self.smooth or self.noise or self.deform)
+        return bool(self.jitter or self.gap or self.smooth or self.noise or self.deform
+                    or self.rough)
 
 
 def check_remesh(low: float, high: float, jitter: float = 0.0, gap: float = 0.0) -> None:
@@ -107,8 +122,11 @@ def check_remesh(low: float, high: float, jitter: float = 0.0, gap: float = 0.0)
 
 def check_augment(edge: Optional[Sequence[float]] = None, smooth: int = 0, noise: float = 0.0,
                   deform: float = 0.0, remesh_probability: float = 1.0,
-                  augment_probability: float = 1.0) -> None:
+                  augment_probability: float = 1.0, rough: float = 0.0) -> None:
     """Refuse the settings beyond :func:`check_remesh` that could not work."""
+    if not 0.0 <= rough <= 1.0:
+        raise ValueError(f"remesh_rough is the largest share of the way from the intact "
+                         f"surface's roughness to the break's: in [0, 1], got {rough:g}")
     if edge is not None:
         if len(edge) != 2 or not 0.0 < edge[0] <= edge[1]:
             raise ValueError(f"remesh_edge is two edge lengths, 0 < LOW <= HIGH, in world "
@@ -664,6 +682,187 @@ def deform_pieces(vertices: Sequence[np.ndarray], rng: np.random.Generator,
     return out
 
 
+# Texture-blind training (V9). The texture is white noise along the normal,
+# one number per vertex, smoothed over the mesh by 0 to ROUGH_SMOOTHING passes
+# (drawn per piece): from roughness at the scale of one edge to bumps a few
+# edges wide. It fades in over ROUGH_MARGIN of the piece's median edges from the
+# break (a smoothstep), so the rim where the break meets the intact surface keeps
+# its crease. Its amplitude is found by up to ROUGH_ITERATIONS refinements, at
+# most ROUGH_CAP of the piece's median edge, and no face turns over
+# (:func:`_unturned`).
+#
+# Measured on 40 Breaking Bad everyday training scenes, each perturbed by the
+# 400-epoch run's settings (--remesh_edge 0.012 0.018, gap 0.003, smooth 1,
+# noise 0.0003, deform 0.0004, jitter 0.0005). The median intact vertex reads
+# 0.0028 and the median break vertex 0.114, and in the median scene the intact
+# surface's median is 0.017 of the break's. With --remesh_rough 1 the intact
+# median is 0.046 and that scene ratio 0.39 (0.19 to 0.73 from the 10th to the
+# 90th percentile; per piece 0.21 to 0.92), which covers real bone's 0.16 to
+# 0.33. The breaks do not move. A scene took 0.53 s instead of 0.47 s (median,
+# the isotropic remeshing included). On 120 pieces of 30 scenes, the median
+# piece reached its drawn roughness to within 3% of the way. 34% stopped more
+# than 5% short, mostly pieces of a few dozen vertices or breaks far rougher
+# than the median, where the cap stops the amplitude.
+ROUGH_SMOOTHING = 2
+ROUGH_MARGIN = 2.0
+ROUGH_CAP = 0.5
+ROUGH_ITERATIONS = 8
+# A refinement stops within this share of the way to the target roughness.
+ROUGH_TOLERANCE = 0.05
+
+
+def _unit_vertex_normals(vertices: np.ndarray, faces: np.ndarray) -> np.ndarray:
+    """Area-weighted unit vertex normals, zero where a vertex has none: the
+    normals the network reads (:func:`reassembly.mesh.topology.vertex_normals`),
+    summed by ``bincount``."""
+    normal = _face_normals(vertices, faces)
+    total = np.zeros_like(vertices)
+    for k in range(3):
+        for axis in range(3):
+            total[:, axis] += np.bincount(faces[:, k], normal[:, axis], minlength=len(vertices))
+    length = np.linalg.norm(total, axis=1, keepdims=True)
+    return np.where(length > 0, total / np.maximum(length, 1e-300), 0.0)
+
+
+def _edge_roughness(vertices: np.ndarray, faces: np.ndarray, edges: np.ndarray
+                    ) -> Tuple[np.ndarray, np.ndarray]:
+    """``(roughness, defined)`` per vertex over the given ``edges``: 1 minus
+    the mean cosine between its normal and its neighbours'; defined where the
+    vertex has a normal and a neighbour with one."""
+    normal = _unit_vertex_normals(vertices, faces)
+    has = np.linalg.norm(normal, axis=1) > 0
+    keep = has[edges[:, 0]] & has[edges[:, 1]]
+    a, b = edges[keep, 0], edges[keep, 1]
+    cosine = np.einsum("ij,ij->i", normal[a], normal[b])
+    n = len(vertices)
+    count = np.bincount(a, minlength=n) + np.bincount(b, minlength=n)
+    total = np.bincount(a, cosine, minlength=n) + np.bincount(b, cosine, minlength=n)
+    defined = count > 0
+    return np.where(defined, 1.0 - total / np.maximum(count, 1), 0.0), defined
+
+
+def roughness(vertices: np.ndarray, faces: np.ndarray) -> np.ndarray:
+    """
+    Per vertex, 1 minus the mean cosine between its unit normal and its
+    neighbours' along the mesh's edges: 0 on a plane, larger the more the
+    normals turn from one vertex to the next. These are the normals the network
+    reads, along the edges its first layer reads; the fracture-head probe
+    measured roughness this way. 0 where a vertex has no normal or no neighbour.
+    """
+    from ..mesh.topology import unique_edges
+
+    vertices = np.asarray(vertices, dtype=np.float64)
+    faces = np.asarray(faces, dtype=np.int64)
+    if not len(faces):
+        return np.zeros(len(vertices))
+    return _edge_roughness(vertices, faces, unique_edges(faces, len(vertices)))[0]
+
+
+def _roughening(v: np.ndarray, f: np.ndarray, mask: np.ndarray, share: float, passes: int,
+                noise: np.ndarray) -> np.ndarray:
+    """The step that takes one piece's intact surface ``share`` of the way from
+    its roughness to its break's (:func:`roughen_pieces`); zero when there is
+    no way to go."""
+    from scipy.spatial import cKDTree
+
+    from ..mesh.decimate import edge_lengths
+    from ..mesh.topology import unique_edges
+
+    edges = unique_edges(f, len(v))
+    rough, defined = _edge_roughness(v, f, edges)
+    intact = ~mask & defined
+    on_break = mask & defined
+    zero = np.zeros_like(v)
+    if not intact.any() or not on_break.any() or share <= 0.0:
+        return zero
+    start = float(np.median(rough[intact]))
+    target = start + share * (float(np.median(rough[on_break])) - start)
+    if target <= start:
+        return zero
+    # The texture: the noise, smoothed `passes` times over the mesh.
+    field = np.asarray(noise, dtype=np.float64).copy()
+    count = np.maximum(np.bincount(edges.ravel(), minlength=len(v)), 1)
+    for _ in range(int(passes)):
+        total = (np.bincount(edges[:, 0], field[edges[:, 1]], minlength=len(v))
+                 + np.bincount(edges[:, 1], field[edges[:, 0]], minlength=len(v)))
+        field = 0.5 * (field + total / count)
+    # Faded in from the break, and nothing on it.
+    edge = float(np.median(edge_lengths(v, f)))
+    distance = cKDTree(v[mask]).query(v)[0]
+    u = np.clip(distance / max(ROUGH_MARGIN * edge, 1e-30), 0.0, 1.0)
+    field = field * (u * u * (3.0 - 2.0 * u))
+    field[mask] = 0.0
+    scale = float(np.sqrt(np.mean(field[~mask] ** 2)))
+    if not scale > 0.0:
+        return zero
+    direction = (field / scale)[:, None] * _unit_vertex_normals(v, f)
+
+    def reached(amplitude):
+        step = _unturned(v, f, amplitude * direction)
+        r, d = _edge_roughness(v + step, f, edges)
+        return float(np.median(r[intact & d])) if (intact & d).any() else start, step
+
+    # Roughness grows about as the square of the amplitude: each refinement
+    # takes the amplitude that the last one's growth says reaches the target.
+    cap = ROUGH_CAP * edge
+    amplitude = min(0.1 * edge, cap)
+    step = zero
+    for _ in range(ROUGH_ITERATIONS):
+        now, step = reached(amplitude)
+        if abs(now - target) <= ROUGH_TOLERANCE * (target - start):
+            break
+        if now <= start:
+            if amplitude >= cap:
+                break
+            amplitude = min(2.0 * amplitude, cap)
+            continue
+        wanted = amplitude * np.sqrt((target - start) / (now - start))
+        if amplitude >= cap and wanted >= cap:
+            break
+        amplitude = min(wanted, cap)
+    return step
+
+
+def roughen_pieces(vertices: Sequence[np.ndarray], faces: Sequence[np.ndarray],
+                   breaks: Sequence[np.ndarray], rng: np.random.Generator,
+                   share: float) -> List[np.ndarray]:
+    """
+    Every piece's intact surface (the vertices not in ``breaks``) roughened
+    toward its own break's roughness: its median :func:`roughness` taken a
+    share of the way from where it is to the break's median, the share drawn
+    per piece from ``[0, share]``. So 1 makes some pieces' intact surfaces as
+    rough as their breaks, and roughness alone no longer tells the two apart.
+    Medians, as the fracture-head probe measured: a Breaking Bad piece's
+    intact surface is mostly smooth, with a few creases that would carry a
+    mean.
+
+    Each intact vertex moves along its normal by a texture, white noise
+    smoothed over the mesh by 0 to :data:`ROUGH_SMOOTHING` passes (drawn per
+    piece), faded in over :data:`ROUGH_MARGIN` median edges from the break.
+    The amplitude is refined until the intact surface reads the drawn
+    roughness, to within :data:`ROUGH_TOLERANCE` of the way, or until it
+    reaches :data:`ROUGH_CAP` of the median edge. No face turns over
+    (:func:`_unturned`), and the break does not move. A piece whose break is no
+    rougher than its intact surface, or that has no break or nothing intact, is
+    left as it is. Draws the same numbers whatever the masks hold; 0 leaves the
+    pieces where they are.
+    """
+    vertices = [np.asarray(v, dtype=np.float64) for v in vertices]
+    if not share:
+        return vertices
+    shares = rng.uniform(0.0, share, size=len(vertices))
+    passes = rng.integers(0, ROUGH_SMOOTHING + 1, size=len(vertices))
+    out = []
+    for v, f, mask, piece_share, piece_passes in zip(vertices, faces, breaks, shares, passes):
+        noise = rng.normal(0.0, 1.0, len(v))
+        f = np.asarray(f, dtype=np.int64)
+        mask = np.asarray(mask, dtype=bool)
+        if len(f) and mask.any() and not mask.all():
+            v = v + _roughening(v, f, mask, float(piece_share), int(piece_passes), noise)
+        out.append(v)
+    return out
+
+
 def remesh_scene(vertices: Sequence[np.ndarray], faces: Sequence[np.ndarray],
                  rng: np.random.Generator, spec: Remesh, *, remesh: bool = True,
                  perturb: bool = True):
@@ -676,13 +875,15 @@ def remesh_scene(vertices: Sequence[np.ndarray], faces: Sequence[np.ndarray],
       distance-based term are found;
     * ``surface`` -- then opened, smoothed and bent: what the fracture labels
       are computed on;
-    * ``moved`` -- then the correlated noise and the jitter: what the model
-      reads. The dihedral test reads noise as fracture (module docstring), so
-      the labels are computed before it.
+    * ``moved`` -- then the correlated noise, the jitter and, with
+      ``spec.rough``, the intact surface roughened (:func:`roughen_pieces`):
+      what the model reads. The dihedral test reads noise as fracture (module
+      docstring), so the labels are computed before it.
 
     ``remesh=False`` keeps the stored tessellation, ``perturb=False`` moves
     nothing. One generator, drawn in that order -- with only ``gap`` and
-    ``jitter`` set, the numbers :func:`remesh_pieces` has always drawn.
+    ``jitter`` set, the numbers :func:`remesh_pieces` has always drawn, and
+    with ``rough`` 0 every number V8 drew.
     """
     vertices = [np.asarray(v, dtype=np.float64) for v in vertices]
     faces = [np.asarray(f, dtype=np.int64) for f in faces]
@@ -697,7 +898,7 @@ def remesh_scene(vertices: Sequence[np.ndarray], faces: Sequence[np.ndarray],
         return closed, closed, closed, faces
     breaks = None
     surface = closed
-    if spec.gap or spec.smooth or spec.jitter:
+    if spec.gap or spec.smooth or spec.jitter or spec.rough:
         breaks = break_masks(vertices, closed)
     if spec.gap:
         surface = open_pieces(surface, faces, breaks, rng, spec.gap)
@@ -706,7 +907,10 @@ def remesh_scene(vertices: Sequence[np.ndarray], faces: Sequence[np.ndarray],
     if spec.deform:
         surface = deform_pieces(surface, rng, spec.deform)
     moved = noise_pieces(surface, faces, rng, spec.noise) if spec.noise else surface
-    return closed, surface, jitter_pieces(moved, breaks, rng, spec.jitter), faces
+    moved = jitter_pieces(moved, breaks, rng, spec.jitter)
+    if spec.rough:
+        moved = roughen_pieces(moved, faces, breaks, rng, spec.rough)
+    return closed, surface, moved, faces
 
 
 def remesh_pieces(vertices: Sequence[np.ndarray], faces: Sequence[np.ndarray],
@@ -725,8 +929,9 @@ def remesh_pieces(vertices: Sequence[np.ndarray], faces: Sequence[np.ndarray],
 
 
 __all__ = ["DEFORM_LENGTH", "GAP_LENGTH", "GAP_REACH", "GAP_SPREAD", "GAP_TERMS",
-           "ISOTROPIC_ITERATIONS", "NOISE_LENGTH", "Remesh", "break_masks", "carry_masks",
+           "ISOTROPIC_ITERATIONS", "NOISE_LENGTH", "ROUGH_CAP", "ROUGH_MARGIN", "ROUGH_SMOOTHING",
+           "Remesh", "break_masks", "carry_masks",
            "check_augment", "check_remesh", "collapse_pieces", "deform_pieces",
            "isotropic_pieces", "jitter_pieces", "noise_pieces", "open_pieces",
-           "remesh_isotropic", "remesh_pieces", "remesh_scene", "smooth_pieces",
-           "thin_keeping_topology", "try_isotropic"]
+           "remesh_isotropic", "remesh_pieces", "remesh_scene", "roughen_pieces", "roughness",
+           "smooth_pieces", "thin_keeping_topology", "try_isotropic"]

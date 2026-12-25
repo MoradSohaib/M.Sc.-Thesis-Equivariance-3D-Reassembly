@@ -14,6 +14,8 @@ Train, resume, or evaluate the V-GAT reassembly model.
         --remesh_jitter 0.0005 --augment_probability 0.625 --w_consistency 0.5 \\
         --schedule intra intra intra intra segment global cross intra cross intra cross intra
                                                    # the sim-to-real run (docs/SIM2REAL.md)
+    python -m scripts.train --root_dir ... --init_from path/to/best.pt --remesh_edge 0.012 0.018 \\
+        --remesh_rough 1 ...                       # V9: texture-blind fine-tuning
     python -m scripts.train --root_dir external --evaluate --checkpoint path/to/best.pt \\
         --data_subsets bone_real --split all --label_method marked   # the oracle: true breaks
     python -m scripts.train --root_dir ... --evaluate --data_subsets artifact_compressed --split all \\

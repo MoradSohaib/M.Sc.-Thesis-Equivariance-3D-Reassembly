@@ -125,6 +125,10 @@ HELP = {
     "remesh_deform": "with --remesh/--remesh_edge: bend every piece by its own slow field "
                      "of up to this standard deviation (world units); keep it well under "
                      "stage two's RANSAC tolerance",
+    "remesh_rough": "V9, texture-blind training. With --remesh/--remesh_edge: roughen each "
+                    "perturbed piece's intact surface toward its own break's roughness, by a "
+                    "share of the way drawn per piece from [0, this] (1: up to as rough as "
+                    "the break); the break and the true break stay as they are",
     "remesh_probability": "the share of each optimizer step's training scenes remeshed; "
                           "the rest as stored",
     "augment_probability": "the share of each optimizer step's training scenes whose breaks "

@@ -282,6 +282,20 @@ class Config:
     (:func:`reassembly.data.remesh.deform_pieces`). Keep it well under stage
     two's RANSAC tolerance (0.05 of the largest piece's radius); 0.003 is a
     fifth of it on a piece of radius 0.3. 0: none."""
+    remesh_rough: float = 0.0
+    """
+    V9, texture-blind training. With ``--remesh`` or ``--remesh_edge``: each
+    perturbed piece's intact surface roughened toward its own break's
+    roughness, by a share of the way drawn per piece from [0, this]
+    (:func:`reassembly.data.remesh.roughen_pieces`). Roughness is 1 minus the
+    mean cosine between a vertex normal and its neighbours'. Breaking Bad's
+    breaks read 28 times rougher than its intact surfaces, real bone's only 3
+    to 4 times, and a fracture head trained on the first marks a third or more
+    of the intact bone. 1: some pieces' intact surfaces as rough as their
+    breaks. The break vertices do not move and the true break, which trains
+    the head, is unchanged. Applied last, after the jitter, to what the model
+    reads. 0: none, every number drawn as V8 drew it.
+    """
     remesh_probability: float = 1.0
     """The share of the training scenes remeshed by ``--remesh`` or
     ``--remesh_edge``; the rest are left as stored. One draw per scene and
@@ -676,7 +690,8 @@ class Config:
         if self.remesh_edge is not None:
             self.remesh_edge = tuple(float(value) for value in self.remesh_edge)
         check_augment(self.remesh_edge, self.remesh_smooth, self.remesh_noise,
-                      self.remesh_deform, self.remesh_probability, self.augment_probability)
+                      self.remesh_deform, self.remesh_probability, self.augment_probability,
+                      rough=self.remesh_rough)
         if self.remesh is not None:
             if len(self.remesh) != 2:
                 raise ValueError(f"remesh is two numbers, LOW HIGH, got {self.remesh!r}")
@@ -685,10 +700,11 @@ class Config:
         elif self.remesh_edge is not None:
             check_remesh(1.0, 1.0, self.remesh_jitter, self.remesh_gap)
         elif (self.remesh_jitter or self.remesh_gap or self.remesh_smooth or self.remesh_noise
-              or self.remesh_deform):
-            raise ValueError("remesh_jitter, remesh_gap, remesh_smooth, remesh_noise and "
-                             "remesh_deform apply to remeshed pieces: give --remesh LOW HIGH "
-                             "or --remesh_edge LOW HIGH (--remesh 1 1 keeps every face)")
+              or self.remesh_deform or self.remesh_rough):
+            raise ValueError("remesh_jitter, remesh_gap, remesh_smooth, remesh_noise, "
+                             "remesh_deform and remesh_rough apply to remeshed pieces: give "
+                             "--remesh LOW HIGH or --remesh_edge LOW HIGH (--remesh 1 1 keeps "
+                             "every face)")
         if self.val_remesh and self.remesh is None and self.remesh_edge is None:
             raise ValueError("val_remesh validates on scenes remeshed by the training "
                              "settings: give --remesh_edge LOW HIGH (or --remesh LOW HIGH)")
@@ -871,7 +887,8 @@ class BreakingBadScenes:
                             remesh_probability=1.0 if validating
                             else config.remesh_probability,
                             augment_probability=validation_perturbed(config) if validating
-                            else config.augment_probability)
+                            else config.augment_probability,
+                            rough=config.remesh_rough)
         if remesh is not None and config.label_method == "coincidence":
             raise ValueError("--label_method coincidence finds a break by its coincident "
                              "vertices, which remeshing removes: use dihedral (or marked) "
@@ -2724,7 +2741,7 @@ _DATA = ("label_method", "sharp_threshold", "tokens_per_scene", "token_mode",
          "contact_radius", "contact_band", "remesh", "remesh_jitter", "remesh_gap",
          "remesh_edge", "remesh_smooth", "remesh_noise", "remesh_deform",
          "remesh_probability", "augment_probability", "val_remesh",
-         "val_augment_probability")
+         "val_augment_probability", "remesh_rough")
 # Data fields added after checkpoints were first written, read as what those
 # runs did: a checkpoint without `max_fragments` or `min_fragments` used every
 # break pattern, and one without the rest trained on coincidence clusters,
@@ -2736,13 +2753,13 @@ _DATA_BEFORE_IT_EXISTED = {"max_fragments": None, "min_fragments": None,
                            "remesh_edge": None, "remesh_smooth": 0, "remesh_noise": 0.0,
                            "remesh_deform": 0.0, "remesh_probability": 1.0,
                            "augment_probability": 1.0, "val_remesh": False,
-                           "val_augment_probability": None}
+                           "val_augment_probability": None, "remesh_rough": 0.0}
 # Data fields that shape the TRAINING scenes only: a resume onto a change is
 # announced like any other, but an evaluation does not take them from the
 # checkpoint -- it is remeshed only when it is asked to be (`evaluate`).
 _TRAINING_ONLY = ("remesh", "remesh_jitter", "remesh_gap", "remesh_edge", "remesh_smooth",
                   "remesh_noise", "remesh_deform", "remesh_probability", "augment_probability",
-                  "val_remesh", "val_augment_probability")
+                  "val_remesh", "val_augment_probability", "remesh_rough")
 
 
 def _stored_architecture(stored: Dict) -> Dict:
@@ -3793,7 +3810,10 @@ def _contact_banner(config: Config) -> List[str]:
             (config.remesh_smooth, f", worn by up to {config.remesh_smooth} smoothing steps"),
             (config.remesh_deform, f", bent by up to {config.remesh_deform:g}"),
             (config.remesh_noise, f", rippled by up to {config.remesh_noise:g}"),
-            (config.remesh_jitter, f", jitter {config.remesh_jitter:g}")) if value)
+            (config.remesh_jitter, f", jitter {config.remesh_jitter:g}"),
+            (config.remesh_rough, f", intact surfaces roughened up to "
+                                  f"{config.remesh_rough:.0%} of the way to the break's "
+                                  f"roughness")) if value)
         lines.append(f"  remeshed      each training piece on its own: {how}{moves}"
                      + (f"; validation remeshed too, every scene, "
                         f"{validation_perturbed(config):.1%} of them perturbed, the same "

@@ -3,6 +3,16 @@
 Reassembling a shattered object from its fragments, with an SO(3)-equivariant
 graph network trained on commodity hardware.
 
+> **Branch V9** is V8 with one addition, texture-blind training, for a
+> fine-tuning experiment. V8 stays the main version of the project.
+> `--remesh_rough SHARE` roughens each perturbed training piece's intact surface
+> toward its own break's roughness, by a share of the way drawn per piece from
+> `[0, SHARE]` (`reassembly.data.remesh.roughen_pieces`). The fracture head
+> learned that a rough surface is a break: on Breaking Bad a break is about 28
+> times rougher than the intact surface, but on real bone only 3 to 4 times.
+> With the flag at 0 (the default) V9 draws every number V8 draws and trains
+> exactly as V8 does. The tests are in `tests/test_texture_blind.py`.
+
 M.Sc. thesis project, built on the [Breaking Bad](https://breaking-bad-dataset.github.io/)
 dataset. The data and geometry layer, the equivariant network and the training
 engine are all here; the translation solver is not. Nothing has been trained on
