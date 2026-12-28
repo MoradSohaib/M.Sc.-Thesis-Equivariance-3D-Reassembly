@@ -41,6 +41,10 @@
   \renewcommand{\dblfloatpagefraction}{0.7}
   \renewcommand{\floatpagefraction}{0.7}
   \renewcommand{\textfraction}{0.1}
+  \makeatletter                       % a page of floats stacks them from the top, not spread out
+  \setlength{\@fptop}{0pt}\setlength{\@fpsep}{12pt}\setlength{\@fpbot}{0pt plus 1fil}
+  \setlength{\@dblfptop}{0pt}\setlength{\@dblfpsep}{12pt}\setlength{\@dblfpbot}{0pt plus 1fil}
+  \makeatother
 \fi
 \graphicspath{{figures/}}
 \hyphenation{RePAIR Fractura RIVET}      % names that must not be hyphenated
