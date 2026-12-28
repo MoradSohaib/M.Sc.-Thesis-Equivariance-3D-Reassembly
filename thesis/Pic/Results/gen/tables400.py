@@ -286,3 +286,15 @@ for name in ("artifact", "vc_artifact"):
     print(f"%%   without the consistency term, {name} 2-20: {100 * float(r['nocons_PA']):.1f} vs {100 * float(r['reported_PA']):.1f}; "
           f"true {100 * float(s_['nocons_PA']):.1f} vs {100 * float(s_['reported_PA']):.1f}; head precision "
           f"{float(r['nocons_head_precision']):.3f} vs {float(r['reported_head_precision']):.3f}")
+# The remeshed test of both ablation runs (paper/tools/campaign400/remeshed_ablation.py): the 5,946 held-out everyday
+# assemblies of 2-20 pieces, every piece remeshed on its own, opened and jittered; the reported model from the CPU campaign.
+RM = {(r["model"], r["labels"]): r for r in csv.DictReader(open(f"{D}/remeshed400_ablation.csv"))}
+print("%% tab:noaug, the remeshed row (predicted / true without augmentation, without the consistency term, then the reported model)")
+cells = " & ".join(pct(float(RM[m, l]["part_accuracy"]) / 100) for m in ("noaug", "nocons", "reported") for l in ("predicted", "true"))
+print(f"اشیای روزمره، بازمش‌بندی‌شده، ۲ تا ۲۰ قطعه & {fa(RM['reported', 'predicted']['assemblies'])} & {cells} \\\\")
+for m in ("noaug", "nocons"):
+    for l in ("predicted", "true"):
+        r = RM[m, l]
+        print(f"%%   remeshed, {m} {l}: {float(r['part_accuracy']):.2f} vs {float(RM['reported', l]['part_accuracy']):.2f}, paired "
+              f"{float(r['minus_reported']):+.2f} (s.e. {float(r['minus_reported_se']):.2f}; {r['better']} better, {r['worse']} worse)"
+              + (f"; head precision / recall {r['head_precision']} / {r['head_recall']}" if r["head_precision"] else ""))

@@ -1,0 +1,7 @@
+model,labels,assemblies,part_accuracy,rotation_error_deg,translation_error,chamfer,head_precision,head_recall,minus_reported,minus_reported_se,better,worse
+reported,predicted,5946,76.5076,24.58,0.05545,0.005545,0.716,0.875,,,,
+reported,true,5946,78.9383,24.32,0.04473,0.00506,,,,,,
+noaug,predicted,5946,6.2407,83.17,0.22758,0.025277,0.464,0.044,-70.267,0.519,74,4992
+noaug,true,5946,21.221,81.53,0.14974,0.016931,,,-57.717,0.563,122,4329
+nocons,predicted,5946,77.5532,23.41,0.0542,0.005516,0.655,0.919,1.046,0.223,710,536
+nocons,true,5946,79.4468,23.5,0.04367,0.004972,,,0.508,0.204,631,536

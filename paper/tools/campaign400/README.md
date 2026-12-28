@@ -119,5 +119,24 @@ python3 noaug_bb.py $RUN/tables/checkpoint-v8-400-nocons-best/breaking_bad.csv $
     $RUN/eval/checkpoint-v8-400-nocons-best/breaking_bad $WORK/campaign/eval/breaking_bad --prefix nocons
 ```
 
+`remeshed_ablation.py` adds the remeshed Breaking Bad test of both runs (notebook 11's `bb_extra` variant `remeshed`):
+the 5,946 held-out everyday assemblies of 2-20 pieces, every piece remeshed on its own with an edge drawn from
+0.012-0.018, its breaks opened by up to 0.003 and jittered by 0.0005, with predicted and with true breaks. It checks that
+every file used the same settings, pairs each run with this campaign's result of the same test for the reported model
+(the "Remeshed, opened, jittered" rows of the paper's evaluation-choices table), and writes `remeshed400_ablation.csv`
+(one row per model and label setting) and `remeshed400_scenes.csv` (every assembly's part accuracy for every model and
+setting). `tables400.py` prints the remeshed row of the ablation table from it.
+
+```sh
+# the runs' files, from the outputs bucket:
+#   v8-400-<run>/eval/checkpoint-v8-400-<run>-best/breaking_bad/everyday_val/2-20/<labels>-remeshed/
+#   val_metrics_iso0.012-0.018j0.0005g0.003.json
+C=$WORK/campaign/eval/breaking_bad/everyday_val/2-20
+python3 remeshed_ablation.py $D/remeshed400_ablation.csv $D/remeshed400_scenes.csv \
+    $C/predicted-remeshed/val_metrics.json $C/true-remeshed/val_metrics.json \
+    --run noaug noaug_predicted_remeshed.json noaug_true_remeshed.json \
+    --run nocons nocons_predicted_remeshed.json nocons_true_remeshed.json
+```
+
 (`$RUN` is the run's folder of the outputs bucket, here `v8-400-nocons`; the no-augmentation run is written the same
 way without `--prefix`.)

@@ -211,16 +211,22 @@ sets, the standard error over assemblies is 9 to 11 points.
 % reported model is the CPU campaign's preparation sweep. The Breaking Bad rows (2+, each group weighted by its
 % assemblies) and the tab:bb block come from each run's full GPU evaluations against notebook 3's
 % (noaug400_bb.csv and nocons400_bb.csv from paper/tools/campaign400/noaug_bb.py, paired on the held-out set; every
-% metric is a mean over assemblies, as in notebook 3's table).
+% metric is a mean over assemblies, as in notebook 3's table). The remeshed row: the 5,946 held-out everyday
+% assemblies of 2-20 pieces, every piece remeshed on its own, opened and jittered (tab:bbextra), from each run's own
+% GPU evaluation (notebook 11's bb_extra variant "remeshed") and the reported model's CPU campaign, paired assembly by
+% assembly (thesis/Pic/Results/data/remeshed400_ablation.csv and remeshed400_scenes.csv from
+% paper/tools/campaign400/remeshed_ablation.py).
 \begin{table*}[t]
   \centering\tablesize
   \setlength{\tabcolsep}{3pt}
   \caption{Part accuracy (\%) of the same network trained without the
     augmentation, with it but without the consistency term, and as reported,
     with predicted and with true breaks. Breaking Bad: every assembly of two or
-    more pieces, from each model's full GPU evaluation. Scans and bones: each
-    model's own GPU run, which scored the reported model with the same results,
-    except the reported model on the remeshed bones (CPU).}
+    more pieces, from each model's full GPU evaluation. Remeshed: the held-out
+    everyday assemblies of 2--20 pieces, every piece remeshed on its own, opened
+    and jittered (Table~\ref{tab:bbextra}). Scans and bones: each model's own
+    GPU run, which scored the reported model with the same results. The
+    reported model's two remeshed rows come from a CPU run.}
   \label{tab:noaug}
   \begin{tabular}{@{}l r rr rr rr@{}}
     \toprule
@@ -229,6 +235,7 @@ sets, the standard error over assemblies is 9 to 11 points.
     Test set & Assemblies & Pred. & True & Pred. & True & Pred. & True \\
     \midrule
     Breaking Bad everyday, held out   & 7,275  & 95.3 & 95.6 & 91.7 & 92.9 & 92.2 & 93.3 \\
+    \quad remeshed, 2--20 pieces     & 5,946  & 6.2  & 21.2 & 77.6 & 79.4 & 76.5 & 78.9 \\
     Breaking Bad artifact             & 16,276 & 94.7 & 95.1 & 76.6 & 93.2 & 81.7 & 93.3 \\
     \midrule
     Fantastic Breaks                  & 150 & 0.7  & 22.7 & 72.7 & 95.3 & 72.7 & 94.0 \\
@@ -271,6 +278,8 @@ points, mostly from the fracture head, whose precision there is 0.28 for the
 reported model and 0.88 without augmentation. Given the true breaks, the gaps
 on 2--20 pieces are under one point. The augmentation thus costs accuracy on
 the simulator's own meshes, but without it the network does not work on scans.
+Nor does it work on Breaking Bad's held-out objects once every piece is
+remeshed on its own, opened and jittered (Table~\ref{tab:noaug}).
 On the scans as stored, both models fail, with
 at most 7.4\% given predicted breaks, so remeshing the scans helps only the
 model trained on remeshed objects. The augmentation and its consistency term
@@ -293,7 +302,10 @@ slightly weaker. On the same held-out everyday assemblies, it is 0.3 points
 with more than 20. On artifacts with predicted breaks, part
 accuracy on 2--20 pieces falls from 85.4\% to 79.9\%. Its fracture head marks
 even more of the surface, with a precision of 0.24 there against 0.28. Given
-the true breaks, the gap closes. The term needs one more forward pass without
+the true breaks, the gap closes. The consistency term thus improves
+generalization beyond the training data, to the unseen artifacts and to the
+real bones. On remeshed Breaking Bad objects, which resemble the augmented
+training data, it brings no gain. The term needs one more forward pass without
 gradient for every perturbed object. Without it, the median epoch takes
 828\,s and all 400 epochs took about 96 hours. The augmentation and the term
 add about 460\,s to each epoch, and the term takes about 78\,s of it. Both
