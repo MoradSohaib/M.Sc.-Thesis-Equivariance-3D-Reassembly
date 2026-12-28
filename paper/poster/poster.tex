@@ -1,0 +1,314 @@
+% RIVET conference poster: A0 portrait (841 x 1189 mm), from the paper's figures and numbers.
+%
+% Build, in paper/poster:   latexmk -xelatex -outdir=build poster.tex
+% Needs XeLaTeX (fontspec) and TeX Live's tikz, booktabs and qrcode. The typeface, Inter (SIL Open
+% Font License, fonts/OFL.txt), ships in fonts/. The figures are the paper's own (../figures): the top
+% rows of Figs. 2 and 3, and our cells of Fig. 1. The charts are drawn here, from the paper's tables.
+%
+% Layout, after the usual poster advice: the main finding in one sentence under the title, four key
+% numbers, a picture of the results, then how it works and what it achieves, each heading a statement.
+% About 650 words, body text 30 pt, no abstract. Writing rules as in the paper: no semicolons or
+% dashes in the prose.
+%
+% Every number is from the paper. The comment above each block names its source in sections/*.tex.
+% Chart colours (validated for colour-blind readers): blue for RIVET, orange for the network trained
+% without the augmentation, grey for other methods and for published reference lines.
+\documentclass{article}
+\usepackage[paperwidth=841mm, paperheight=1189mm, margin=20mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Inter}[Path=fonts/, Extension=.otf, UprightFont=*-Regular, ItalicFont=*-Italic,
+  BoldFont=*-Bold, FontFace={sb}{n}{*-SemiBold}]
+\newcommand{\sbseries}{\fontseries{sb}\selectfont}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{booktabs}
+\usepackage{colortbl}   % \arrayrulecolor
+\usepackage{array}      % number columns in tabular figures
+\newcolumntype{N}{>{\addfontfeatures{Numbers=Tabular}}r}
+\usepackage{qrcode}
+\graphicspath{{../figures/}{img/}}
+
+% The address behind the QR code and in the footer. Change it here only (for example, to the paper's
+% page once it is published).
+\newcommand{\posterurl}{https://github.com/MoradSohaib/M.Sc.-Thesis-Equivariance-3D-Reassembly}
+\newcommand{\posterurltext}{github.com/MoradSohaib/\\M.Sc.-Thesis-Equivariance-3D-Reassembly}
+
+% ---- colours -------------------------------------------------------------------------------------
+\definecolor{ink}{HTML}{191919}     % text
+\definecolor{ink2}{HTML}{666666}    % secondary text: captions, axes, legends
+\definecolor{gridc}{HTML}{E7E7E7}   % chart gridlines
+\definecolor{axisc}{HTML}{C2C2C2}   % chart baselines and table rules
+\definecolor{rivet}{HTML}{257DE0}   % RIVET in every chart
+\definecolor{noaug}{HTML}{F47230}   % the same network trained without the augmentation
+\definecolor{other}{HTML}{BDBDBD}   % other methods
+\definecolor{navy}{HTML}{0E3D7E}    % title, headings, the main finding
+\definecolor{tint}{HTML}{EEF4FC}    % background of the key numbers
+
+% ---- type sizes (A0, read from 1 to 3 m) ---------------------------------------------------------
+\newcommand{\sizeTitle}{\fontsize{64}{74}\selectfont}
+\newcommand{\sizeAuthor}{\fontsize{40}{50}\selectfont}
+\newcommand{\sizeBanner}{\fontsize{46}{57}\selectfont}
+\newcommand{\sizeStat}{\fontsize{50}{56}\selectfont}
+\newcommand{\sizeHead}{\fontsize{40}{48}\selectfont}
+\renewcommand{\normalsize}{\fontsize{28}{36}\selectfont}
+\newcommand{\sizeSmall}{\fontsize{24}{30.5}\selectfont}
+\newcommand{\sizeTick}{\fontsize{21}{25}\selectfont}
+\newcommand{\sizeRef}{\fontsize{20}{25}\selectfont}
+
+\frenchspacing                        % one even space after a full stop
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\hyphenpenalty=10000 \exhyphenpenalty=10000   % no hyphenation on a poster
+\color{ink}
+\pagestyle{empty}
+\newlength{\gap}\setlength{\gap}{11.5mm}        % between the blocks of the page
+\newlength{\colgap}\setlength{\colgap}{16mm}  % between columns
+
+% A block heading: a rule, then the block's message.
+\newcommand{\panelhead}[1]{{\color{navy}\rule{\linewidth}{2.2mm}}\par\vspace{5mm}%
+  {\sizeHead\sbseries\color{navy}#1\par}\vspace{6mm}}
+% A paragraph with a bold lead-in.
+\newcommand{\lead}[1]{{\sbseries\color{navy}#1}\enspace}
+% Text in a column of the given width, ragged right. The widths of a row add up to a little less
+% than the line, with \hfill between the columns, so that rounding never breaks the row.
+\newenvironment{col}[1]{\begin{minipage}[t]{#1}\raggedright}{\end{minipage}}
+
+% ---- chart parts (TikZ, units of 1 mm) -----------------------------------------------------------
+% A vertical bar from the baseline: x centre #1, height #2, width #3, colour #4. Rounded at its data
+% end only.
+\newcommand{\barv}[4]{\pgfmathsetmacro{\rr}{min(1.2,#2/2)}%
+  \fill[#4] ({#1-#3/2},0) -- ({#1-#3/2},{#2-\rr}) arc[start angle=180, end angle=90, radius=\rr mm]
+    -- ({#1+#3/2-\rr},#2) arc[start angle=90, end angle=0, radius=\rr mm] -- ({#1+#3/2},0) -- cycle;}
+% A horizontal bar from the baseline: y centre #1, length #2, thickness #3, colour #4.
+\newcommand{\barh}[4]{\pgfmathsetmacro{\rr}{min(1.2,#2/2)}%
+  \fill[#4] (0,{#1-#3/2}) -- ({#2-\rr},{#1-#3/2}) arc[start angle=-90, end angle=0, radius=\rr mm]
+    -- (#2,{#1+#3/2-\rr}) arc[start angle=0, end angle=90, radius=\rr mm] -- (0,{#1+#3/2}) -- cycle;}
+% A legend key: a filled swatch, or a short reference line (#2 = dash pattern).
+\newcommand{\keybox}[1]{\tikz[baseline=-0.6ex]\fill[#1] (0,-2.6mm) rectangle (5.2mm,2.6mm);}
+\newcommand{\keyline}[1]{\tikz[baseline=-0.6ex]\draw[ink2, line width=0.6mm, #1] (0,0) -- (11mm,0);}
+
+\begin{document}
+\normalsize\raggedright
+
+% ==== header ======================================================================================
+\begin{minipage}[c]{72mm}\includegraphics[width=72mm]{iust}\end{minipage}%
+\hspace{12mm}%
+\begin{minipage}[c]{606mm}\raggedright
+  {\sizeTitle\bfseries\color{navy}RIVET: Rotation-Invariant Vertex Descriptors\\
+   for Lightweight 3D Fracture Reassembly\par}
+  \vspace{6mm}
+  {\sizeAuthor\sbseries Sohaib Moradi\hspace{18mm}Nasser Mozayani*\par}
+  \vspace{2mm}
+  {\sizeSmall Iran University of Science and Technology\par
+   \vspace{1mm}{\color{ink2}sohaib\_moradi@comp.iust.ac.ir\hspace{9mm}mozayani@iust.ac.ir\hspace{9mm}%
+   *Corresponding author}\par}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{80mm}\centering
+  \qrcode[height=68mm]{\posterurl}\par\vspace{4mm}
+  {\sizeTick\color{ink2}Paper and code\par}
+\end{minipage}
+\par\vspace{\gap}
+
+% ==== the main finding (abstract, conclusion) =====================================================
+\colorbox{navy}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep}\vspace{7mm}\centering
+  {\sizeBanner\sbseries\color{white}With rotation symmetry built in, a 3.18M-parameter network trained\\
+   on one GPU comes close to the accuracy of much larger reassembly models.\par}
+  \vspace{7mm}\end{minipage}}
+\par\vspace{\gap}
+
+% ==== key numbers: Table tab:cost (3.18M, 56.2M, 106 and 480 GPU-hours), tab:bb (96.8), the
+% ==== equivariance check of Sec. results (3e-5 degrees) =============================================
+\newcommand{\stat}[2]{\colorbox{tint}{\begin{minipage}[t][47mm][t]{\dimexpr(\linewidth-3\colgap)/4-2\fboxsep-0.5pt}%
+  \vspace{4mm}\hspace{6mm}\begin{minipage}[t]{\dimexpr\linewidth-12mm}\raggedright
+  {\sizeStat\bfseries\color{navy}#1\par}\vspace{2mm}{\fontsize{22}{27}\selectfont\color{ink2}#2\par}\end{minipage}\end{minipage}}}
+\setlength{\fboxsep}{0pt}%
+\stat{3.18M}{parameters, about 18× fewer than GARF [2]}\hfill
+\stat{106}{GPU-hours to train on one GPU, against 480 for GARF on four}\hfill
+\stat{96.8\%}{part accuracy on held-out Breaking Bad objects of 2–20 pieces}\hfill
+\stat{3×10\textsuperscript{−5}°}{the most a placed piece's rotation error changes when the input is rotated}
+\par\vspace{\gap}
+
+% ==== Fig. 1, our cells (sections/introduction.tex; errors: sections/results.tex) =================
+\panelhead{Every visible fragment placed, on held-out objects and on artifacts training never sees}
+\newlength{\heroh}\setlength{\heroh}{85mm}
+\begin{minipage}[c]{595mm}\centering\setlength{\tabcolsep}{0pt}\sizeSmall
+\begin{tabular}{@{}c@{\hspace{8mm}}c@{\hspace{8mm}}c@{\hspace{8mm}}c@{\hspace{8mm}}c@{\hspace{24mm}}c@{\hspace{8mm}}c@{}}
+  \multicolumn{5}{c}{\color{ink2}Breaking Bad everyday objects, held out}
+    & \multicolumn{2}{c}{\color{ink2}Breaking Bad artifacts, unseen} \\[-2mm]
+  \arrayrulecolor{axisc}\cmidrule[0.6mm](r{12mm}){1-5}\cmidrule[0.6mm](l{12mm}){6-7} \\[-6mm]
+  \includegraphics[height=\heroh]{teaser/tube_ours} & \includegraphics[height=\heroh]{teaser/bowl_ours}
+  & \includegraphics[height=\heroh]{teaser/cup_ours} & \includegraphics[height=\heroh]{teaser/mug_ours}
+  & \includegraphics[height=\heroh]{teaser/plate_ours} & \includegraphics[height=\heroh]{teaser/cat_ours}
+  & \includegraphics[height=\heroh]{teaser/bust_ours}
+\end{tabular}\end{minipage}\hfill
+\begin{minipage}[c]{180mm}\raggedright\sizeSmall\color{ink2}
+  RIVET is trained only on simulated fractures of Breaking Bad's everyday objects [1] and tested
+  without fine-tuning. The only misplaced fragments here are slivers of at most 20 vertices.
+\end{minipage}
+\par\vspace{\gap}
+
+% ==== how it works: the top row of Fig. 2 (figures/overview.pdf) and sections/method.tex ==========
+\panelhead{Learn only what matches: symmetry is built in, poses come from geometry}
+\includegraphics[width=\linewidth, trim=0 233.7 0 0, clip]{overview}\par\vspace{9mm}
+\newlength{\qcol}\setlength{\qcol}{\dimexpr(\linewidth-3\colgap)/4-0.5pt}
+\begin{col}{\qcol}\lead{Equivariant layers.}Vector-Neuron [5] attention on each fragment's mesh
+  gives exactly rotation-invariant descriptors, with no rotation augmentation.\end{col}\hfill
+\begin{col}{\qcol}\lead{Break head.}It marks the break surface and picks the tokens that attend across
+  fragments.\end{col}\hfill
+\begin{col}{\qcol}\lead{Cross-fragment layers.}Shape, never pose, is shared, at 86 instead of
+  1,109 bytes per pair. Contrastive training makes the two sides agree.\end{col}\hfill
+\begin{col}{\qcol}\lead{Poses from geometry.}RANSAC fits a rotation to each pair, and one
+  least-squares solve places every fragment.\end{col}
+\par\vspace{\gap}
+
+% ==== the augmentation: the top row of Fig. 3 (figures/augment.pdf), sections/sim2real.tex and the
+% ==== ablations of Sec. results (tab:noaug; 18.6 points on the 34 real bones, true breaks) ==========
+\panelhead{Rotations are built in. Changes to the fragments themselves are trained}
+\includegraphics[width=\linewidth, trim=0 218 0 0, clip]{augment}\par\vspace{9mm}
+\newlength{\hcol}\setlength{\hcol}{\dimexpr(\linewidth-\colgap)/2-0.5pt}
+\begin{col}{\hcol}Each training fragment is remeshed on its own, so the two sides of a break no longer
+  share vertices, as on scans. Its break is then opened, worn, bent, rippled and jittered.\end{col}\hfill
+\begin{col}{\hcol}A consistency term ties each perturbed object to itself as stored. Without this term,
+  real bones lose 18.6 points given the true breaks.\end{col}
+\par\vspace{\gap}
+
+% ==== results, three columns ======================================================================
+% Column widths balance the columns' heights: the first two hold the most text.
+\newlength{\tcolA}\setlength{\tcolA}{260mm}
+\newlength{\tcolB}\setlength{\tcolB}{271mm}
+\newlength{\tcolC}\setlength{\tcolC}{\dimexpr\linewidth-2\colgap-\tcolA-\tcolB-0.5pt}
+\newlength{\resh}\setlength{\resh}{316mm}
+\newcommand{\postertable}{\sizeSmall%
+  \setlength{\heavyrulewidth}{0.8mm}\setlength{\lightrulewidth}{0.4mm}\arrayrulecolor{axisc}}
+% ---- column 1: Breaking Bad (tab:bb, fig:pieces, tab:robust; the remeshed test of Sec. bbextra) --
+\begin{minipage}[t][\resh][t]{\tcolA}\raggedright
+\panelhead{Breaking Bad: on par with SARe, with the lowest rotation error}
+{\sizeSmall\color{ink2}Held-out everyday objects, 2–20 pieces, as published, each on its own
+ protocol. GARF as reported by SARe [3].\par}\vspace{4mm}
+{\postertable
+ \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}NN@{}}
+   \toprule
+   Method & Part accuracy (\%) ↑ & Rotation error (°) ↓ \\
+   \midrule
+   GARF-mini [2] & 92.77 & 10.41 \\
+   GARF [2]      & 93.22 & 20.01 \\
+   SARe [3]      & 96.75 & 10.11 \\
+   \keybox{rivet}\enspace\sbseries RIVET (ours) & \sbseries 96.8 & \sbseries 5.3 \\
+   \bottomrule
+ \end{tabular*}\par}
+\vspace{8mm}
+% fig:pieces: every held-out everyday assembly (thesis/Pic/Results/data/pieces_everyday_val.csv)
+{\sizeTick\color{ink2}Part accuracy (\%) by number of fragments, 7,275 assemblies.\par
+ \vspace{3mm}\keybox{rivet}\enspace RIVET\hspace{7mm}\keyline{dash pattern=on 3mm off 2mm}\enspace SARe [3]\hspace{7mm}%
+ \keyline{dash pattern=on 0.8mm off 1.6mm}\enspace GARF [2]\par}\vspace{4mm}
+\begin{tikzpicture}[x=1mm, y=1mm, font=\sizeTick]
+  \def\pw{222}\def\ph{50}\pgfmathsetmacro{\s}{\pw/10}
+  \foreach \v in {0,25,50,75,100}
+    {\draw[gridc, line width=0.35mm] (0,{\v*\ph/100}) -- (\pw,{\v*\ph/100});
+     \node[anchor=east, text=ink2] at (-1.5,{\v*\ph/100}) {\v};}
+  \foreach \lab/\val [count=\i] in {2/99.3, 3/98.3, 4/97.5, 5–6/95.0, 7–9/94.5, 10–14/94.2, 15–20/90.2,
+                                    21–30/84.4, 31–50/76.3, 51+/54.0}
+    {\barv{(\i-0.5)*\s}{\val*\ph/100}{12.5}{rivet}
+     \node[anchor=north, text=ink2, font=\fontsize{18}{22}\selectfont] at ({(\i-0.5)*\s},-1.5) {\lab};}
+  \draw[axisc, line width=0.5mm] (0,0) -- (\pw,0);
+  % SARe's Table 1: 2-20 pieces over the first seven bins, 21-50 over the next two
+  \draw[ink2, line width=0.6mm, dash pattern=on 3mm off 2mm] (0,{96.75*\ph/100}) -- ({7*\s},{96.75*\ph/100})
+    ({7*\s},{83.05*\ph/100}) -- ({9*\s},{83.05*\ph/100});
+  \draw[ink2, line width=0.6mm, dash pattern=on 0.8mm off 1.6mm] (0,{93.22*\ph/100}) -- ({7*\s},{93.22*\ph/100})
+    ({7*\s},{51.80*\ph/100}) -- ({9*\s},{51.80*\ph/100});
+  \node[anchor=north, text=ink2] at (\pw/2,-8.5) {number of fragments};
+\end{tikzpicture}\par
+\vspace{5mm}
+{\sizeSmall On unseen artifacts it keeps 85.4\%, below GARF-mini's 89.42\%. It keeps 78.8\% with 20\% of
+ the fragments missing and 85.4\% with 20\% extraneous, against 78.87\% and 79.21\% for GARF.\par}
+\vspace{5mm}
+{\sizeSmall\lead{Caveat.}Stored Breaking Bad meshes share vertices across each break. With every
+ held-out piece remeshed on its own, part accuracy falls to 77.3\%.\par}
+\end{minipage}\hfill
+% ---- column 2: real scans (tab:cross, tab:mirror, Sec. analysis) ---------------------------------
+\begin{minipage}[t][\resh][t]{\tcolB}\raggedright
+\panelhead{Real scans: matchable where both sides of a break are one surface}
+{\sizeSmall\color{ink2}Part accuracy (\%), with predicted and with true breaks.\par}\vspace{4mm}
+{\postertable
+ \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}NNN@{}}
+   \toprule
+   Test set & Assemblies & Predicted & True \\
+   \midrule
+   Fractura simulated bones [2] & 347 & 83.1 & 84.6 \\
+   Fantastic Breaks [4]         & 150 & 76.0 & 94.0 \\
+   Fractura real objects [2]    & 27  & 40.0 & 62.3 \\
+   Fractura pig bones [2]       & 18  & 29.6 & 68.5 \\
+   \bottomrule
+ \end{tabular*}\par}
+\vspace{5mm}
+{\sizeSmall On Fantastic Breaks, GARF and SARe report 91.00\% and 98.53\%. On scans, the break head,
+ which also marks rough intact surface, is the largest source of error.\par}
+\vspace{6mm}
+{\sizeTick\color{ink2}Hit rate: share of break vertices whose nearest descriptor on the other fragments
+ lies within 0.015 of them. Chance is below 0.004.\par}\vspace{5mm}
+\begin{tikzpicture}[x=1mm, y=1mm, font=\sizeTick]
+  \def\u{188}   % 0.75 = 141 mm
+  \foreach \v/\t in {0/0, 0.25/0.25, 0.5/0.5, 0.75/0.75}
+    {\draw[gridc, line width=0.35mm] ({\v*\u},3) -- ({\v*\u},-80);
+     \node[anchor=north, text=ink2] at ({\v*\u},-81) {\t};}
+  \draw[axisc, line width=0.5mm] (0,3) -- (0,-77);
+  % group labels on white, so that the axis and the gridlines do not run through them
+  \node[anchor=west, text=ink2, fill=white, inner xsep=0.8mm, inner ysep=0.6mm] at (-98,0)
+    {\sbseries Both sides of a break are one surface};
+  \node[anchor=west, text=ink2, fill=white, inner xsep=0.8mm, inner ysep=0.6mm] at (-98,-37)
+    {\sbseries Each piece scanned on its own};
+  \foreach \lab/\val/\y in {Breaking Bad/0.580/-9, Fractura simulated bones/0.710/-18, Fantastic Breaks/0.136/-27,
+                            Fractura ceramics/0.137/-46, Fractura pig bones/0.046/-55, Fractura bones/0.014/-64,
+                            Fractura eggshells/0.006/-73}
+    {\barh{\y}{\val*\u}{6.2}{rivet}
+     \node[anchor=east, text=ink] at (-3,\y) {\lab};
+     \node[anchor=west, text=ink] at ({\val*\u+2},\y) {\val};}
+\end{tikzpicture}\par
+\vspace{5mm}
+{\sizeSmall Fantastic Breaks' restoration copies the scanned break. Fractura's pieces were scanned one by
+ one, and bone loses material at the break. Unlearned spin images show the same contrast.\par}
+\end{minipage}\hfill
+% ---- column 3: the augmentation ablation (tab:noaug, Sec. noaug) ---------------------------------
+\begin{minipage}[t][\resh][t]{\tcolC}\raggedright
+\panelhead{Without the augmentation, the network fails on every scan set}
+{\sizeSmall\color{ink2}Part accuracy (\%) with predicted breaks, from the paper's ablation table.\par}
+\vspace{5mm}
+{\sizeTick\color{ink2}\keybox{noaug}\enspace Trained without the augmentation\hspace{8mm}%
+ \keybox{rivet}\enspace RIVET\par}\vspace{6mm}
+\begin{tikzpicture}[x=1mm, y=1mm, font=\sizeTick]
+  \def\u{1.45}   % 100 % = 145 mm
+  \foreach \v in {0,25,50,75,100}
+    {\draw[gridc, line width=0.35mm] ({\v*\u},3) -- ({\v*\u},-104);
+     \node[anchor=north, text=ink2] at ({\v*\u},-105) {\v};}
+  \foreach \lab/\na/\wa/\y in {{Breaking Bad\\everyday}/95.3/92.2/-7.5, {Fantastic\\Breaks}/0.7/72.7/-28.5,
+                               {Fractura\\real objects}/3.7/33.8/-49.5, {Fractura\\pig bones}/3.7/35.2/-70.5,
+                               {Simulated bones,\\remeshed}/2.2/74.5/-91.5}
+    {\barh{\y+3.9}{\na*\u}{7.4}{noaug}
+     \barh{\y-3.9}{\wa*\u}{7.4}{rivet}
+     \node[anchor=west, text=ink] at ({\na*\u+2},\y+3.9) {\na};
+     \node[anchor=west, text=ink] at ({\wa*\u+2},\y-3.9) {\wa};
+     \node[anchor=east, align=right, text=ink] at (-3,\y) {\lab};}
+  \draw[axisc, line width=0.5mm] (0,3) -- (0,-100);
+\end{tikzpicture}\par
+\vspace{8mm}
+{\sizeSmall Without it, the same network is more accurate on Breaking Bad's own meshes but stays at the
+ level of an untrained one on every real set. Remeshing alone breaks it.\par}
+\vspace{5mm}
+{\sizeSmall\lead{Training.}400 epochs in 4.4 days on one RTX PRO 6000 (96 GB).\par}
+\vspace{5mm}
+{\sizeSmall\lead{Limits.}Other methods' numbers are their published ones, not rerun under one protocol.
+ Each model was trained once, and the real test sets are small.\par}
+\end{minipage}
+\par\vspace{\gap}
+
+% ==== footer ======================================================================================
+{\color{axisc}\rule{\linewidth}{0.6mm}}\par\vspace{6mm}
+\begin{minipage}[t]{\dimexpr\linewidth-200mm}\raggedright\sizeRef\color{ink2}
+  [1] Sellán et al., Breaking Bad, NeurIPS 2022.\hspace{7mm}[2] Li et al., GARF and the Fractura dataset,
+  ICCV 2025.\hspace{7mm}[3] Jia et al., SARe, arXiv 2026.\hspace{7mm}[4] Lamb et al., Fantastic Breaks,
+  CVPR 2023.\hspace{7mm}[5] Deng et al., Vector Neurons, ICCV 2021.\par
+\end{minipage}\hfill
+\begin{minipage}[t]{190mm}\raggedleft\sizeRef\color{ink2}Paper and code\\\posterurltext\par\end{minipage}
+\end{document}
