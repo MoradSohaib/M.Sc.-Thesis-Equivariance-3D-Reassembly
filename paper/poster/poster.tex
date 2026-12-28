@@ -125,7 +125,7 @@
   {\sizeStat\bfseries\color{navy}#1\par}\vspace{2mm}{\fontsize{22}{27}\selectfont\color{ink2}#2\par}\end{minipage}\end{minipage}}}
 \setlength{\fboxsep}{0pt}%
 \stat{3.18M}{parameters, about 18× fewer than GARF [2]}\hfill
-\stat{106}{GPU-hours to train on one GPU, against 480 for GARF on four}\hfill
+\stat{106}{GPU-hours, 4.4 days on one RTX PRO 6000, against 480 for GARF on four H100}\hfill
 \stat{96.8\%}{part accuracy on held-out Breaking Bad objects of 2–20 pieces}\hfill
 \stat{3×10\textsuperscript{−5}°}{the most a placed piece's rotation error changes when the input is rotated}
 \par\vspace{\gap}
@@ -273,30 +273,31 @@
 % ---- column 3: the augmentation ablation (tab:noaug, Sec. noaug) ---------------------------------
 \begin{minipage}[t][\resh][t]{\tcolC}\raggedright
 \panelhead{Without the augmentation, the network fails on every scan set}
-{\sizeSmall\color{ink2}Part accuracy (\%) with predicted breaks, from the paper's ablation table.\par}
+{\sizeSmall\color{ink2}Part accuracy (\%) with predicted breaks, from the paper's Tables 1 and 3. Breaking Bad:
+ the 5,946 held-out everyday assemblies of 2–20 pieces.\par}
 \vspace{5mm}
 {\sizeTick\color{ink2}\keybox{noaug}\enspace Trained without the augmentation\hspace{8mm}%
  \keybox{rivet}\enspace RIVET\par}\vspace{6mm}
 \begin{tikzpicture}[x=1mm, y=1mm, font=\sizeTick]
   \def\u{1.45}   % 100 % = 145 mm
   \foreach \v in {0,25,50,75,100}
-    {\draw[gridc, line width=0.35mm] ({\v*\u},3) -- ({\v*\u},-104);
-     \node[anchor=north, text=ink2] at ({\v*\u},-105) {\v};}
-  \foreach \lab/\na/\wa/\y in {{Breaking Bad\\everyday}/95.3/92.2/-7.5, {Fantastic\\Breaks}/0.7/72.7/-28.5,
-                               {Fractura\\real objects}/3.7/33.8/-49.5, {Fractura\\pig bones}/3.7/35.2/-70.5,
-                               {Simulated bones,\\remeshed}/2.2/74.5/-91.5}
-    {\barh{\y+3.9}{\na*\u}{7.4}{noaug}
-     \barh{\y-3.9}{\wa*\u}{7.4}{rivet}
-     \node[anchor=west, text=ink] at ({\na*\u+2},\y+3.9) {\na};
-     \node[anchor=west, text=ink] at ({\wa*\u+2},\y-3.9) {\wa};
+    {\draw[gridc, line width=0.35mm] ({\v*\u},3) -- ({\v*\u},-105);
+     \node[anchor=north, text=ink2] at ({\v*\u},-106) {\v};}
+  % Breaking Bad's held-out everyday assemblies of 2-20 pieces, as stored (tab:bb) and remeshed, opened and jittered
+  % (tab:noaug), then the scans and the remeshed simulated bones (tab:noaug)
+  \foreach \lab/\na/\wa/\y in {{Breaking Bad,\\stored}/98.2/96.8/-7.5, {Breaking Bad,\\remeshed}/6.2/76.5/-25.5,
+                               {Fantastic\\Breaks}/0.7/72.7/-43.5, {Fractura\\real objects}/3.7/33.8/-61.5,
+                               {Fractura\\pig bones}/3.7/35.2/-79.5, {Simulated bones,\\remeshed}/2.2/74.5/-97.5}
+    {\barh{\y+3.5}{\na*\u}{6.6}{noaug}
+     \barh{\y-3.5}{\wa*\u}{6.6}{rivet}
+     \node[anchor=west, text=ink] at ({\na*\u+2},\y+3.5) {\na};
+     \node[anchor=west, text=ink] at ({\wa*\u+2},\y-3.5) {\wa};
      \node[anchor=east, align=right, text=ink] at (-3,\y) {\lab};}
-  \draw[axisc, line width=0.5mm] (0,3) -- (0,-100);
+  \draw[axisc, line width=0.5mm] (0,3) -- (0,-105);
 \end{tikzpicture}\par
 \vspace{8mm}
-{\sizeSmall Without it, the same network is more accurate on Breaking Bad's own meshes but stays at the
- level of an untrained one on every real set. Remeshing alone breaks it.\par}
-\vspace{5mm}
-{\sizeSmall\lead{Training.}400 epochs in 4.4 days on one RTX PRO 6000 (96 GB).\par}
+{\sizeSmall Without it, the same network is more accurate on Breaking Bad's stored meshes, but remeshing
+ alone breaks it, even on the same objects. On every real set it stays at the level of an untrained one.\par}
 \vspace{5mm}
 {\sizeSmall\lead{Limits.}Other methods' numbers are their published ones, not rerun under one protocol.
  Each model was trained once, and the real test sets are small.\par}
