@@ -1,6 +1,28 @@
 % Paper root. The document class is provisional: switch to the venue's
 % template (e.g. llncs for ECCV/ACCV, 15 pages incl. references) once fixed.
-\documentclass[11pt]{article}
+% main_twocol.tex defines \twocolumnversion and inputs this file: the same paper in two
+% columns (10 pt). A float too wide for a column is starred (figure*, table*,
+% sidewaysfigure*): it spans both columns there and is an ordinary float here.
+\ifdefined\twocolumnversion
+  \documentclass[10pt,twocolumn]{article}
+  \usepackage[letterpaper,margin=0.75in,columnsep=0.25in]{geometry}
+\else
+  \documentclass[11pt]{article}
+\fi
+\newif\iftwocol
+\ifdefined\twocolumnversion\twocoltrue\fi
+% Two formulas of one display (\begin{eqlines} A \eqbreak B \end{eqlines}): on two lines in two
+% columns, a quad apart on one line here.
+\iftwocol
+  \newcommand{\eqbreak}{\\}\newenvironment{eqlines}{\begin{gathered}}{\end{gathered}}
+\else
+  \newcommand{\eqbreak}{\qquad}\newenvironment{eqlines}{}{}
+\fi
+% The tables' type size: 8 pt in both versions (scriptsize of 11 pt here, footnotesize of 10 pt there).
+\newcommand{\tablesize}{\iftwocol\footnotesize\else\scriptsize\fi}
+% A column title on two lines. A macro, so that latexdiff (tools/make_changes_pdf.sh) never meets a
+% tabular nested in a table, which it would pair with the outer table's end.
+\newcommand{\twolines}[2]{\begin{tabular}[b]{@{}c@{}}#1\\#2\end{tabular}}
 
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -14,6 +36,12 @@
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{1em}    % lets TeX loosen a line rather than overfill it
 \renewcommand{\topfraction}{0.85}     % lets a large figure (Fig. 2) stand at the top of a page
+\iftwocol                             % two columns: room for the wide floats at the tops of pages
+  \renewcommand{\dbltopfraction}{0.85}
+  \renewcommand{\dblfloatpagefraction}{0.7}
+  \renewcommand{\floatpagefraction}{0.7}
+  \renewcommand{\textfraction}{0.1}
+\fi
 \graphicspath{{figures/}}
 \hyphenation{RePAIR Fractura RIVET}      % names that must not be hyphenated
 

@@ -17,8 +17,8 @@
 
 \section{Data}\label{app:data}
 
-\begin{table}[h]
-  \centering\scriptsize
+\begin{table*}[ht]
+  \centering\tablesize
   \setlength{\tabcolsep}{3.2pt}
   \caption{The test sets. Edge: median edge length over the object's largest
     side, as given and as the model reads it.}
@@ -37,7 +37,7 @@
     Fractura pig bones      & 18     & 2--4   & estimated         & 0.0017 & 0.0125 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Test sets}
 Table~\ref{tab:sets} lists the test sets. The two Breaking Bad sets are used as
@@ -62,7 +62,7 @@ sweep at an earlier checkpoint, repeated with the final model in Sec.~\ref{sec:e
 \section{Implementation details}\label{app:impl}
 
 \begin{table}[h]
-  \centering\scriptsize
+  \centering\tablesize
   \setlength{\tabcolsep}{4pt}
   \caption{Every setting of the reported model.}
   \label{tab:hyper}
@@ -102,8 +102,8 @@ whole workflow, from downloading the data to every table and figure.
 
 \subsection{Missing and extraneous fragments}\label{app:robust}
 % robust-table-begin
-\begin{table}[h]
-  \centering\scriptsize
+\begin{table*}[ht]
+  \centering\tablesize
   \setlength{\tabcolsep}{4pt}
   \caption{Missing and extraneous fragments, all metrics. Others: GARF's
     Table~4~\cite{li2025garf}. Ours: all 1,801 eligible assemblies (1,664 with an
@@ -131,7 +131,7 @@ whole workflow, from downloading the data to every table and figure.
      & 20\% extraneous & 15.48 & 2.99 & 85.4 & -- \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 % robust-table-end
 We follow GARF's protocol~\cite{li2025garf}. On the volume-constrained held-out
 everyday objects with 5 to 17 pieces, the missing variant removes 20\% of the
@@ -145,8 +145,8 @@ fragment it is given, and only the object's own fragments are scored. Table~\ref
 
 \section{Additional results}\label{app:results}
 
-\begin{table}[h]
-  \centering\scriptsize
+\begin{table*}[ht]
+  \centering\tablesize
   \setlength{\tabcolsep}{3pt}
   \caption{Breaking Bad everyday by category (held-out objects, predicted
     breaks). Pieces: mean number of scored pieces per assembly. The last
@@ -168,7 +168,7 @@ fragment it is given, and only the object's own fragments are scored. Table~\ref
     BeerBottle      & 80    & 7.9  & 92.6 & 97.6 & Spoon       & 80    & 29.1 & 46.9 & 68.4 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{By category}
 Table~\ref{tab:categories} breaks the held-out everyday results down by
@@ -177,7 +177,7 @@ thin or flat and have many pieces per assembly: Plate, Ring and Spoon. Restricte
 to 2--20 pieces, Plate and Mirror rise above 96\%, while Ring and Spoon stay
 below 85\%.
 
-\begin{figure}[h]
+\begin{figure*}[ht]
   \centering\scriptsize
   \newlength{\apph}\setlength{\apph}{2.2cm}%
   \setlength{\tabcolsep}{3pt}%
@@ -197,7 +197,7 @@ below 85\%.
   \end{figuregrid}
   \caption{More scanned objects, one reassembled (left) and three not.}
   \label{fig:more}
-\end{figure}
+\end{figure*}
 
 \subsection{More scanned objects}
 Figure~\ref{fig:more} shows four scanned objects from Fractura and Fantastic

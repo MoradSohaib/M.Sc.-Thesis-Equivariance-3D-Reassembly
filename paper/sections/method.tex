@@ -66,7 +66,7 @@ layer. With $C=128$ channels, it has 3.18M parameters.
 % model's or the data's; the attention lines (drawn from descriptor similarity),
 % the one-ring in (B) and the vector arrows are schematic. The caption is short
 % so that figure and caption fit one llncs page as well.
-\begin{sidewaysfigure}
+\begin{sidewaysfigure*}
   \centering
   \includegraphics[width=\linewidth]{overview}
   \small
@@ -75,7 +75,7 @@ layer. With $C=128$ channels, it has 3.18M parameters.
     illustrative attention lines. Bottom: panels (A)--(F) explain
     Secs.~\ref{sec:vn}--\ref{sec:geometry}, with simplified formulas.}
   \label{fig:overview}
-\end{sidewaysfigure}
+\end{sidewaysfigure*}
 
 \subsection{Equivariant building blocks}\label{sec:vn}
 We build every layer from Vector Neurons~\cite{deng2021vn}. The feature of
@@ -127,10 +127,12 @@ and the message has $C$ rows. Head $h$ scores an edge by the inner products of
 its $D$ query and key rows, and a softmax over the edges that end in $v$ gives
 its attention weights,
 \begin{equation}
+  \begin{eqlines}
   a^h_e=\frac{1}{\sqrt{3D}}\sum_{i=1}^{D}
   \bigl\langle\mathbf{X}^{\mathrm{q}}_{v,(h,i)},\mathbf{X}^{\mathrm{k}}_{e,(h,i)}\bigr\rangle,
-  \qquad
+  \eqbreak
   \alpha^h_e=\frac{\exp a^h_e}{\sum_{e'\to v}\exp a^h_{e'}} .
+  \end{eqlines}
   \label{eq:intra-att}
 \end{equation}
 Each head weights the $C/H$ message rows it owns, and the result is added to

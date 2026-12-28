@@ -26,8 +26,8 @@
 \newcommand{\robustN}{1,801}\newcommand{\robustNX}{1,664}
 \newcommand{\robustC}{85.1}\newcommand{\robustM}{78.8}\newcommand{\robustX}{85.4}
 
-\begin{table}[t]
-  \centering\scriptsize
+\begin{table*}[t]
+  \centering\tablesize
   \setlength{\tabcolsep}{2.6pt}
   \caption{Quantitative results on Breaking Bad (original release). Published
     numbers follow their own protocols.}
@@ -61,7 +61,7 @@
                              & 2+     & 95.3 & 7.3 & 1.07 & 0.67 & 94.7 & 7.1 & 1.25 & 2.10 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Breaking Bad}
 Table~\ref{tab:bb} compares \method{} with published results, where RE and TE
@@ -96,7 +96,7 @@ held-out assemblies of 2--20 pieces, and 14.1\% given the true breaks.
 % 902. Together 96.8 (2-20) and 71.7 (21+), as Table tab:bb.
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.8\linewidth]{pieces}
+  \includegraphics[width=\iftwocol\linewidth\else0.8\linewidth\fi]{pieces}
   \caption{Part accuracy against the number of fragments, on Breaking Bad's
     held-out everyday objects. Bars: \method{} on every held-out assembly,
     with the number of assemblies in each bin. Lines: GARF and SARe as
@@ -151,8 +151,8 @@ errors are slivers of at most 20 vertices, too small to see. As in
 Table~\ref{tab:bb}, these are stored objects, whose two sides of each break
 share vertices.
 
-\begin{table}[t]
-  \centering\scriptsize
+\begin{table*}[t]
+  \centering\tablesize
   \setlength{\tabcolsep}{3pt}
   \caption{Results of the same model on every test set, with predicted and
     with true breaks. Chance: the untrained network, with predicted / true breaks.}
@@ -175,7 +175,7 @@ share vertices.
     Fractura pig bones        & 18     & 0.0125  & 29.6 & 55.4 & 68.5 & 39.4 & 0.0 / 16.7 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Other data and real scans}
 Table~\ref{tab:cross} evaluates the same model on data it never saw in
@@ -212,8 +212,8 @@ sets, the standard error over assemblies is 9 to 11 points.
 % assemblies) and the tab:bb block come from each run's full GPU evaluations against notebook 3's
 % (noaug400_bb.csv and nocons400_bb.csv from paper/tools/campaign400/noaug_bb.py, paired on the held-out set; every
 % metric is a mean over assemblies, as in notebook 3's table).
-\begin{table}[t]
-  \centering\scriptsize
+\begin{table*}[t]
+  \centering\tablesize
   \setlength{\tabcolsep}{3pt}
   \caption{Part accuracy (\%) of the same network trained without the
     augmentation, with it but without the consistency term, and as reported,
@@ -224,7 +224,7 @@ sets, the standard error over assemblies is 9 to 11 points.
   \label{tab:noaug}
   \begin{tabular}{@{}l r rr rr rr@{}}
     \toprule
-    & & \multicolumn{2}{c}{\begin{tabular}[b]{@{}c@{}}No\\augmentation\end{tabular}} & \multicolumn{2}{c}{\begin{tabular}[b]{@{}c@{}}No\\consistency\end{tabular}} & \multicolumn{2}{c}{Reported} \\
+    & & \multicolumn{2}{c}{\twolines{No}{augmentation}} & \multicolumn{2}{c}{\twolines{No}{consistency}} & \multicolumn{2}{c}{Reported} \\
     \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
     Test set & Assemblies & Pred. & True & Pred. & True & Pred. & True \\
     \midrule
@@ -238,7 +238,7 @@ sets, the standard error over assemblies is 9 to 11 points.
     \quad remeshed at 0.0125          & 347 & 2.2  & 10.1 & 74.9 & 81.0 & 74.5 & 79.8 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Without the augmentation or the consistency term}\label{sec:noaug}
 To see what the augmentation of Sec.~\ref{sec:sim2real} does, we trained the
@@ -314,7 +314,8 @@ accuracy given the true breaks.
 % all \robustN{} eligible assemblies, epoch 384, CPU; the extraneous column covers the
 % \robustNX{} of them with a same-category donor.
 \begin{table}[t]
-  \centering\scriptsize
+  \centering\tablesize
+  \iftwocol\setlength{\tabcolsep}{4pt}\fi   % in one column of the two-column version
   \caption{Part accuracy (\%) with missing and extraneous fragments. Others:
     GARF's Table~4~\cite{li2025garf}, on its own sample of assemblies.}
   \label{tab:robust}
@@ -359,8 +360,8 @@ assemblies. The third block shows the volume-constrained variant on all 6,222
 of its held-out assemblies of 2--20 pieces. So that no setting is chosen on test data,
 every other result of this paper uses the default.
 
-\begin{table}[t]
-  \centering\scriptsize
+\begin{table*}[t]
+  \centering\tablesize
   \setlength{\tabcolsep}{3pt}
   \caption{Evaluation choices and changes to the input, on Breaking Bad's held-out everyday assemblies of 2--20
     pieces. Head: the break head's precision and recall.}
@@ -397,7 +398,7 @@ every other result of this paper uses the default.
     True breaks & 6,222 & 99.9 & 0.53 & 0.06 & 0.01 &  \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 
 Matching by cosine instead of Euclidean distance raises part accuracy from
@@ -462,7 +463,7 @@ default of 0.5. The untrained network stays at chance level on every scan set,
 with 0.0\% to 3.7\%, and 8.1\% to 16.7\% with true breaks.
 
 \begin{table}[t]
-  \centering\scriptsize
+  \centering\tablesize
   \setlength{\tabcolsep}{3pt}
   \caption{Evaluation choices on every assembly of the scans, part accuracy in \%. Standard errors are at most 4
     points on Fantastic Breaks, 2 on the simulated bones and 12 on the real sets.}
@@ -543,8 +544,8 @@ that no setting is chosen on test data, Table~\ref{tab:cross} keeps the earlier
 choices, but since they were made on the same data, the numbers on the scans are
 best read as slightly optimistic for a fixed preparation.
 
-\begin{table}[t]
-  \centering\scriptsize
+\begin{table*}[t]
+  \centering\tablesize
   \caption{Training cost as reported, for the whole training run (ours: all
     400 epochs). $^\dagger$Flow model only, on GARF's
     pretrained encoder. $^\ddagger$Fine-tuning of a trained GARF. n/a: not
@@ -563,7 +564,7 @@ best read as slightly optimistic for a fixed preparation.
     \method{} (ours)                        & 3.18M & $1\times$ RTX PRO 6000 (96\,GB) & 4.4 days & 106 \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{table*}
 
 \subsection{Training cost}
 Table~\ref{tab:cost} lists the training cost each method reports, with
