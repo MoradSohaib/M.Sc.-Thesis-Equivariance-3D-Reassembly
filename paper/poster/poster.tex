@@ -118,14 +118,14 @@
   \vspace{7mm}\end{minipage}}
 \par\vspace{\gap}
 
-% ==== key numbers: Table tab:cost (3.18M, 56.2M, 106 and 480 GPU-hours), tab:bb (96.8), the
+% ==== key numbers: Table tab:cost (3.18M, 56.2M, 106 hours = 4.4 days on one GPU, GARF's 5 days = 120 hours on four), tab:bb (96.8), the
 % ==== equivariance check of Sec. results (3e-5 degrees) =============================================
 \newcommand{\stat}[2]{\colorbox{tint}{\begin{minipage}[t][47mm][t]{\dimexpr(\linewidth-3\colgap)/4-2\fboxsep-0.5pt}%
   \vspace{4mm}\hspace{6mm}\begin{minipage}[t]{\dimexpr\linewidth-12mm}\raggedright
   {\sizeStat\bfseries\color{navy}#1\par}\vspace{2mm}{\fontsize{22}{27}\selectfont\color{ink2}#2\par}\end{minipage}\end{minipage}}}
 \setlength{\fboxsep}{0pt}%
 \stat{3.18M}{parameters, about 18× fewer than GARF [2]}\hfill
-\stat{106}{GPU-hours, 4.4 days on one RTX PRO 6000, against 480 for GARF on four H100}\hfill
+\stat{106}{hours to train on one RTX PRO 6000, against 120 for GARF on four H100}\hfill
 \stat{96.8\%}{part accuracy on held-out Breaking Bad objects of 2–20 pieces}\hfill
 \stat{3×10\textsuperscript{−5}°}{the most a placed piece's rotation error changes when the input is rotated}
 \par\vspace{\gap}
