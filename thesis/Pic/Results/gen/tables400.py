@@ -2,9 +2,10 @@
 LaTeX rows to paste: the pieces figure, the missing/extra pieces table, the other Breaking Bad tests and the scan
 variants. Reads Pic/Results/data: bb_eval_epoch384.csv (the full evaluations), campaign_summary.csv and
 campaign_scenes.csv (every CPU evaluation and its scenes), pieces_everyday_val.csv, robust400.json,
-equivariance400.json, and noaug400.csv / noaug400_epochs.csv (the model trained without augmentation, from
-paper/tools/campaign400/noaug_compare.py),
-and noaug400_bb.csv (its full Breaking Bad evaluations, paper/tools/campaign400/noaug_bb.py).
+equivariance400.json, noaug400.csv / noaug400_epochs.csv (the model trained without augmentation, from
+paper/tools/campaign400/noaug_compare.py) and noaug400_bb.csv (its full Breaking Bad evaluations,
+paper/tools/campaign400/noaug_bb.py), and the same four files nocons400*.csv for the model trained without the
+consistency term (the same scripts with --prefix nocons; nocons400_scenes.csv holds every scan assembly of both models).
 usage: python3 Pic/Results/gen/tables400.py   (from the thesis folder)
 """
 import csv
@@ -160,13 +161,15 @@ for variant, labels in VAR:
     print(f"{variant}/{labels} & " + " & ".join(cells) + " \\\\")
 print("%% scenes per set: " + ", ".join(f"{n} {g}: {len(ref[(n, g)])}" for n, g in SETS))
 
-# ---------------------------------------------------------------- the model trained without augmentation
-print("\n%% tab:noaug (PA in percent: without augmentation, predicted / true; the reported model, predicted / true)")
+# ---------------------------------------------------------------- the models trained without augmentation and without the consistency term
+print("\n%% tab:noaug (PA in percent, predicted / true: without augmentation, without the consistency term, the reported model)")
 NA = list(csv.DictReader(open(f"{D}/noaug400.csv")))
+NC = list(csv.DictReader(open(f"{D}/nocons400.csv")))
 
 
-def na(name, run, labels, prep=None):
-    hits = [r for r in NA if (r["set"], r["run"], r["labels"]) == (name, run, labels) and (prep is None or r["preparation"] == prep)]
+def na(name, run, labels, prep=None, table=None):
+    hits = [r for r in (NA if table is None else table) if (r["set"], r["run"], r["labels"]) == (name, run, labels)
+            and (prep is None or r["preparation"] == prep)]
     return hits[0] if hits else None
 
 
@@ -180,9 +183,14 @@ for name, label, run, prep in (("fantastic_breaks", "\\lr{Fantastic Breaks}", "r
                                ("bone_synthetic", "استخوان شبیه‌سازی‌شده، پاک‌سازی‌شده", "reported", None),
                                ("bone_synthetic", "استخوان شبیه‌سازی‌شده، بازمش‌بندی با یال $0.0125$", "fractura_iso0.0125", "fractura_iso0.0125")):
     p, q = na(name, run, "predicted", prep), na(name, run, "true", prep)
+    pc, qc = na(name, run, "predicted", prep, NC), na(name, run, "true", prep, NC)
     ref = "reported_gpu_PA" if p["reported_gpu_PA"] else "reported_cpu_PA"
-    print(f"{label} & {fa(p['assemblies'])} & {pct(p['noaug_PA'])} & {pct(q['noaug_PA'])} & {pct(p[ref])} & {pct(q[ref])} \\\\"
-          f"   %% reported from the {ref.split('_')[1]} run; paired {100 * float(p['paired_difference']):+.1f} (s.e. {100 * float(p['paired_se']):.1f})")
+    assert (pc[ref], qc[ref]) == (p[ref], q[ref]), f"the reported model differs between the two runs on {name}"
+    print(f"{label} & {fa(p['assemblies'])} & {pct(p['noaug_PA'])} & {pct(q['noaug_PA'])} & {pct(pc['nocons_PA'])} & {pct(qc['nocons_PA'])} "
+          f"& {pct(p[ref])} & {pct(q[ref])} \\\\   %% reported from the {ref.split('_')[1]} run; paired (reported minus each) "
+          f"{100 * float(p['paired_difference']):+.1f} (s.e. {100 * float(p['paired_se']):.1f}) / "
+          f"{100 * float(pc['paired_difference']):+.1f} (s.e. {100 * float(pc['paired_se']):.1f}); true "
+          f"{100 * float(qc['paired_difference']):+.1f} (s.e. {100 * float(qc['paired_se']):.1f})")
 iso = [r for r in NA if r["set"] == "bone_synthetic" and r["edge"] and r["labels"] == "predicted"]
 iso_true = [r for r in NA if r["set"] == "bone_synthetic" and r["edge"] and r["labels"] == "true"]
 print(f"%%   simulated bones remeshed, every edge: without {min(100 * float(r['noaug_PA']) for r in iso):.1f}-"
@@ -196,15 +204,40 @@ print("%%   head recall on the scans: without " + ", ".join(f"{float(r['noaug_he
 stored = [na(s, "stored", lab) for s in ("fantastic_breaks", "fractura_real", "bone_real") for lab in ("predicted", "true")]
 print("%%   stored scans (without / reported): " + ", ".join(f"{r['set']} {r['labels']} {100 * float(r['noaug_PA']):.1f}/"
                                                      f"{100 * float(r['reported_gpu_PA']):.1f}" for r in stored))
+stored_c = [na(s, "stored", lab, table=NC) for s in ("fantastic_breaks", "fractura_real", "bone_real") for lab in ("predicted", "true")]
+print("%%   stored scans (without the consistency term / reported): " + ", ".join(
+    f"{r['set']} {r['labels']} {100 * float(r['nocons_PA']):.1f}/{100 * float(r['reported_gpu_PA']):.1f}" for r in stored_c))
 print("%%   GPU against CPU for the reported model, scenes differing: " + ", ".join(
     f"{r['set']} {r['labels']} {r['gpu_cpu_scenes_differing']} ({100 * float(r['reported_gpu_PA']):.1f} vs {100 * float(r['reported_cpu_PA']):.1f})"
     for r in NA if r["run"] == "reported" and r["gpu_cpu_scenes_differing"] != ""))
+
+
+def sign_p(b, w):
+    n, k = b + w, min(b, w)
+    return 1.0 if not n else min(1.0, 2 * sum(math.comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+
+# the real bones (Fractura's real bones and the pig bones) and Fractura's other real objects, both models in one GPU run
+SC = list(csv.DictReader(open(f"{D}/nocons400_scenes.csv")))
+for labels in ("predicted", "true"):
+    for what, keep in (("real bones", lambda r: r["set"] == "bone_real" or (r["set"] == "fractura_real" and r["category"] == "bones")),
+                       ("Fractura ceramics and eggs", lambda r: r["set"] == "fractura_real" and r["category"] != "bones")):
+        rows = [r for r in SC if r["labels"] == labels and keep(r)]
+        d = [float(r["nocons_PA"]) - float(r["reported_PA"]) for r in rows]
+        m, se = mean_se(d)
+        b, w = sum(x > 1e-9 for x in d), sum(x < -1e-9 for x in d)
+        print(f"%%   {what}, {labels}: {len(rows)} assemblies, without the consistency term "
+              f"{100 * sum(float(r['nocons_PA']) for r in rows) / len(rows):.1f} vs {100 * sum(float(r['reported_PA']) for r in rows) / len(rows):.1f}, "
+              f"{100 * m:+.1f} (s.e. {100 * se:.1f}; {b} better, {w} worse; sign test p {sign_p(b, w):.3f})")
 EP = list(csv.DictReader(open(f"{D}/noaug400_epochs.csv")))
-med = [sorted(float(r[k]) for r in EP if r[k])[len([r for r in EP if r[k]]) // 2] for k in ("seconds_reported", "seconds_noaug")]
+EC = list(csv.DictReader(open(f"{D}/nocons400_epochs.csv")))
+med = [sorted(float(r[k]) for r in E if r[k])[len([r for r in E if r[k]]) // 2]
+       for E, k in ((EP, "seconds_reported"), (EP, "seconds_noaug"), (EC, "seconds_nocons"))]
 # all 400 epochs as V8 records them in each run's last.pt (paper/tools/campaign400/ckpt_info.py): 106.1 h with the
-# augmentation (102.07 h at the reported epoch 384, best.pt) and 53.0 h without (40.62 h at its best epoch 306)
-print(f"%%   median seconds per epoch: reported {med[0]:.0f}, without augmentation {med[1]:.0f}; "
-      f"400 epochs: {400 * med[0] / 3600:.0f} h against {400 * med[1] / 3600:.0f} h ({400 * (med[0] - med[1]) / 3600:.0f} h more)")
+# augmentation (102.07 h at the reported epoch 384, best.pt), 53.0 h without (40.62 h at its best epoch 306) and 96.1 h
+# without the consistency term (95.66 h at its best epoch 398; best validation acc@5deg 0.4393 against 0.4295)
+print(f"%%   median seconds per epoch: reported {med[0]:.1f}, without augmentation {med[1]:.1f}, without the consistency term "
+      f"{med[2]:.1f}; the term's share of the {med[0] - med[1]:.1f} s: {med[0] - med[2]:.1f} s")
 
 # ---------------------------------------------------------------- Breaking Bad without augmentation
 NB = list(csv.DictReader(open(f"{D}/noaug400_bb.csv")))
@@ -220,10 +253,19 @@ for group, label in (("2-20", "۲ تا ۲۰"), ("21+", "۲۱ و بیشتر"), ("
     cells = [f"${100 * float(r['noaug_PA']):.1f}$ & ${float(r['noaug_RE']):.1f}$ & ${100 * float(r['noaug_TE']):.2f}$ & "
              f"${1000 * float(r['noaug_CD']):.2f}$" for r in (e, a)]
     print(f"& {label} & {cells[0]} & {cells[1]} \\\\   %% RE {float(e['noaug_RE']):.3f} / {float(a['noaug_RE']):.3f}")
-print("%% tab:noaug, Breaking Bad rows (2+; without augmentation predicted / true, then the reported model)")
+NCB = list(csv.DictReader(open(f"{D}/nocons400_bb.csv")))
+
+
+def ncb(name, group, labels):
+    return next(r for r in NCB if (r["set"], r["group"], r["labels"]) == (name, group, labels))
+
+
+print("%% tab:noaug, Breaking Bad rows (2+; predicted / true without augmentation, without the consistency term, then the reported model)")
 for name, label in (("everyday_val", "اشیای روزمره \\lr{Breaking Bad}"), ("artifact", "آثار تاریخی \\lr{Breaking Bad}")):
     p_, q_ = nb(name, "2+", "predicted"), nb(name, "2+", "true")
-    print(f"{label} & {fa(p_['assemblies'])} & {pct(p_['noaug_PA'])} & {pct(q_['noaug_PA'])} & {pct(p_['reported_PA'])} & {pct(q_['reported_PA'])} \\\\")
+    pc_, qc_ = ncb(name, "2+", "predicted"), ncb(name, "2+", "true")
+    print(f"{label} & {fa(p_['assemblies'])} & {pct(p_['noaug_PA'])} & {pct(q_['noaug_PA'])} & {pct(pc_['nocons_PA'])} & {pct(qc_['nocons_PA'])} "
+          f"& {pct(p_['reported_PA'])} & {pct(q_['reported_PA'])} \\\\")
 for group in ("2-20", "21+"):
     for labels in ("predicted", "true"):
         r = nb("everyday_val", group, labels)
@@ -233,3 +275,14 @@ for name in ("artifact", "vc_artifact"):
     r, s = nb(name, "2-20", "predicted"), nb(name, "2-20", "true")
     print(f"%%   {name} 2-20: {100 * float(r['noaug_PA']):.1f} vs {100 * float(r['reported_PA']):.1f}; true {100 * float(s['noaug_PA']):.1f} vs "
           f"{100 * float(s['reported_PA']):.1f}; head precision {float(r['noaug_head_precision']):.3f} vs {float(r['reported_head_precision']):.3f}")
+for group in ("2-20", "21+"):
+    for labels in ("predicted", "true"):
+        r = ncb("everyday_val", group, labels)
+        print(f"%%   without the consistency term, held out {group} {labels}: {100 * float(r['nocons_PA']):.1f} vs "
+              f"{100 * float(r['reported_PA']):.1f}, paired {100 * float(r['paired_difference']):+.2f} (s.e. "
+              f"{100 * float(r['paired_se']):.2f}; {r['better']} better, {r['worse']} worse)")
+for name in ("artifact", "vc_artifact"):
+    r, s_ = ncb(name, "2-20", "predicted"), ncb(name, "2-20", "true")
+    print(f"%%   without the consistency term, {name} 2-20: {100 * float(r['nocons_PA']):.1f} vs {100 * float(r['reported_PA']):.1f}; "
+          f"true {100 * float(s_['nocons_PA']):.1f} vs {100 * float(s_['reported_PA']):.1f}; head precision "
+          f"{float(r['nocons_head_precision']):.3f} vs {float(r['reported_head_precision']):.3f}")

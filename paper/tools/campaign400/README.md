@@ -87,14 +87,37 @@ patterns (official split, pattern filter, piece counts: 5,951 + 1,329 held-out e
 On four cores this phase takes about two weeks; `gpu_eval_all.py` does the same on a GPU in about 13 hours.
 Once `best_robust_full` has finished, `publish_data.py` publishes its 1,801 combinations in place of the 200-combination sample. When best.pt was chosen as the reported checkpoint (20 Dec), last.pt's jobs that had not yet run were cancelled (`campaign/CANCELLED_JOBS.txt`); the 302 jobs left in the queue all finished on 24 Dec.
 
-## The model trained without augmentation
+## The models trained without augmentation and without the consistency term
 
-The ablation of the thesis (section «اثر داده‌افزایی») and the paper (Sec. 7.3) compares the reported model with the
-same network trained for 400 epochs without the augmentation (and so without the consistency term, which V8 allows only
-with remeshing). Notebook 11 scored both on the same prepared scans in one GPU run. `noaug_compare.py` reads that run's
-evaluation folder and this campaign's (the preparation sweep of the reported model), pairs them assembly by assembly,
-and writes `thesis/Pic/Results/data/noaug400.csv`; given the two training histories it also writes
-`noaug400_epochs.csv`, the seconds of every epoch. `thesis/Pic/Results/gen/tables400.py` and `campaign_plots.py` read
-them for the thesis's table and the edge sweep's grey line. `noaug_bb.py` does the same for the run's full Breaking
+The ablation of the thesis (section «اثر داده‌افزایی و هزینه سازگاری») and the paper (Sec. 7.3) compares the reported
+model with the same network trained for 400 epochs without the augmentation (and so without the consistency term, which
+V8 allows only with remeshing; run `v8-400-noaug`), and with the augmentation but without the consistency term
+(`--w_consistency 0`, every other setting as reported; run `v8-400-nocons`). Notebook 11 scored each on the same
+prepared scans in its own GPU run, beside the reported model, which scored the same on every assembly in both runs.
+
+`noaug_compare.py` reads a run's evaluation folder and this campaign's (the preparation sweep of the reported model),
+pairs them assembly by assembly, and writes `thesis/Pic/Results/data/noaug400.csv`; given the two training histories it
+also writes `noaug400_epochs.csv`, the seconds of every epoch. `noaug_bb.py` does the same for the run's full Breaking
 Bad evaluations against notebook 3's (`noaug400_bb.csv`, paired assembly by assembly on the held-out set, 2+ pooled
-by weighting each group with its assemblies as the tables do).
+by weighting each group with its assemblies as the tables do). It computes part accuracy, rotation and translation
+error and Chamfer distance as means over assemblies, the convention of notebook 3's table and of the published tables,
+from the run's per-assembly files. The "Euler RMSE" column of notebook 11's table is V8's mean over pieces, a different
+number, and is not used (the first version of `noaug400_bb.csv` took it, which put rotation errors too large by up to
+4.4 degrees into the no-augmentation rows of the comparison tables).
+
+The same two scripts with `--prefix nocons` write the run without the consistency term: `nocons400.csv`,
+`nocons400_epochs.csv` and `nocons400_bb.csv`, and with `--scenes` also `nocons400_scenes.csv`, both models' part
+accuracy on every scan assembly of the shared GPU run (the real bones' paired comparison comes from it).
+`thesis/Pic/Results/gen/tables400.py` and `campaign_plots.py` read all of them for the thesis's tables and the edge
+sweep's grey line.
+
+```sh
+D=thesis/Pic/Results/data
+python3 noaug_compare.py $RUN/eval/checkpoint-v8-400-nocons-best $WORK/campaign/eval $D/nocons400.csv \
+    reported/history.json nocons/history.json $D/nocons400_epochs.csv --prefix nocons --scenes $D/nocons400_scenes.csv
+python3 noaug_bb.py $RUN/tables/checkpoint-v8-400-nocons-best/breaking_bad.csv $D/bb_eval_epoch384.csv $D/nocons400_bb.csv \
+    $RUN/eval/checkpoint-v8-400-nocons-best/breaking_bad $WORK/campaign/eval/breaking_bad --prefix nocons
+```
+
+(`$RUN` is the run's folder of the outputs bucket, here `v8-400-nocons`; the no-augmentation run is written the same
+way without `--prefix`.)

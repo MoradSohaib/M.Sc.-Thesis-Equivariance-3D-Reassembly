@@ -1,13 +1,18 @@
-"""The model trained without augmentation beside the reported model, for the thesis's and the paper's ablation.
+"""The model of an ablation run beside the reported model, for the thesis's and the paper's ablations. The runs are
+the model trained without augmentation (prefix noaug) and the one trained with it but without the consistency term
+(prefix nocons).
 
-Reads notebook 11's evaluation folder of the run without augmentation (eval/checkpoint-v8-400-noaug-best: scans/,
-stored/ and preparations/, where the variant "augmented" is the reported model scored in the same GPU run) and the
-CPU campaign's evaluations of the reported model (campaign/eval), and writes one row per set, preparation and label
-setting: part accuracy and its standard error, the fracture head's precision and recall, and the paired difference
-over the same assemblies (reported minus without augmentation; against the same GPU run where it scored the reported
-model, else against the CPU campaign). With the two training histories it also writes the seconds of every epoch.
+Reads notebook 11's evaluation folder of the run (eval/checkpoint-<run>-best: scans/, stored/ and preparations/,
+where the variant "augmented" is the reported model scored in the same GPU run) and the CPU campaign's evaluations of
+the reported model (campaign/eval), and writes one row per set, preparation and label setting: part accuracy and its
+standard error, the fracture head's precision and recall, and the paired difference over the same assemblies
+(reported minus the run's model; against the same GPU run where it scored the reported model, else against the CPU
+campaign). With the two training histories it also writes the seconds of every epoch. With --scenes it also writes
+both models' part accuracy for every assembly of the scan sets in their reported preparations, as scored in the
+run's GPU run.
 
-usage: python3 noaug_compare.py NOAUG_EVAL CAMPAIGN_EVAL OUT_CSV [REPORTED_HISTORY NOAUG_HISTORY OUT_EPOCHS_CSV]
+usage: python3 noaug_compare.py RUN_EVAL CAMPAIGN_EVAL OUT_CSV [REPORTED_HISTORY RUN_HISTORY OUT_EPOCHS_CSV]
+       [--prefix NAME] [--scenes OUT_SCENES_CSV]   (NAME: the prefix of the run's columns, noaug by default)
 """
 import csv
 import json
@@ -15,7 +20,15 @@ import math
 import sys
 from pathlib import Path
 
-N, C, OUT = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+args = sys.argv[1:]
+options = {"--prefix": "noaug", "--scenes": None}
+for flag in options:
+    if flag in args:
+        i = args.index(flag)
+        options[flag] = args[i + 1]
+        del args[i:i + 2]
+prefix = options["--prefix"]
+N, C, OUT = Path(args[0]), Path(args[1]), args[2]
 PREPS = {"fantastic_breaks": ["fb_iso0.01", "fb_iso0.0125", "fb_iso0.015", "fb_iso0.0175", "fb_iso0.02", "fb_thin0.015"],
          "fractura_real": ["fractura_iso0.0075", "fractura_iso0.01", "fractura_iso0.0125", "fractura_iso0.0175",
                            "fractura_iso0.02", "fractura_thin0.015"],
@@ -64,8 +77,8 @@ for st in PREPS:
                 ("chance", REPORTED[st], N / f"scans/{st}/2-20/{lab}-chance", None, None)]
         runs += [(p, p, N / f"preparations/{st}@{p}/2-20/{lab}", None,
                   C / f"preparations/{st}@{CAMPAIGN_NAME.get(p, p)}/2-20/{lab}") for p in PREPS[st]]
-        for kind, prep, noaug_dir, gpu_dir, cpu_dir in runs:
-            a = load(noaug_dir / "all_metrics.json")
+        for kind, prep, run_dir, gpu_dir, cpu_dir in runs:
+            a = load(run_dir / "all_metrics.json")
             if a is None:
                 continue
             g = load(gpu_dir / "all_metrics.json") if gpu_dir else None
@@ -74,8 +87,8 @@ for st in PREPS:
             p = paired(a, ref) if ref else (None,) * 5
             edge = prep.split("iso")[1] if "iso" in prep else ""
             rows.append({"set": st, "labels": lab, "run": kind, "preparation": prep, "edge": edge,
-                         "assemblies": len(a["scenes"]), "noaug_PA": fmt(a["pa"]), "noaug_PA_se": fmt(a["se"]),
-                         "noaug_head_precision": fmt(a["precision"]), "noaug_head_recall": fmt(a["recall"]),
+                         "assemblies": len(a["scenes"]), f"{prefix}_PA": fmt(a["pa"]), f"{prefix}_PA_se": fmt(a["se"]),
+                         f"{prefix}_head_precision": fmt(a["precision"]), f"{prefix}_head_recall": fmt(a["recall"]),
                          "reported_gpu_PA": fmt(g["pa"]) if g else "", "reported_gpu_PA_se": fmt(g["se"]) if g else "",
                          "reported_gpu_head_precision": fmt(g["precision"]) if g else "",
                          "reported_gpu_head_recall": fmt(g["recall"]) if g else "",
@@ -92,12 +105,32 @@ with open(OUT, "w", newline="") as f:
     w.writerows(rows)
 print(len(rows), "rows ->", OUT)
 
-if len(sys.argv) > 6:
-    histories = [{r["epoch"]: r["seconds"] for r in json.load(open(p)) if r.get("seconds")} for p in sys.argv[4:6]]
-    with open(sys.argv[6], "w", newline="") as f:
+if options["--scenes"]:
+    scene_rows = []
+    for st in PREPS:
+        for lab in ("predicted", "true"):
+            mine = N / f"scans/{st}/2-20/{lab}/all_metrics.json"
+            theirs = N / f"scans/{st}/2-20/{lab}-augmented/all_metrics.json"
+            if not (mine.is_file() and theirs.is_file()):
+                continue
+            a = {s["_scene"]: s for s in json.load(open(mine))["assembly_scenes"]}
+            b = {s["_scene"]: s for s in json.load(open(theirs))["assembly_scenes"]}
+            for k in sorted(set(a) & set(b)):
+                scene_rows.append({"set": st, "labels": lab, "scene": k, "category": a[k]["_category"],
+                                   "fragments": int(a[k]["fragments"]), f"{prefix}_PA": round(a[k]["part_accuracy"], 6),
+                                   "reported_PA": round(b[k]["part_accuracy"], 6)})
+    with open(options["--scenes"], "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(scene_rows[0]))
+        w.writeheader()
+        w.writerows(scene_rows)
+    print(len(scene_rows), "assemblies ->", options["--scenes"])
+
+if len(args) > 5:
+    histories = [{r["epoch"]: r["seconds"] for r in json.load(open(p)) if r.get("seconds")} for p in args[3:5]]
+    with open(args[5], "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["epoch", "seconds_reported", "seconds_noaug"])
+        w.writerow(["epoch", "seconds_reported", f"seconds_{prefix}"])
         for e in sorted(set(histories[0]) | set(histories[1])):
             w.writerow([e, histories[0].get(e, ""), histories[1].get(e, "")])
     med = [sorted(h.values())[len(h) // 2] for h in histories]
-    print("median seconds per epoch: reported", med[0], "without augmentation", med[1], "->", sys.argv[6])
+    print("median seconds per epoch: reported", med[0], prefix, med[1], "->", args[5])
